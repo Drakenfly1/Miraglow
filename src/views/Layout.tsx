@@ -1,0 +1,399 @@
+import { Quote } from "./components/Quote";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { motion, AnimatePresence, useScroll } from "motion/react";
+import {
+  ShoppingBag,
+  Heart,
+  UserRound,
+  Search,
+  X,
+  Menu,
+  ChevronDown,
+  Trash2,
+  Copy,
+  Download,
+  ArrowUp,
+  ArrowUpRight,
+  Sparkle,
+} from "lucide-react";
+import {
+  categories,
+  brands,
+  byBrand,
+  byCategory,
+  money,
+} from "../models/catalog";
+import { useShop } from "../controllers/shop";
+import { Details, Quantity, Pack } from "./components/Product";
+import { match } from "./Catalog";
+export function Logo() {
+  return (
+    <Link to="/" className="logo" aria-label="Miraglow">
+      Mira<em>glow</em>
+      <Sparkle fill="currentColor" />
+    </Link>
+  );
+}
+const links = [
+  ["/", "Accueil"],
+  ["/boutique", "Boutique"],
+  ["/marques", "Marques"],
+  ["/routine", "Routines"],
+  ["/coffret", "Coffret"],
+];
+export function Header() {
+  const { open, count } = useShop(),
+    { scrollYProgress } = useScroll();
+  const [menu, set] = useState(""),
+    [up, show] = useState(false);
+  const loc = useLocation();
+  useEffect(() => {
+    set("");
+    open(null);
+  }, [loc, open]);
+  useEffect(() => {
+    const scroll = () => show(scrollY > 600);
+    window.addEventListener("scroll", scroll);
+    return () => window.removeEventListener("scroll", scroll);
+  }, []);
+  return (
+    <header
+      onMouseLeave={() => set("")}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") set("");
+      }}
+    >
+      <motion.div className="progress" style={{ scaleX: scrollYProgress }} />
+      <div className="bar wrap">
+        <button
+          aria-label="Menu"
+          className="mobile icon"
+          onClick={() => set(menu ? "" : "mobile")}
+        >
+          {menu ? <X /> : <Menu />}
+        </button>
+        <Logo />
+        <nav>
+          {links.map(([to, t], i) => (
+            <NavLink
+              key={to}
+              to={to}
+              onMouseEnter={() => set(i === 1 || i === 2 ? t : "")}
+              onFocus={() => set(i === 1 || i === 2 ? t : "")}
+            >
+              {t}
+              {(i === 1 || i === 2) && <ChevronDown />}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="tools" onMouseEnter={() => set("")}>
+          <button
+            className="icon"
+            aria-label="Recherche"
+            onClick={() => open("recherche")}
+          >
+            <Search />
+          </button>
+          <Link className="icon" aria-label="Favoris" to="/favoris">
+            <Heart />
+          </Link>
+          <button
+            className="icon account"
+            aria-label="Profil"
+            onClick={() => open("profil")}
+          >
+            <UserRound />
+          </button>
+          <button
+            className="icon"
+            aria-label="Panier"
+            onClick={() => open("panier")}
+          >
+            <ShoppingBag />
+            {count > 0 && <sup>{count}</sup>}
+          </button>
+        </div>
+      </div>
+      <AnimatePresence>
+        {menu && (
+          <motion.div
+            key={menu}
+            className="mega"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            onClick={() => set("")}
+          >
+            <div className="wrap">
+              {menu === "mobile" && (
+                <div>
+                  {links.map(([to, t]) => (
+                    <Link key={to} to={to}>
+                      {t}
+                    </Link>
+                  ))}
+                  <button onClick={() => open("profil")}>Mon profil</button>
+                </div>
+              )}
+              <div>
+                <b>Par catégorie</b>
+                {categories.map((c) => (
+                  <Link key={c} to={byCategory(c)}>
+                    {c}
+                  </Link>
+                ))}
+              </div>
+              <div>
+                <b>Par marque</b>
+                {brands.map((c) => (
+                  <Link key={c} to={byBrand(c)}>
+                    {c}
+                  </Link>
+                ))}
+              </div>
+              <Link className="scene2" to="/boutique">
+                <span className="pill">
+                  Tout voir <ArrowUpRight />
+                </span>
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {up && (
+        <button
+          className="icon"
+          id="up"
+          aria-label="Retour en haut"
+          onClick={() =>
+            scrollTo({
+              top: 0,
+              behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+                ? "instant"
+                : "smooth",
+            })
+          }
+        >
+          <ArrowUp />
+        </button>
+      )}
+    </header>
+  );
+}
+export function Footer() {
+  return (
+    <footer>
+      <div className="wrap">
+        <h2>Toutes les peaux, mille éclats.</h2>
+        <div className="row">
+          {links.map(([to, t]) => (
+            <Link key={to} to={to}>
+              {t}
+            </Link>
+          ))}
+          <Link to="/favoris">Favoris</Link>
+        </div>
+        <p>
+          Prix indicatifs en dollars US. Illustrations générées par IA. Les
+          produits et leur disponibilité sont à confirmer auprès du vendeur.
+        </p>
+        <Logo />
+      </div>
+    </footer>
+  );
+}
+function Cart() {
+  const { lines, total, change, open } = useShop();
+  const [copied, set] = useState(false);
+  const summary = [
+    "Miraglow · Demande de disponibilité",
+    ...lines.map(
+      ({ product: p, qty }) =>
+        qty +
+        " × " +
+        p.brand +
+        " " +
+        p.name +
+        " (" +
+        p.size +
+        ") — " +
+        money(p.price * qty),
+    ),
+    "Total indicatif hors livraison : " + money(total),
+  ].join("\n");
+  const email = import.meta.env.VITE_ORDER_EMAIL;
+  return (
+    <>
+      <h2>Mon panier</h2>
+      {!lines.length ? (
+        <p>Votre panier est vide.</p>
+      ) : (
+        <>
+          {lines.map(({ product: p, qty }) => (
+            <motion.div layout key={p.id} className="line">
+              <Pack p={p} />
+              <div>
+                <Link to={"/produit/" + p.id}>
+                  {p.brand} · {p.name}
+                </Link>
+                <Quantity
+                  qty={qty}
+                  change={(d) => {
+                    set(false);
+                    change(p.id, d);
+                  }}
+                />
+              </div>
+              <b>{money(p.price * qty)}</b>
+              <button
+                aria-label={"Retirer " + p.name}
+                onClick={() => {
+                  set(false);
+                  change(p.id, -qty);
+                }}
+              >
+                <Trash2 />
+              </button>
+            </motion.div>
+          ))}
+          <h3 className="heading">
+            Total indicatif <span>{money(total)}</span>
+          </h3>
+          <p>
+            Partagez cette sélection avec le vendeur pour confirmer le prix et
+            la livraison. Aucun paiement en ligne.
+          </p>
+          <Quote key={summary} />
+          <div className="row">
+            {email && (
+              <a
+                className="pill dark"
+                href={
+                  "mailto:" +
+                  email +
+                  "?subject=Miraglow&body=" +
+                  encodeURIComponent(summary)
+                }
+              >
+                Demander un devis
+              </a>
+            )}
+            {navigator.clipboard && (
+              <button
+                className="pill"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(summary);
+                    set(true);
+                  } catch {
+                    window.prompt("Copiez votre sélection", summary);
+                  }
+                }}
+              >
+                <Copy />
+                {copied ? "Copié" : "Copier"}
+              </button>
+            )}
+            <a
+              className="pill"
+              download="miraglow.txt"
+              href={
+                "data:text/plain;charset=utf-8," + encodeURIComponent(summary)
+              }
+            >
+              <Download />
+              Télécharger
+            </a>
+          </div>
+        </>
+      )}
+      <button className="pill dark" onClick={() => open(null)}>
+        Continuer mes achats
+      </button>
+    </>
+  );
+}
+function SearchPanel() {
+  const [q, set] = useState("");
+  return (
+    <>
+      <h2>Rechercher</h2>
+      <input
+        type="search"
+        autoFocus
+        value={q}
+        onChange={(e) => set(e.target.value)}
+        placeholder="Marque, produit, ingrédient…"
+      />
+      {match(q).map((p) => (
+        <Link key={p.id} className="line" to={"/produit/" + p.id}>
+          <Pack p={p} />
+          {p.brand} · {p.name}
+          <ArrowUpRight />
+        </Link>
+      ))}
+      {!match(q).length && <p>Aucun produit trouvé.</p>}
+    </>
+  );
+}
+export function Modal() {
+  const { panel, open, profile, setProfile } = useShop();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (panel) ref.current?.showModal();
+  }, [panel]);
+  if (!panel) return null;
+  return (
+    <dialog
+      key={typeof panel === "string" ? panel : panel.id}
+      className={typeof panel === "object" ? "wide" : ""}
+      aria-label={typeof panel === "string" ? panel : panel.name}
+      ref={ref}
+      onCancel={() => open(null)}
+      onClick={(e) => {
+        if (e.target === ref.current) open(null);
+      }}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+      >
+        <button
+          className="icon close"
+          aria-label="Fermer"
+          onClick={() => open(null)}
+        >
+          <X />
+        </button>
+        {typeof panel === "object" ? (
+          <Details p={panel} preview />
+        ) : panel === "panier" ? (
+          <Cart />
+        ) : panel === "recherche" ? (
+          <SearchPanel />
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              setProfile(
+                String(new FormData(e.currentTarget).get("name")).trim(),
+              );
+              open(null);
+            }}
+          >
+            <h2>Bonjour {profile}</h2>
+            <p>Profil enregistré uniquement sur cet appareil.</p>
+            <input
+              name="name"
+              defaultValue={profile}
+              placeholder="Votre prénom"
+              maxLength={45}
+            />
+            <button className="pill">Enregistrer</button>
+          </form>
+        )}
+      </motion.div>
+    </dialog>
+  );
+}

@@ -1,14 +1,28 @@
 # Miraglow
 
-Reconstitution interactive de la boutique Olvena à partir de six captures vidéo de bureau. Application React 19 et TypeScript en mode strict, avec Motion pour les animations et Vite pour la compilation.
+Boutique de soins en français. React 19, TypeScript strict, Motion, Lucide, React Router, Express et SQLite.
 
-## Lancement local
+## Lancer
 
-Utiliser Node.js 22.12+ ou 24. Depuis la racine, exécuter `npm ci` puis `npm run dev`. La commande `npm run build` vérifie les types et produit le site statique dans `dist/`. Vérifier ce résultat avec `npm run preview`. Les routes utilisent les fragments `#eyes`, `#all` et `#lipstick`.
+Utiliser Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` (port 5173). Le serveur écoute sur l’interface locale. Les variables HOST et PORT permettent d’adapter l’écoute.
 
-## Périmètre
+- `npm test` vérifie la validation des demandes de devis et le calcul des prix.
+- `npm run build` vérifie les types puis compile le site dans dist.
+- `npm start` sert le site compilé, les routes directes et l’API sur le port 3000.
+- `npm run preview` sert uniquement le site statique. La demande de devis se masque si l’API est absente.
 
-- Navigation, carrousels, fiches rapides, recherche, filtres, composition de routines et panier côté navigateur.
-- Le profil invité, la réduction et le panier utilisent localStorage. Aucun compte distant, paiement, envoi de courriel ou traitement de commande. Les données commerciales, avis et coordonnées sont des exemples.
-- Les visuels et la séquence vidéo sont extraits des références fournies. Certaines zones masquées et fiches non visibles sont approximatives. La mise en page mobile est extrapolée. Vérifier les droits sur les contenus avant diffusion commerciale.
-- Polices Manrope et icônes Lucide distribuées avec leurs licences dans assets.
+## Organisation MVC
+
+- src/models/catalog.ts regroupe les références, les prix indicatifs en USD et les catégories.
+- src/controllers/shop.tsx gère le panier, les favoris et le profil local. Les données restent dans le navigateur.
+- src/views contient les écrans et leurs composants partagés. Les feuilles de style sont dans src/styles.
+- src/main.tsx déclare les routes. Les paramètres de recherche et de filtre sont partageables par URL.
+- server/start.ts reçoit les demandes de devis. server/quotes.ts valide les références et les quantités, recalcule les prix et gère le stockage.
+
+## Devis et mise en service
+
+Le bouton de devis enregistre l’adresse e-mail et les articles dans .data/miraglow.sqlite. La référence affichée identifie une demande, sans réservation de stock ni paiement. Le vendeur consulte les demandes avec `npm run quotes` depuis un terminal privé et répond manuellement. Cette commande affiche des données personnelles. Le registre supprime les entrées de plus de 30 jours à l’ouverture et à chaque insertion. Utiliser un volume persistant privé et exclure le registre des fichiers publics.
+
+L’option VITE_ORDER_EMAIL, définie avant compilation, ajoute un lien vers le logiciel de messagerie du visiteur. Utiliser uniquement une adresse commerciale publique. Le téléchargement et la copie de la sélection restent disponibles sans service distant.
+
+Avant une ouverture commerciale, vérifier les références, formats, prix, stocks et droits des visuels. Les illustrations générées sont des approximations. Remplacer les photos de produits dans public/products.webp (grille 3 × 3 indexée par tile). Prévoir HTTPS, politique de confidentialité, gestion des accès et sauvegardes, traitement des demandes et intégration du paiement et des expéditions. Ne pas exposer le serveur de développement.

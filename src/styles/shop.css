@@ -1,0 +1,258 @@
+.grid,
+.split,
+.kit {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 2rem;
+}
+.grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.split {
+  grid-template-columns: 1fr 1fr;
+}
+.panel {
+  padding: 2.5rem;
+  background: var(--cream);
+  border-radius: var(--round);
+}
+.card {
+  position: relative;
+  background: white;
+  border-radius: 1.25rem;
+  padding: 0.45rem;
+  box-shadow: 0 3px 18px #1d33120d;
+  border: 1px solid #2039240c;
+  text-align: left;
+  overflow: hidden;
+}
+.card > a {
+  display: block;
+}
+.card small {
+  display: block;
+  margin: 1rem 1rem 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.73rem;
+}
+.card h3 {
+  margin: 0 1rem 0.6rem;
+  min-height: 2.7em;
+  font-size: 1.02rem;
+}
+.card b {
+  display: block;
+  margin: 0 1rem 0.85rem;
+  font-size: 0.95rem;
+}
+.photo {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  background: #f7f6f2;
+  border-radius: 1rem;
+  aspect-ratio: 0.88;
+}
+.pack {
+  display: block;
+  background: white url(/products.webp) no-repeat;
+  background-size: 300% auto;
+  width: 79%;
+  aspect-ratio: 1;
+  mix-blend-mode: multiply;
+  transition: transform 0.6s cubic-bezier(0.22, 0.68, 0.3, 1);
+}
+.card:hover .pack,
+.categories a:hover .pack {
+  transform: scale(1.07);
+}
+.like,
+.quick,
+.plus {
+  position: absolute;
+  right: 1rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  background: white;
+}
+.like {
+  top: 1rem;
+}
+.quick {
+  top: 3.7rem;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition: 0.3s;
+}
+.card:hover .quick,
+.quick:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+.plus {
+  bottom: 0.85rem;
+  background: var(--lime);
+}
+.plus:hover {
+  background: var(--ink);
+  color: white;
+}
+.kit {
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+}
+.kit .grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+.kit aside {
+  position: sticky;
+  top: 6rem;
+  padding: 1.5rem;
+}
+.kit aside .pill {
+  margin-top: 1.5rem;
+}
+.filters {
+  flex-wrap: wrap;
+  margin: 2rem 0;
+  gap: 1rem;
+}
+.filters label,
+select,
+dialog input {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: var(--cream);
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  max-width: 100%;
+}
+.filters input {
+  min-width: 0;
+  accent-color: var(--ink);
+  max-width: 12rem;
+}
+.filters button {
+  text-decoration: underline;
+}
+.details {
+  margin-top: 0;
+}
+.details h2 {
+  margin: 1rem 0;
+}
+.details .panel {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+.details .note {
+  font-size: 0.83rem;
+}
+.details .photo {
+  aspect-ratio: auto;
+  min-height: 20rem;
+}
+.quantity {
+  display: inline-flex;
+  gap: 1rem;
+  background: white;
+  padding: 0.6rem 0.85rem;
+  border-radius: 3rem;
+}
+.quantity svg {
+  width: 1rem;
+}
+.line {
+  padding: 1rem 0;
+  gap: 1rem;
+  border-bottom: 1px solid #1d33121c;
+}
+.line .pack {
+  width: 4rem;
+  flex: none;
+}
+.line > :last-child {
+  margin-left: auto;
+}
+.line > div {
+  flex: 1;
+  display: grid;
+  justify-items: start;
+  font-size: 0.9rem;
+}
+.line b {
+  white-space: nowrap;
+}
+.line .quantity {
+  background: var(--cream);
+  font-size: 0.85rem;
+  margin-top: 0.4rem;
+  padding: 0.25rem 0.6rem;
+}
+a.line:hover {
+  color: #588541;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog {
+  width: min(94%, 40rem);
+  max-width: none;
+  max-height: 90dvh;
+  border: none;
+  color: inherit;
+  border-radius: 1.5rem;
+  padding: 0;
+}
+dialog.wide {
+  width: min(94%, 65rem);
+}
+dialog > div {
+  padding: 2.5rem;
+}
+dialog::backdrop {
+  background: #0d1c1390;
+  backdrop-filter: blur(6px);
+}
+.close {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  z-index: 2;
+}
+dialog input {
+  width: 100%;
+  margin: 1.2rem 0;
+}
+dialog h3 {
+  margin: 1.5rem 0;
+}
+@media (hover: none) {
+  .quick {
+    opacity: 1;
+    transform: none;
+  }
+}
+.quote {
+  border-radius: 1rem;
+  background: var(--cream);
+  padding: 1rem;
+}
+.quote summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.quote input {
+  background: white;
+}
+.quote form {
+  margin-top: 1rem;
+}
+.quote p {
+  font-size: 0.85rem;
+}
