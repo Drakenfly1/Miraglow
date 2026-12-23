@@ -1,10 +1,10 @@
 # Miraglow
 
-Reconstitution interactive de la boutique Olvena à partir de six captures vidéo de bureau. Le site statique fonctionne sans installation de dépendances.
+Reconstitution interactive de la boutique Olvena à partir de six captures vidéo de bureau. Application React 19 et TypeScript en mode strict, avec Motion pour les animations et Vite pour la compilation.
 
 ## Lancement local
 
-Depuis la racine du dépôt, exécuter `python3 -m http.server 8174 --bind 127.0.0.1`, puis ouvrir le port 8174 dans le navigateur. Les routes du catalogue utilisent des fragments comme `#eyes`, `#all` et `#lipstick`.
+Utiliser Node.js 22.12+ ou 24. Depuis la racine, exécuter `npm ci` puis `npm run dev`. La commande `npm run build` vérifie les types et produit le site statique dans `dist/`. Vérifier ce résultat avec `npm run preview`. Les routes utilisent les fragments `#eyes`, `#all` et `#lipstick`.
 
 ## Périmètre
 
