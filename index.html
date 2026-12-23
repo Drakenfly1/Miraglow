@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="assets/cat0.webp" />
+    <title>Olvena — Skin Care</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <button class="mobile" data-menu="Shop" aria-label="Menu">
+          <img src="assets/menu.svg" />
+        </button>
+        <a class="logo" href="#home" aria-label="Olvena"></a>
+        <nav>
+          <a href="#home">Home</a><button data-menu="Shop">Shop</button
+          ><button data-menu="Collections">Collections</button
+          ><button data-menu="Pages">Pages</button
+          ><a href="#contact">Contact</a>
+        </nav>
+        <div class="tools">
+          <button data-action="search" aria-label="Search">
+            <img src="assets/search.svg" /></button
+          ><button data-action="profile" aria-label="Account">
+            <img src="assets/user-round.svg" /></button
+          ><button data-action="cart" aria-label="Shopping bag">
+            <img src="assets/shopping-basket.svg" /><sup></sup>
+          </button>
+        </div>
+      </div>
+      <div id="mega"></div>
+    </header>
+    <main id="home"></main>
+    <main id="catalog" class="wrap" hidden></main>
+    <footer id="contact">
+      <div class="wrap">
+        <div class="row">
+          <h2>Subscribe For Exclusive Discounts.</h2>
+          <form>
+            <input
+              required
+              type="email"
+              placeholder="Enter email"
+              aria-label="Email"
+            /><button class="pill">Subscribe</button>
+          </form>
+        </div>
+        <div class="columns">
+          <div>
+            <b>Quick links</b><a href="#home">Home Page</a
+            ><a href="#all">All Products</a
+            ><a href="mailto:hello@example.com">Contact Us</a
+            ><a href="#benefits">About Us</a>
+          </div>
+          <div>
+            <b>Help & Support</b><button data-action="search">Search</button
+            ><a href="#routine">Build your routine</a
+            ><a href="#reviews">Reviews</a><a href="#results">Results</a>
+          </div>
+          <div>
+            <b>Our collection</b><a href="#body">Lip & Body Care</a
+            ><a href="#cleanser">Cleanser</a><a href="#eyes">Eye Care</a
+            ><a href="#toner">Toner</a><a href="#moisturizer">Moisturizer</a>
+          </div>
+          <div>
+            Email address<b>hello@example.com</b>Mon-Fri, 8am-5pm ET<b
+              >+1 (555) 010-0110</b
+            >
+          </div>
+        </div>
+        <img src="assets/logo.webp" alt="Olvena" />
+      </div>
+    </footer>
+    <dialog></dialog>
+    <button id="up" hidden aria-label="Back to top" data-action="up">
+      <img src="assets/arrow-up.svg" />
+    </button>
+  </body>
+</html>
