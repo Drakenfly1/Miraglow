@@ -375,7 +375,7 @@
 }
 .mirror,
 .portrait {
-  background: url(/glow.webp) center/cover;
+  background: url(/portrait-glow.webp) center/cover;
 }
 .mirror {
   position: relative;
@@ -485,7 +485,7 @@
   align-items: start;
 }
 .journal a:last-child .visual {
-  background: url(/glow.webp) center 70% / cover;
+  background: url(/portrait-glow.webp) center 70% / cover;
   aspect-ratio: 1.55;
 }
 .journal small {
