@@ -64,8 +64,7 @@
   mix-blend-mode: multiply;
   transition: transform 0.6s cubic-bezier(0.22, 0.68, 0.3, 1);
 }
-.card:hover .pack,
-.categories a:hover .pack {
+.card:hover .pack {
   transform: scale(1.07);
 }
 .like,

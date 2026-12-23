@@ -13,6 +13,7 @@ import "./styles/base.css";
 import "./styles/shop.css";
 import "./styles/home.css";
 import "./styles/mobile.css";
+import "./styles/collections.css";
 function App() {
   const { pathname } = useLocation();
   useLayoutEffect(() => {

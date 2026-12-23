@@ -1,15 +1,19 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import {
   ArrowUpRight,
   Eye,
+  Leaf,
+  Star,
+  ShieldCheck,
+  MessageCircle,
   Heart,
   Minus,
   Plus,
   ShoppingBag,
 } from "lucide-react";
-import { type Product, byBrand, money } from "../../models/catalog";
+import { type Product, byBrand, money, themes } from "../../models/catalog";
 import { useShop } from "../../controllers/shop";
 export function Reveal({
   children,
@@ -40,8 +44,12 @@ export function Pack({ p }: { p: Product }) {
       aria-label={p.brand + " " + p.name}
       className="pack"
       style={{
+        backgroundImage:
+          "url(/" +
+          ["products", "dermo", "artisan", "pharma"][Math.floor(p.tile / 9)] +
+          ".webp)",
         backgroundPosition:
-          (p.tile % 3) * 50 + "% " + Math.floor(p.tile / 3) * 50 + "%",
+          (p.tile % 3) * 50 + "% " + Math.floor((p.tile % 9) / 3) * 50 + "%",
       }}
     />
   );
@@ -59,6 +67,20 @@ function Favorite({ p }: { p: Product }) {
     >
       <Heart fill={loved ? "currentColor" : "none"} />
     </motion.button>
+  );
+}
+function Lifestyle({ p }: { p: Product }) {
+  const i = p.tile < 9 ? p.tile : themes[p.category][0];
+  return (
+    <span
+      aria-hidden
+      className="lifestyle"
+      style={{
+        backgroundImage:
+          p.tile < 9 ? "url(/campaign.webp)" : "url(/editorial.webp)",
+        backgroundPosition: (i % 3) * 50 + "% " + Math.floor(i / 3) * 50 + "%",
+      }}
+    />
   );
 }
 export function Card({
@@ -81,6 +103,8 @@ export function Card({
       <Link to={"/produit/" + p.id}>
         <div className="photo">
           <Pack p={p} />
+          {p.tile < 9 && <Lifestyle p={p} />}
+          <span className="discover">Voir le produit</span>
         </div>
         <small>{p.brand}</small>
         <h3>{p.name}</h3>
@@ -156,35 +180,197 @@ export function Details({
 }) {
   const [qty, set] = useState(1);
   const { add } = useShop();
+  const purchase = useRef<HTMLDivElement>(null);
+  const [sticky, show] = useState(false);
+  useEffect(() => {
+    if (preview) return;
+    function update() {
+      show((purchase.current?.getBoundingClientRect().bottom ?? Infinity) < 70);
+    }
+    update();
+    window.addEventListener("scroll", update);
+    return () => window.removeEventListener("scroll", update);
+  }, [preview]);
+  const buy = (
+    <>
+      <Quantity qty={qty} change={(d) => set(qty + d)} />
+      <button className="pill" onClick={() => add([p], qty)}>
+        <ShoppingBag />
+        Ajouter au panier
+      </button>
+    </>
+  );
   return (
-    <div className="details split">
-      <div className="photo">
-        <Pack p={p} />
-        <Favorite p={p} />
-      </div>
-      <div className="panel">
-        <Link to={byBrand(p.brand)}>
-          {p.brand} <ArrowUpRight />
-        </Link>
-        <h2>{p.name}</h2>
-        <b>
-          {money(p.price)} · {p.size}
-        </b>
-        <p>{p.description}</p>
-        <div className="row">
-          <Quantity qty={qty} change={(d) => set(qty + d)} />
-          <button className="pill" onClick={() => add([p], qty)}>
-            <ShoppingBag />
-            Ajouter au panier
-          </button>
+    <>
+      <div className="details split">
+        <div className={preview ? "previewPack" : "gallery"}>
+          <div className="photo">
+            <Pack p={p} />
+          </div>
+          {!preview && (
+            <>
+              <Lifestyle p={p} />
+              <span className="still">
+                <Pack p={p} />
+              </span>
+              <div className="detailCrop">
+                <Pack p={p} />
+              </div>
+            </>
+          )}
+          <Favorite p={p} />
         </div>
-        <p className="note">
-          Illustration générée. Prix indicatif, disponibilité à confirmer.
-        </p>
-        {preview && (
-          <Link to={"/produit/" + p.id}>Voir la fiche complète →</Link>
+        <div className="panel">
+          <Link to={byBrand(p.brand)}>
+            {p.brand} <ArrowUpRight />
+          </Link>
+          <h2>{p.name}</h2>
+          <b>
+            {money(p.price)} · {p.size}
+          </b>
+          <p>{p.description}</p>
+          {!preview && (
+            <>
+              <hr />
+              <p>Format</p>
+              <span className="format">{p.size}</span>
+            </>
+          )}
+          <div className="row" ref={purchase}>
+            {buy}
+          </div>
+          <p className="note">
+            {p.brand === "Artisanat"
+              ? "Proposition artisanale à valider avec le fournisseur. "
+              : ""}
+            Illustration générée. Prix indicatif, disponibilité à confirmer.
+          </p>
+          {preview && (
+            <Link to={"/produit/" + p.id}>Voir la fiche complète →</Link>
+          )}
+        </div>
+      </div>
+
+      {!preview && <ProductInfo p={p} />}
+      {sticky && (
+        <motion.div
+          initial={{ y: 100 }}
+          animate={{ y: 0 }}
+          className="stickyBuy"
+        >
+          <div className="wrap">
+            <Pack p={p} />
+            <strong>
+              {p.name}
+              <br />
+              {money(p.price)}
+            </strong>
+            <span>{p.size}</span>
+            {buy}
+          </div>
+        </motion.div>
+      )}
+    </>
+  );
+}
+function ProductInfo({ p }: { p: Product }) {
+  const [tab, set] = useState(0);
+  const [note, save] = useState(
+    () => localStorage.getItem("miraglow:note:" + p.id) || "",
+  );
+  const [writing, edit] = useState(false);
+  const icons = [Leaf, ShieldCheck, Star, MessageCircle];
+  return (
+    <div className="productInfo">
+      <div className="infoTabs">
+        {["Description", "Conseils", "Ingrédients clés", "Mon avis"].map(
+          (t, i) => {
+            const Icon = icons[i];
+            return (
+              <button key={t} aria-pressed={tab === i} onClick={() => set(i)}>
+                <Icon />
+                {t}
+              </button>
+            );
+          },
         )}
       </div>
+      <motion.div
+        key={tab}
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
+        {tab === 0 && (
+          <>
+            <h3>
+              {p.brand} · {p.name}
+            </h3>
+            <p>{p.description}</p>
+          </>
+        )}
+        {tab === 1 && (
+          <>
+            <h3>Avant utilisation</h3>
+            <p>
+              Respectez les indications du fabricant. Testez le soin sur une
+              petite zone avant la première utilisation. En cas d’irritation,
+              arrêtez l’utilisation.
+            </p>
+            {p.category === "Exfoliants" || p.id === "cerave-sa" ? (
+              <p>
+                Évitez d’associer plusieurs exfoliants et protégez votre peau du
+                soleil.
+              </p>
+            ) : null}
+          </>
+        )}
+        {tab === 2 && (
+          <>
+            <div className="row">
+              {p.actives.split(", ").map((a) => (
+                <b key={a}>
+                  <Leaf /> {a}
+                </b>
+              ))}
+            </div>
+            <p>
+              Liste indicative. Vérifiez la composition complète sur l’emballage
+              avant usage.
+            </p>
+          </>
+        )}
+        {tab === 3 && (
+          <>
+            <p>{note || "Aucun avis personnel pour le moment."}</p>
+            <small>Votre avis reste sur cet appareil.</small>
+            {writing ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const value = String(
+                    new FormData(e.currentTarget).get("note"),
+                  ).trim();
+                  localStorage.setItem("miraglow:note:" + p.id, value);
+                  save(value);
+                  edit(false);
+                }}
+              >
+                <textarea
+                  name="note"
+                  aria-label="Mon avis"
+                  defaultValue={note}
+                  maxLength={600}
+                />
+                <button className="pill dark">Enregistrer</button>
+              </form>
+            ) : (
+              <button className="pill dark" onClick={() => edit(true)}>
+                {note ? "Modifier" : "Écrire un avis"}
+              </button>
+            )}
+          </>
+        )}
+      </motion.div>
     </div>
   );
 }

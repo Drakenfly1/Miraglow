@@ -1,3 +1,7 @@
+import { Brand, labels, BrandList } from "./components/Brand";
+export { BrandList };
+import { Ingredients, Morning, Categories, Visual } from "./components/Stories";
+import { themes } from "../models/catalog";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
@@ -7,16 +11,13 @@ import {
   ArrowRight,
   Pause,
   Play,
-  Sparkles,
   Check,
   X,
 } from "lucide-react";
 import {
   products,
   byCategory,
-  brands,
   byBrand,
-  categories,
   money,
   type Product,
 } from "../models/catalog";
@@ -134,32 +135,6 @@ function Hero() {
     </div>
   );
 }
-function Categories() {
-  return (
-    <Reveal>
-      <div className="heading">
-        <h2>Explorer par catégorie</h2>
-        <Link to="/boutique">
-          Tout voir <ArrowUpRight />
-        </Link>
-      </div>
-      <div className="categories">
-        {categories.map((cat) => {
-          const p = products.find((v) => v.category === cat)!;
-          return (
-            <Link to={byCategory(cat)} key={cat}>
-              <h3>
-                {cat}
-                <ArrowUpRight />
-              </h3>
-              <Pack p={p} />
-            </Link>
-          );
-        })}
-      </div>
-    </Reveal>
-  );
-}
 const routines = [
   {
     title: "Hydrater en douceur",
@@ -220,7 +195,28 @@ export function Routine() {
     </Reveal>
   );
 }
+function Pills({
+  values,
+  active,
+  select,
+}: {
+  values: string[];
+  active: string;
+  select: (c: string) => void;
+}) {
+  return (
+    <div className="tabs picks">
+      {values.map((v) => (
+        <button key={v} aria-pressed={v === active} onClick={() => select(v)}>
+          <Visual index={themes[v]?.[0] ?? 8} />
+          {v}
+        </button>
+      ))}
+    </div>
+  );
+}
 export function Kit() {
+  const [category, select] = useState("Sérums");
   const [items, set] = useState<Product[]>([]);
   const { add } = useShop();
   return (
@@ -228,12 +224,33 @@ export function Kit() {
       <h2>Composer mon coffret</h2>
       <p>Sélectionnez trois produits différents avec le bouton +.</p>
       <div className="kit">
-        <Grid
-          items={products.filter((p) => !items.includes(p))}
-          choose={(p) => {
-            if (items.length < 3) set([...items, p]);
-          }}
-        />
+        <div>
+          <Pills
+            values={[
+              "Sérums",
+              "Huiles",
+              "Gels",
+              "Savons",
+              "Hydratants",
+              "Nettoyants",
+              "Brumes",
+              "Lèvres",
+            ]}
+            active={category}
+            select={select}
+          />
+          <Grid
+            items={products.filter(
+              (p) => p.category === category && !items.includes(p),
+            )}
+            choose={(p) => {
+              if (items.length < 3) set([...items, p]);
+            }}
+          />
+          {products.every(
+            (p) => p.category !== category || items.includes(p),
+          ) && <p>Changez de catégorie pour compléter votre coffret.</p>}
+        </div>
         <aside className="panel">
           <h3>Mon coffret · {items.length}/3</h3>
           <AnimatePresence>
@@ -256,6 +273,17 @@ export function Kit() {
               </motion.div>
             ))}
           </AnimatePresence>
+          {Array.from({ length: 3 - items.length }, (_, i) => (
+            <div className="placeholder" key={i}>
+              <span />
+              <i />
+            </div>
+          ))}
+          <p>
+            {items.length === 3
+              ? "Coffret complet. Retirez un produit pour le remplacer."
+              : "Encore " + (3 - items.length) + " à choisir"}
+          </p>
           <button
             disabled={items.length !== 3}
             className="pill dark"
@@ -272,46 +300,36 @@ export function Kit() {
     </Reveal>
   );
 }
-export function BrandList() {
-  return (
-    <Reveal>
-      <h2>Nos marques</h2>
-      <div className="brandList">
-        {brands.map((b) => (
-          <Link key={b} to={byBrand(b)}>
-            {b} <ArrowUpRight />
-          </Link>
-        ))}
-      </div>
-    </Reveal>
-  );
-}
 export function Home() {
-  const [tab, set] = useState(0);
+  const [tab, set] = useState("Sélection");
   return (
     <>
       <Hero />
       <Categories />
       <Reveal className="center">
         <h2>Les essentiels Miraglow</h2>
-        <div className="tabs">
-          {["La sélection", "Visage", "Corps", "Maquillage"].map((label, i) => (
-            <button aria-pressed={tab === i} key={label} onClick={() => set(i)}>
-              {label}
-            </button>
-          ))}
-        </div>
+        <p>Nos incontournables, du nettoyage à la protection solaire.</p>
+        <Pills
+          values={["Sélection", "Gels", "Huiles", "Hydratants", "Savons"]}
+          active={tab}
+          select={set}
+        />
         <Grid
-          items={[[0, 1, 2, 3], [6, 8, 1, 5], [4, 7, 5], [3]][tab].map(
-            (i) => products[i],
-          )}
+          items={
+            tab === "Sélection"
+              ? products.slice(0, 4)
+              : products.filter((p) => p.category === tab).slice(0, 4)
+          }
         />
       </Reveal>
-      <div className="ribbon">
-        {[...brands, ...brands].map((b, i) => (
+      <div
+        className="ribbon"
+        aria-label="Nos marques"
+        style={{ "--count": labels.length } as React.CSSProperties}
+      >
+        {[...labels, ...labels].map((b, i) => (
           <Link key={i} to={byBrand(b)}>
-            <Sparkles />
-            {b}
+            <Brand name={b} />
           </Link>
         ))}
       </div>
@@ -351,7 +369,8 @@ export function Home() {
         </div>
       </Reveal>
       <Kit />
-      <BrandList />
+      <Ingredients />
+      <Morning />
     </>
   );
 }

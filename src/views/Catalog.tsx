@@ -2,6 +2,8 @@ import { Link, useSearchParams, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import {
   products,
+  family,
+  families,
   normalize,
   find,
   categories,
@@ -11,9 +13,11 @@ import { useShop } from "../controllers/shop";
 import { Grid, Details, Reveal } from "./components/Product";
 export function match(query: string) {
   return products.filter((p) =>
-    normalize([p.brand, p.name, p.category, p.description].join(" ")).includes(
-      normalize(query),
-    ),
+    normalize(
+      [p.brand, p.name, p.category, p.description, p.actives, family(p)].join(
+        " ",
+      ),
+    ).includes(normalize(query)),
   );
 }
 export function Catalog() {
@@ -27,6 +31,7 @@ export function Catalog() {
   }
   const items = match(read("q")).filter(
     (p) =>
+      (!read("gamme") || family(p) === read("gamme")) &&
       (!read("categorie") || p.category === read("categorie")) &&
       (!read("marque") || p.brand === read("marque")) &&
       p.price <= Number(read("max") || 30),
@@ -48,8 +53,8 @@ export function Catalog() {
             onChange={(e) => update("q", e.target.value)}
           />
         </label>
-        {[categories, brands].map((list, i) => {
-          const k = i ? "marque" : "categorie";
+        {[categories, brands, families].map((list, i) => {
+          const k = ["categorie", "marque", "gamme"][i];
           return (
             <select
               aria-label={k}
@@ -58,7 +63,7 @@ export function Catalog() {
               onChange={(e) => update(k, e.target.value)}
             >
               <option value="">
-                {i ? "Toutes les marques" : "Catégories"}
+                {["Catégories", "Toutes les marques", "Toutes les gammes"][i]}
               </option>
               {list.map((v) => (
                 <option key={v}>{v}</option>
@@ -100,9 +105,9 @@ export function ProductPage() {
   if (!p) return <Missing />;
   return (
     <>
-      <Reveal>
+      <section className="wrap">
         <Details key={id} p={p} />
-      </Reveal>
+      </section>
       <Reveal>
         <h2>Pour compléter votre routine</h2>
         <Grid items={products.filter((v) => v !== p).slice(0, 4)} />

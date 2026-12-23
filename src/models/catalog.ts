@@ -7,6 +7,7 @@ export type Product = {
   price: number;
   description: string;
   tile: number;
+  actives: string;
 };
 export const products: Product[] = [
   {
@@ -19,6 +20,7 @@ export const products: Product[] = [
     description:
       "Un nettoyant non moussant aux céramides et à l’acide hyaluronique pour les peaux normales à sèches.",
     tile: 0,
+    actives: "Céramides, acide hyaluronique",
   },
   {
     id: "medicube-collagen",
@@ -30,6 +32,7 @@ export const products: Product[] = [
     description:
       "Une texture gelée rose au collagène et à la niacinamide. À appliquer en fin de routine pour un fini lumineux.",
     tile: 1,
+    actives: "Collagène, niacinamide",
   },
   {
     id: "ordinary-niacinamide",
@@ -41,6 +44,7 @@ export const products: Product[] = [
     description:
       "Un sérum aqueux pour les peaux sujettes aux brillances. Quelques gouttes avant la crème hydratante suffisent.",
     tile: 2,
+    actives: "Niacinamide, zinc PCA",
   },
   {
     id: "sephora-red",
@@ -52,28 +56,31 @@ export const products: Product[] = [
     description:
       "Un rouge à lèvres liquide mat dans la teinte rouge intense 01. Dessinez le contour avec la pointe de l’applicateur.",
     tile: 3,
+    actives: "Pigments rouges",
   },
   {
     id: "kojie-san",
     brand: "Kojie San",
     name: "Savon à l’acide kojique",
-    category: "Nettoyants",
+    category: "Savons",
     size: "135 g",
     price: 8,
     description:
       "Un savon exfoliant à rincer. Testez sur une petite zone avant utilisation et évitez les peaux irritées.",
     tile: 4,
+    actives: "Acide kojique",
   },
   {
     id: "aura-rose",
     brand: "Aura Cacia",
     name: "Organic Rosehip Oil",
-    category: "Sérums",
+    category: "Huiles",
     size: "30 ml",
     price: 17,
     description:
       "Huile végétale de rose musquée. Chauffez quelques gouttes dans les paumes avant de les presser sur la peau.",
     tile: 5,
+    actives: "Huile de rose musquée",
   },
   {
     id: "anthelios",
@@ -85,6 +92,7 @@ export const products: Product[] = [
     description:
       "Fluide invisible haute protection. Appliquez généreusement avant exposition et renouvelez régulièrement selon la notice.",
     tile: 6,
+    actives: "Filtres UVA et UVB",
   },
   {
     id: "cerave-cream",
@@ -96,6 +104,7 @@ export const products: Product[] = [
     description:
       "Crème riche sans parfum pour le visage et le corps, destinée aux peaux sèches à très sèches.",
     tile: 7,
+    actives: "Céramides, acide hyaluronique",
   },
   {
     id: "medicube-pads",
@@ -107,6 +116,330 @@ export const products: Product[] = [
     description:
       "Des disques imprégnés aux AHA et BHA à utiliser après le nettoyage. Espacez les applications selon votre tolérance.",
     tile: 8,
+    actives: "AHA, BHA",
+  },
+  {
+    id: "cerave-foaming",
+    brand: "CeraVe",
+    name: "Gel moussant nettoyant",
+    category: "Gels",
+    size: "473 ml",
+    price: 19,
+    actives: "Céramides, niacinamide",
+    description:
+      "Gel nettoyant pour peaux normales à grasses ou mixtes. Faites mousser sur peau humide puis rincez.",
+    tile: 9,
+  },
+  {
+    id: "cerave-sa",
+    brand: "CeraVe",
+    name: "SA Gel nettoyant anti-rugosités",
+    category: "Gels",
+    size: "473 ml",
+    price: 22,
+    actives: "Acide salicylique, céramides",
+    description:
+      "Gel exfoliant pour les zones rugueuses du corps et du visage. Rincez et évitez de cumuler les exfoliants.",
+    tile: 10,
+  },
+  {
+    id: "effaclar",
+    brand: "La Roche-Posay",
+    name: "Effaclar Gel moussant purifiant",
+    category: "Gels",
+    size: "200 ml",
+    price: 16,
+    actives: "Zinc PCA",
+    description:
+      "Un gel nettoyant pour peaux mixtes à grasses. Massez sur peau humide et rincez.",
+    tile: 11,
+  },
+  {
+    id: "cerave-oil",
+    brand: "CeraVe",
+    name: "Huile lavante moussante hydratante",
+    category: "Huiles",
+    size: "473 ml",
+    price: 20,
+    actives: "Squalane, céramides",
+    description:
+      "Huile nettoyante à rincer pour le visage et le corps. Convient aux peaux normales à très sèches.",
+    tile: 12,
+  },
+  {
+    id: "ordinary-ha",
+    brand: "The Ordinary",
+    name: "Hyaluronic Acid 2% + B5",
+    category: "Sérums",
+    size: "30 ml",
+    price: 12,
+    actives: "Acide hyaluronique, panthénol",
+    description:
+      "Sérum hydratant à appliquer en quelques gouttes avant la crème.",
+    tile: 13,
+  },
+  {
+    id: "cicaplast",
+    brand: "La Roche-Posay",
+    name: "Cicaplast Baume B5+",
+    category: "Hydratants",
+    size: "40 ml",
+    price: 13,
+    actives: "Panthénol, madécassoside",
+    description:
+      "Baume protecteur pour les zones sèches et inconfortables du visage et du corps.",
+    tile: 14,
+  },
+  {
+    id: "aura-amande",
+    brand: "Aura Cacia",
+    name: "Huile d’amande douce",
+    category: "Huiles",
+    size: "118 ml",
+    price: 14,
+    actives: "Huile d’amande douce",
+    description:
+      "Huile de massage pour le corps. Appliquez sur peau encore légèrement humide. Évitez en cas d’allergie aux amandes.",
+    tile: 15,
+  },
+  {
+    id: "lipikar",
+    brand: "La Roche-Posay",
+    name: "Lipikar Syndet AP+",
+    category: "Nettoyants",
+    size: "400 ml",
+    price: 18,
+    actives: "Niacinamide, beurre de karité",
+    description:
+      "Crème lavante pour peaux sèches. Appliquez sous la douche, rincez puis séchez sans frotter.",
+    tile: 16,
+  },
+  {
+    id: "ordinary-squalane",
+    brand: "The Ordinary",
+    name: "100% Plant-Derived Squalane",
+    category: "Huiles",
+    size: "30 ml",
+    price: 13,
+    actives: "Squalane végétal",
+    description:
+      "Une huile légère à appliquer après les sérums aqueux, pour limiter la perte en eau.",
+    tile: 17,
+  },
+  {
+    id: "savon-noir",
+    brand: "Artisanat",
+    name: "Savon noir africain",
+    category: "Savons",
+    size: "100 g",
+    price: 8,
+    actives: "Savon végétal",
+    description:
+      "Pain traditionnel pour le corps. Faites mousser entre les mains et rincez soigneusement.",
+    tile: 18,
+  },
+  {
+    id: "savon-karite",
+    brand: "Artisanat",
+    name: "Savon au karité et à l’avoine",
+    category: "Savons",
+    size: "100 g",
+    price: 8,
+    actives: "Beurre de karité, avoine",
+    description:
+      "Savon solide pour la toilette des mains et du corps. Laissez sécher entre deux utilisations.",
+    tile: 19,
+  },
+  {
+    id: "savon-miel",
+    brand: "Artisanat",
+    name: "Savon au miel",
+    category: "Savons",
+    size: "100 g",
+    price: 9,
+    actives: "Miel",
+    description:
+      "Un savon ambré pour les mains et le corps. Faites mousser sur peau humide et rincez.",
+    tile: 20,
+  },
+  {
+    id: "karite",
+    brand: "Artisanat",
+    name: "Beurre de karité fouetté",
+    category: "Hydratants",
+    size: "100 g",
+    price: 14,
+    actives: "Beurre de karité",
+    description:
+      "Prélevez une noisette, faites fondre entre vos mains puis massez les zones sèches du corps.",
+    tile: 21,
+  },
+  {
+    id: "baobab",
+    brand: "Artisanat",
+    name: "Huile de baobab",
+    category: "Huiles",
+    size: "30 ml",
+    price: 16,
+    actives: "Huile de graines de baobab",
+    description:
+      "Quelques gouttes en fin de routine sur peau humide pour assouplir les zones sèches.",
+    tile: 22,
+  },
+  {
+    id: "gommage",
+    brand: "Artisanat",
+    name: "Gommage au sucre roux",
+    category: "Exfoliants",
+    size: "150 g",
+    price: 12,
+    actives: "Sucre roux",
+    description:
+      "Gommage corporel à utiliser sur peau humide. Massez délicatement puis rincez. Évitez le visage.",
+    tile: 23,
+  },
+  {
+    id: "aloe",
+    brand: "Artisanat",
+    name: "Gel hydratant à l’aloe vera",
+    category: "Gels",
+    size: "100 ml",
+    price: 12,
+    actives: "Aloe vera",
+    description: "Une texture légère à étaler sur le corps après la douche.",
+    tile: 24,
+  },
+  {
+    id: "rose",
+    brand: "Artisanat",
+    name: "Eau florale de rose",
+    category: "Brumes",
+    size: "100 ml",
+    price: 11,
+    actives: "Hydrolat de rose",
+    description:
+      "Brumisez sur peau propre en évitant les yeux. Appliquez ensuite votre crème.",
+    tile: 25,
+  },
+  {
+    id: "levres",
+    brand: "Artisanat",
+    name: "Baume à lèvres à la cire d’abeille",
+    category: "Lèvres",
+    size: "15 g",
+    price: 8,
+    actives: "Cire d’abeille",
+    description:
+      "Prélevez un peu de baume avec les mains propres et déposez une couche fine sur les lèvres.",
+    tile: 26,
+  },
+  {
+    id: "sensibio",
+    brand: "Bioderma",
+    name: "Sensibio H2O",
+    category: "Nettoyants",
+    size: "250 ml",
+    price: 13,
+    actives: "Micelles",
+    description:
+      "Eau micellaire démaquillante pour peau sensible. Imbibez un coton et passez-le délicatement sur le visage.",
+    tile: 27,
+  },
+  {
+    id: "avene-thermale",
+    brand: "Avène",
+    name: "Eau thermale",
+    category: "Brumes",
+    size: "150 ml",
+    price: 10,
+    actives: "Eau thermale d’Avène",
+    description:
+      "Vaporisez la brume sur le visage et le corps puis tamponnez délicatement.",
+    tile: 28,
+  },
+  {
+    id: "dercos",
+    brand: "Vichy",
+    name: "Dercos DS Shampooing antipelliculaire",
+    category: "Cheveux",
+    size: "200 ml",
+    price: 17,
+    actives: "Disulfure de sélénium, acide salicylique",
+    description:
+      "Shampooing pour cheveux normaux à gras. Respectez les temps de pose de la notice puis rincez soigneusement.",
+    tile: 29,
+  },
+  {
+    id: "urea-mains",
+    brand: "Eucerin",
+    name: "UreaRepair PLUS Crème mains 5 %",
+    category: "Mains et pieds",
+    size: "75 ml",
+    price: 11,
+    actives: "Urée, céramides",
+    description:
+      "Soin hydratant pour les mains sèches. Appliquez après lavage et massez jusqu’à absorption.",
+    tile: 30,
+  },
+  {
+    id: "cicaplast-levres",
+    brand: "La Roche-Posay",
+    name: "Cicaplast Lèvres",
+    category: "Lèvres",
+    size: "7,5 ml",
+    price: 8,
+    actives: "Panthénol",
+    description:
+      "Baume protecteur à appliquer sur les lèvres sèches selon les besoins.",
+    tile: 31,
+  },
+  {
+    id: "vichy-homme",
+    brand: "Vichy",
+    name: "Homme Déodorant anti-transpirant 48 h",
+    category: "Hygiène",
+    size: "50 ml",
+    price: 13,
+    actives: "Sels d’aluminium",
+    description:
+      "Déodorant bille à appliquer sur les aisselles propres et sèches. Évitez la peau irritée.",
+    tile: 32,
+  },
+  {
+    id: "urea-pieds",
+    brand: "Eucerin",
+    name: "UreaRepair PLUS Crème pieds 10 %",
+    category: "Mains et pieds",
+    size: "100 ml",
+    price: 15,
+    actives: "Urée, céramides",
+    description:
+      "Crème pour les pieds secs. Appliquez sur les zones rugueuses et les talons.",
+    tile: 33,
+  },
+  {
+    id: "abcderm",
+    brand: "Bioderma",
+    name: "ABCDerm Gel moussant",
+    category: "Bébé",
+    size: "1 L",
+    price: 19,
+    actives: "Base lavante douce",
+    description:
+      "Gel lavant pour la peau et les cheveux de bébé. Faites mousser puis rincez. Vérifiez les indications d’âge sur le flacon.",
+    tile: 34,
+  },
+  {
+    id: "cleanance",
+    brand: "Avène",
+    name: "Cleanance Gel nettoyant",
+    category: "Gels",
+    size: "400 ml",
+    price: 18,
+    actives: "Eau thermale d’Avène",
+    description:
+      "Gel nettoyant sans savon pour peau grasse. Appliquez sur le visage humide et rincez.",
+    tile: 35,
   },
 ];
 export const categories = [...new Set(products.map((p) => p.category))];
@@ -128,3 +461,35 @@ export const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+
+export const families = ["Parapharmacie", "Artisanat", "Beauté"];
+export const family = (p: Product) =>
+  p.brand === "Artisanat"
+    ? "Artisanat"
+    : [
+          "CeraVe",
+          "La Roche-Posay",
+          "Bioderma",
+          "Avène",
+          "Vichy",
+          "Eucerin",
+        ].includes(p.brand)
+      ? "Parapharmacie"
+      : "Beauté";
+export const themes: Record<string, [number, string]> = {
+  Savons: [0, "Des pains doux et parfumés"],
+  Sérums: [1, "Des soins ciblés"],
+  Huiles: [2, "Des huiles nourrissantes"],
+  Gels: [3, "Nettoyer ou exfolier"],
+  Hydratants: [4, "Crèmes et baumes"],
+  Solaires: [5, "Protection au quotidien"],
+  Nettoyants: [3, "Un nettoyage en douceur"],
+  Exfoliants: [6, "Pour une peau lisse"],
+  Maquillage: [7, "Une touche de couleur"],
+  Brumes: [1, "Fraîcheur florale"],
+  Lèvres: [4, "Des lèvres douces"],
+  Cheveux: [3, "Soin du cuir chevelu"],
+  "Mains et pieds": [4, "Zones sèches"],
+  Hygiène: [2, "Fraîcheur quotidienne"],
+  Bébé: [3, "Toilette en douceur"],
+};

@@ -106,40 +106,6 @@
 .slideControls button:hover {
   background: var(--ink);
 }
-.categories {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2rem;
-}
-.categories a {
-  background: var(--cream);
-  padding: 1rem;
-  border-radius: 1.1rem;
-}
-.categories h3 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 1rem;
-}
-.categories a:hover {
-  background: var(--lime);
-  transform: translateY(-5px);
-}
-.categories .pack {
-  width: 90%;
-  margin: 1.5rem auto 0.4rem;
-}
-.categories a:nth-child(2n) {
-  background: #f1f5ed;
-}
-.categories a:nth-child(3n) {
-  background: #f5eff8;
-}
-.categories a:hover {
-  background: var(--lime);
-}
 .center {
   text-align: center;
 }
@@ -176,7 +142,7 @@
 }
 @keyframes flow {
   to {
-    transform: translateX(-700%);
+    transform: translateX(calc(-100% * var(--count)));
   }
 }
 .editorial {
@@ -269,20 +235,4 @@
   padding: 4rem 2rem;
   background: var(--lilac);
   border-radius: 2rem;
-}
-.brandList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin: 2rem 0;
-}
-.brandList a {
-  background: var(--cream);
-  border-radius: 1rem;
-  padding: 1.5rem;
-  font-weight: 650;
-}
-.brandList a:hover {
-  background: var(--lime);
-  transform: translateY(-4px);
 }

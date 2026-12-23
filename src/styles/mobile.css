@@ -19,12 +19,6 @@
   .slide.scene2 {
     background-size: auto 202%;
   }
-  .categories {
-    gap: 0.65rem;
-  }
-  .categories a {
-    padding: 0.75rem;
-  }
   .kit .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -52,9 +46,6 @@
   }
   .mega .scene2 {
     min-height: 15rem;
-  }
-  .categories {
-    grid-template-columns: repeat(3, 1fr);
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -161,12 +152,6 @@
   }
   .heading a {
     font-size: 0.86rem;
-  }
-  .categories {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .categories .pack {
-    width: 75%;
   }
   .grid {
     gap: 0.55rem;

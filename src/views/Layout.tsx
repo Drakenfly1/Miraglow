@@ -1,3 +1,5 @@
+import { Visual } from "./components/Stories";
+import { Brand, labels } from "./components/Brand";
 import { Quote } from "./components/Quote";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -125,39 +127,62 @@ export function Header() {
             exit={{ opacity: 0 }}
             onClick={() => set("")}
           >
-            <div className="wrap">
-              {menu === "mobile" && (
+            {menu === "Marques" ? (
+              <div className="wrap brandMenu">
                 <div>
-                  {links.map(([to, t]) => (
-                    <Link key={to} to={to}>
-                      {t}
+                  <b>Nos marques</b>
+                  {labels.map((b) => (
+                    <Link to={byBrand(b)} key={b}>
+                      {b}
                     </Link>
                   ))}
-                  <button onClick={() => open("profil")}>Mon profil</button>
+                  <Link to={byBrand("Artisanat")}>Artisanat</Link>
                 </div>
-              )}
-              <div>
-                <b>Par catégorie</b>
-                {categories.map((c) => (
-                  <Link key={c} to={byCategory(c)}>
-                    {c}
+                {["CeraVe", "The Ordinary", "La Roche-Posay"].map((b, i) => (
+                  <Link className="menuCard" to={byBrand(b)} key={b}>
+                    <Visual index={[3, 1, 5][i]} />
+                    <Brand name={b} />
                   </Link>
                 ))}
               </div>
-              <div>
-                <b>Par marque</b>
-                {brands.map((c) => (
-                  <Link key={c} to={byBrand(c)}>
-                    {c}
+            ) : (
+              <div className="wrap">
+                {menu === "mobile" && (
+                  <div>
+                    {links.map(([to, t]) => (
+                      <Link key={to} to={to}>
+                        {t}
+                      </Link>
+                    ))}
+                    <button onClick={() => open("profil")}>Mon profil</button>
+                  </div>
+                )}
+                <div>
+                  <b>Par catégorie</b>
+                  <Link to="/boutique?gamme=Parapharmacie">
+                    Toute la parapharmacie
                   </Link>
-                ))}
+                  {categories.map((c) => (
+                    <Link key={c} to={byCategory(c)}>
+                      {c}
+                    </Link>
+                  ))}
+                </div>
+                <div>
+                  <b>Par marque</b>
+                  {brands.map((c) => (
+                    <Link key={c} to={byBrand(c)}>
+                      {c}
+                    </Link>
+                  ))}
+                </div>
+                <Link className="scene2" to="/boutique">
+                  <span className="pill">
+                    Tout voir <ArrowUpRight />
+                  </span>
+                </Link>
               </div>
-              <Link className="scene2" to="/boutique">
-                <span className="pill">
-                  Tout voir <ArrowUpRight />
-                </span>
-              </Link>
-            </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
