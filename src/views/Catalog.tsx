@@ -4,22 +4,13 @@ import {
   products,
   family,
   families,
-  normalize,
+  match,
   find,
   categories,
   brands,
 } from "../models/catalog";
 import { useShop } from "../controllers/shop";
 import { Grid, Details, Reveal } from "./components/Product";
-export function match(query: string) {
-  return products.filter((p) =>
-    normalize(
-      [p.brand, p.name, p.category, p.description, p.actives, family(p)].join(
-        " ",
-      ),
-    ).includes(normalize(query)),
-  );
-}
 export function Catalog() {
   const [params, set] = useSearchParams();
   const read = (k: string) => params.get(k) || "";

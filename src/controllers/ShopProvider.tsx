@@ -1,10 +1,5 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Shop } from "./shop";
 import { find, products, type Product } from "../models/catalog";
 type Bag = Record<string, number>;
 type Panel = "panier" | "recherche" | "profil" | Product | null;
@@ -77,8 +72,8 @@ function useController() {
     open,
   };
 }
-const Shop = createContext<ReturnType<typeof useController> | null>(null);
-export const useShop = () => useContext(Shop)!;
+export type ShopState = ReturnType<typeof useController>;
+
 export function ShopProvider({ children }: { children: ReactNode }) {
   return <Shop.Provider value={useController()}>{children}</Shop.Provider>;
 }

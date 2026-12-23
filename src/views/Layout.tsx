@@ -1,6 +1,6 @@
 import { Subscribe } from "./components/Showcase";
 import { Visual } from "./components/Stories";
-import { Brand, labels } from "./components/Brand";
+import { Brand } from "./components/Brand";
 import { Quote } from "./components/Quote";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import {
   categories,
+  labels,
+  match,
   brands,
   byBrand,
   byCategory,
@@ -29,7 +31,6 @@ import {
 } from "../models/catalog";
 import { useShop } from "../controllers/shop";
 import { Details, Quantity, Pack } from "./components/Product";
-import { match } from "./Catalog";
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="Miraglow">

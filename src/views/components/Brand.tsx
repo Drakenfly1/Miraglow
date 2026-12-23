@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { brands, byBrand } from "../../models/catalog";
+import { labels, byBrand } from "../../models/catalog";
 const marks: Record<string, React.ReactNode> = {
   Miraglow: (
     <text
@@ -162,7 +162,6 @@ export function Brand({ name }: { name: string }) {
     </svg>
   );
 }
-export const labels = brands.filter((b) => b in marks);
 export function BrandList() {
   return (
     <section className="wrap brandSection">

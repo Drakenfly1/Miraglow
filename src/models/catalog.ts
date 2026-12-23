@@ -500,6 +500,7 @@ export const products: Product[] = [
 ];
 export const categories = [...new Set(products.map((p) => p.category))];
 export const brands = [...new Set(products.map((p) => p.brand))];
+export const labels = brands.filter((brand) => brand !== "Artisanat");
 export const find = (id: string) => products.find((p) => p.id === id);
 export const money = (price: number) =>
   new Intl.NumberFormat("fr-FR", {
@@ -549,3 +550,13 @@ export const themes: Record<string, [number, string]> = {
   Hygiène: [2, "Fraîcheur quotidienne"],
   Bébé: [3, "Toilette en douceur"],
 };
+
+export function match(query: string) {
+  return products.filter((p) =>
+    normalize(
+      [p.brand, p.name, p.category, p.description, p.actives, family(p)].join(
+        " ",
+      ),
+    ).includes(normalize(query)),
+  );
+}

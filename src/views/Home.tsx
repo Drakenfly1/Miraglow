@@ -1,8 +1,7 @@
 import { Showcase } from "./components/Showcase";
-import { Brand, labels, BrandList } from "./components/Brand";
-export { BrandList };
+import { Brand } from "./components/Brand";
 import { Ingredients, Morning, Categories, Visual } from "./components/Stories";
-import { themes } from "../models/catalog";
+import { labels, themes } from "../models/catalog";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
