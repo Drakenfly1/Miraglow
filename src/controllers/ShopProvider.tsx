@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Shop } from "./shop";
 import { find, products, type Product } from "../models/catalog";
+import { formatPrice, isCurrency, type Currency } from "../models/currency";
+
 type Bag = Record<string, number>;
 type Panel = "panier" | "recherche" | "profil" | Product | null;
 function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
@@ -23,6 +25,9 @@ function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
   return [value, set] as const;
 }
 function useController() {
+  const [currency, setCurrency] = useSaved<Currency>("devise", "DOL", (value) =>
+    isCurrency(value) ? value : "DOL",
+  );
   const [bag, save] = useSaved<Bag>("panier", {}, (value) =>
     Object.fromEntries(
       Object.entries(value ?? {}).filter(
@@ -59,6 +64,9 @@ function useController() {
   const count = lines.reduce((n, l) => n + l.qty, 0),
     total = lines.reduce((n, l) => n + l.qty * l.product.price, 0);
   return {
+    currency,
+    setCurrency,
+    money: (dollars: number) => formatPrice(dollars, currency),
     lines,
     count,
     total,

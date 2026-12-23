@@ -16,3 +16,10 @@ test("Les demandes invalides sont rejetées", () => {
     assert.equal(validate({ email, items }), null);
   assert.equal(validate({ email: "a", items: [item] }), null);
 });
+
+test("La devise d’affichage ne modifie pas le prix de référence", () => {
+  const quote = validate({ email, items: [item], currency: "XAF" });
+  assert.equal(quote?.currency, "XAF");
+  assert.equal(quote?.total, 36);
+  assert.equal(validate({ email, items: [item], currency: "GBP" }), null);
+});

@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
 import { ArrowLeft, ArrowRight, Pause, Play, Check, X } from "lucide-react";
-import { products, byBrand, money, type Product } from "../models/catalog";
+import { products, byBrand, type Product } from "../models/catalog";
 import { useShop } from "../controllers/shop";
 import { Card, Grid, Pack, Reveal } from "./components/Product";
 const slides = [
@@ -141,7 +141,7 @@ const routines = [
 ];
 export function Routine() {
   const [r, set] = useState(0);
-  const { add, open } = useShop();
+  const { add, open, money } = useShop();
   const { text, ids } = routines[r],
     items = ids.map((i) => products[i]);
   return (
@@ -209,7 +209,7 @@ function Pills({
 export function Kit() {
   const [category, select] = useState("Sérums");
   const [items, set] = useState<Product[]>([]);
-  const { add } = useShop();
+  const { add, money } = useShop();
   return (
     <Reveal id="kit">
       <h2>Composer mon coffret</h2>

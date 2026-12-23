@@ -604,3 +604,44 @@ footer {
     animation: none;
   }
 }
+
+.currency {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  height: 2.75rem;
+  padding: 0 .8rem;
+  border-radius: 2rem;
+  font-size: .84rem;
+  font-weight: 650;
+  background: var(--cream);
+  transition: background .25s;
+}
+.currency:is(:hover, :focus-within) { background: var(--lime); }
+.currency:focus-within { outline: 2px solid; }
+.currency svg { width: 1rem; }
+.currency select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+@media (max-width: 1200px) {
+  .bar.wrap { width: 95%; }
+  .bar nav a { padding-inline: .65rem; }
+}
+@media (max-width: 680px) {
+  .currency { height: 2.35rem; padding: 0 .55rem; }
+  .filters label { flex-wrap: wrap; }
+}
+@media (max-width: 375px) {
+  .bar .logo { font-size: 1.55rem; }
+  .bar .icon { width: 2.15rem; }
+  .bar .tools { gap: .12rem; }
+  .currency { padding: 0 .3rem; gap: 0; }
+}

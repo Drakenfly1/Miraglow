@@ -46,8 +46,8 @@ app.post(
       "DELETE FROM quotes WHERE created < datetime('now','-30 days')",
     ).run();
     db.prepare(
-      "INSERT INTO quotes(reference,email,items,total) VALUES (?,?,?,?)",
-    ).run(reference, q.email, JSON.stringify(q.lines), q.total);
+      "INSERT INTO quotes(reference,email,items,total,currency) VALUES (?,?,?,?,?)",
+    ).run(reference, q.email, JSON.stringify(q.lines), q.total, q.currency);
     res.status(201).json({ reference, total: q.total });
   },
 );

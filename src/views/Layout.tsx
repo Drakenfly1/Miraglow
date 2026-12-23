@@ -1,4 +1,5 @@
 import { Subscribe } from "./components/Showcase";
+import { currencies, isCurrency, rates } from "../models/currency";
 import { Visual } from "./components/Stories";
 import { Brand } from "./components/Brand";
 import { Quote } from "./components/Quote";
@@ -27,7 +28,6 @@ import {
   brands,
   byBrand,
   byCategory,
-  money,
 } from "../models/catalog";
 import { useShop } from "../controllers/shop";
 import { Details, Quantity, Pack } from "./components/Product";
@@ -47,7 +47,7 @@ const links = [
   ["/coffret", "Coffret"],
 ];
 export function Header() {
-  const { open, count } = useShop(),
+  const { open, count, currency, setCurrency } = useShop(),
     { scrollYProgress } = useScroll();
   const [menu, set] = useState(""),
     [up, show] = useState(false);
@@ -92,6 +92,24 @@ export function Header() {
           ))}
         </nav>
         <div className="tools" onMouseEnter={() => set("")}>
+          <label className="currency">
+            {currency}<ChevronDown aria-hidden="true" />
+            <select
+              aria-label="Devise"
+              value={currency}
+              onFocus={() => set("")}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (isCurrency(value)) setCurrency(value);
+              }}
+            >
+              {currencies.map((code) => (
+                <option key={code} value={code}>
+                  {code === "EUR" ? "EUR (£)" : code === "DOL" ? "DOL ($)" : code}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             className="icon"
             aria-label="Recherche"
@@ -255,7 +273,7 @@ export function Footer() {
           </div>
         </div>
         <p>
-          Prix indicatifs en dollars US. Illustrations générées par IA. Les
+          Taux indicatifs fixes · 1 $ = {String(rates.EUR).replace(".", ",")} EUR ≈ {rates.XAF} XAF. Illustrations générées par IA. Les
           produits et leur disponibilité sont à confirmer auprès du vendeur.
         </p>
         <Logo />
@@ -264,7 +282,7 @@ export function Footer() {
   );
 }
 function Cart() {
-  const { lines, total, change, open } = useShop();
+  const { lines, total, change, open, money } = useShop();
   const [copied, set] = useState(false);
   const summary = [
     "Miraglow · Demande de disponibilité",

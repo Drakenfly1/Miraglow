@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useShop } from "../../controllers/shop";
 export function Quote() {
-  const { lines } = useShop();
+  const { lines, currency } = useShop();
   const [enabled, enable] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState(""),
@@ -35,6 +35,7 @@ export function Quote() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 email,
+                currency,
                 items: lines.map(({ product, qty }) => ({
                   id: product.id,
                   qty,

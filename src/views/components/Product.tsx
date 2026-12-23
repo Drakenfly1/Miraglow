@@ -13,7 +13,7 @@ import {
   Plus,
   ShoppingBag,
 } from "lucide-react";
-import { type Product, byBrand, money, themes } from "../../models/catalog";
+import { type Product, byBrand, themes } from "../../models/catalog";
 import { useShop } from "../../controllers/shop";
 export function Reveal({
   children,
@@ -102,7 +102,7 @@ export function Card({
   p: Product;
   choose?: (p: Product) => void;
 }) {
-  const { open, add } = useShop();
+  const { open, add, money } = useShop();
   return (
     <motion.article
       className="card"
@@ -204,7 +204,7 @@ export function Details({
   preview?: boolean;
 }) {
   const [qty, set] = useState(1);
-  const { add } = useShop();
+  const { add, money } = useShop();
   const purchase = useRef<HTMLDivElement>(null);
   const [sticky, show] = useState(false);
   useEffect(() => {

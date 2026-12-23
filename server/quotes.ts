@@ -1,3 +1,4 @@
+import { isCurrency } from "../src/models/currency.ts";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { find, products } from "../src/models/catalog.ts";
@@ -8,6 +9,9 @@ export function database() {
  reference TEXT PRIMARY KEY, email TEXT NOT NULL, items TEXT NOT NULL,
  total INTEGER NOT NULL, created TEXT DEFAULT CURRENT_TIMESTAMP
  )`);
+  const columns = db.prepare("PRAGMA table_info(quotes)").all();
+  if (!columns.some((column) => column.name === "currency"))
+    db.exec("ALTER TABLE quotes ADD COLUMN currency TEXT NOT NULL DEFAULT 'DOL'");
   db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
   return db;
 }
@@ -19,6 +23,8 @@ export function validate(input: unknown) {
     !("items" in input)
   )
     return null;
+  const currency = "currency" in input ? input.currency : "DOL";
+  if (!isCurrency(currency)) return null;
   const { email, items } = input;
   if (
     typeof email !== "string" ||
@@ -55,5 +61,5 @@ export function validate(input: unknown) {
       price: p.price,
     });
   }
-  return { email, lines, total };
+  return { email, lines, total, currency };
 }

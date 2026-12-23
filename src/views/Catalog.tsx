@@ -12,6 +12,7 @@ import {
 import { useShop } from "../controllers/shop";
 import { Grid, Details, Reveal } from "./components/Product";
 export function Catalog() {
+  const { money } = useShop();
   const [params, set] = useSearchParams();
   const read = (k: string) => params.get(k) || "";
   function update(key: string, value: string) {
@@ -72,9 +73,10 @@ export function Catalog() {
           <option value="desc">Prix décroissant</option>
         </select>
         <label>
-          Max {read("max") || 30} $
+          Max {money(Number(read("max") || 30))}
           <input
             type="range"
+            aria-valuetext={money(Number(read("max") || 30))}
             min="8"
             max="30"
             value={read("max") || 30}
