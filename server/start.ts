@@ -5,6 +5,29 @@ import { resolve } from "node:path";
 import { database, validate } from "./quotes.ts";
 const app = express();
 const db = database();
+db.exec(
+  "CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY, created TEXT DEFAULT CURRENT_TIMESTAMP)",
+);
+app.post(
+  "/api/newsletter",
+  rateLimit({ windowMs: 600000, limit: 12 }),
+  express.json({ limit: "1kb" }),
+  (req, res) => {
+    const email = req.body?.email;
+    if (
+      typeof email !== "string" ||
+      email.length > 254 ||
+      !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+    ) {
+      res.sendStatus(400);
+      return;
+    }
+    db.prepare("INSERT OR IGNORE INTO subscribers(email) VALUES (?)").run(
+      email.toLowerCase(),
+    );
+    res.sendStatus(201);
+  },
+);
 const dev = process.argv.includes("--dev");
 app.disable("x-powered-by");
 app.get("/api/status", (_, res) => res.json({ quotes: true }));

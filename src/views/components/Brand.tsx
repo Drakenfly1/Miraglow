@@ -1,6 +1,18 @@
 import { Link } from "react-router-dom";
 import { brands, byBrand } from "../../models/catalog";
 const marks: Record<string, React.ReactNode> = {
+  Miraglow: (
+    <text
+      x="100"
+      y="64"
+      textAnchor="middle"
+      fontFamily="var(--serif)"
+      fontSize="39"
+      fontWeight="700"
+    >
+      Miraglow
+    </text>
+  ),
   Bioderma: (
     <g textAnchor="middle">
       <text x="100" y="56" fontSize="30" letterSpacing="3">

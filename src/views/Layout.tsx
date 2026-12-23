@@ -1,3 +1,4 @@
+import { Subscribe } from "./components/Showcase";
 import { Visual } from "./components/Stories";
 import { Brand, labels } from "./components/Brand";
 import { Quote } from "./components/Quote";
@@ -210,14 +211,47 @@ export function Footer() {
   return (
     <footer>
       <div className="wrap">
-        <h2>Toutes les peaux, mille éclats.</h2>
-        <div className="row">
-          {links.map(([to, t]) => (
-            <Link key={to} to={to}>
-              {t}
-            </Link>
-          ))}
-          <Link to="/favoris">Favoris</Link>
+        <div className="footerJoin">
+          <h2>La lettre Miraglow</h2>
+          <Subscribe />
+        </div>
+        <div className="directory">
+          <div>
+            <strong>Accès rapide</strong>
+            {links.map(([to, t]) => (
+              <Link key={to} to={to}>
+                {t}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Nos soins</strong>
+            {[
+              "Nettoyants",
+              "Sérums",
+              "Hydratants",
+              "Solaires",
+              "Maquillage",
+            ].map((c) => (
+              <Link key={c} to={byCategory(c)}>
+                {c}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Nos marques</strong>
+            {labels.slice(0, 5).map((b) => (
+              <Link key={b} to={byBrand(b)}>
+                {b}
+              </Link>
+            ))}
+          </div>
+          <div>
+            <strong>Mon espace</strong>
+            <Link to="/favoris">Mes favoris</Link>
+            <Link to="/coffret">Mon coffret</Link>
+            <Link to="/routine">Ma routine</Link>
+          </div>
         </div>
         <p>
           Prix indicatifs en dollars US. Illustrations générées par IA. Les

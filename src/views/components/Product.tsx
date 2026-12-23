@@ -38,6 +38,18 @@ export function Reveal({
   );
 }
 export function Pack({ p }: { p: Product }) {
+  if (p.tile >= 36)
+    return (
+      <span
+        role="img"
+        aria-label={p.brand + " " + p.name}
+        className="pack lipstick"
+        style={{
+          backgroundPosition:
+            (p.tile % 2) * 100 + "% " + (p.tile >= 38 ? 100 : 0) + "%",
+        }}
+      />
+    );
   return (
     <span
       role="img"
@@ -101,14 +113,25 @@ export function Card({
       whileHover={{ y: -4 }}
     >
       <Link to={"/produit/" + p.id}>
-        <div className="photo">
+        <div className={"photo tone" + p.tile}>
           <Pack p={p} />
           {p.tile < 9 && <Lifestyle p={p} />}
           <span className="discover">Voir le produit</span>
         </div>
-        <small>{p.brand}</small>
-        <h3>{p.name}</h3>
-        <b>{money(p.price)}</b>
+        <span className="flags">
+          {p.previousPrice && <span>Promo</span>}
+          {p.fresh && <span className="fresh">Nouveau</span>}
+        </span>
+        <div className="cardText">
+          <small>
+            {p.brand} · {p.category}
+          </small>
+          <h3>{p.name}</h3>
+          <b>
+            {money(p.price)}{" "}
+            {p.previousPrice && <del>{money(p.previousPrice)}</del>}
+          </b>
+        </div>
       </Link>
       <Favorite p={p} />
       <button
@@ -173,9 +196,11 @@ export function Quantity({
 }
 export function Details({
   p,
+  featured = false,
   preview = false,
 }: {
   p: Product;
+  featured?: boolean;
   preview?: boolean;
 }) {
   const [qty, set] = useState(1);
@@ -183,14 +208,14 @@ export function Details({
   const purchase = useRef<HTMLDivElement>(null);
   const [sticky, show] = useState(false);
   useEffect(() => {
-    if (preview) return;
+    if (preview || featured) return;
     function update() {
       show((purchase.current?.getBoundingClientRect().bottom ?? Infinity) < 70);
     }
     update();
     window.addEventListener("scroll", update);
     return () => window.removeEventListener("scroll", update);
-  }, [preview]);
+  }, [preview, featured]);
   const buy = (
     <>
       <Quantity qty={qty} change={(d) => set(qty + d)} />
@@ -204,7 +229,7 @@ export function Details({
     <>
       <div className="details split">
         <div className={preview ? "previewPack" : "gallery"}>
-          <div className="photo">
+          <div className={"photo tone" + p.tile}>
             <Pack p={p} />
           </div>
           {!preview && (
@@ -245,13 +270,15 @@ export function Details({
               : ""}
             Illustration générée. Prix indicatif, disponibilité à confirmer.
           </p>
-          {preview && (
-            <Link to={"/produit/" + p.id}>Voir la fiche complète →</Link>
+          {(preview || featured) && (
+            <Link className="pill" to={"/produit/" + p.id}>
+              Voir la fiche complète →
+            </Link>
           )}
         </div>
       </div>
 
-      {!preview && <ProductInfo p={p} />}
+      {!preview && !featured && <ProductInfo p={p} />}
       {sticky && (
         <motion.div
           initial={{ y: 100 }}

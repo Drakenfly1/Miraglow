@@ -14,6 +14,7 @@ import "./styles/shop.css";
 import "./styles/home.css";
 import "./styles/mobile.css";
 import "./styles/collections.css";
+import "./styles/showcase.css";
 function App() {
   const { pathname } = useLocation();
   useLayoutEffect(() => {

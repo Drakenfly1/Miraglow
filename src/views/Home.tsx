@@ -1,3 +1,4 @@
+import { Showcase } from "./components/Showcase";
 import { Brand, labels, BrandList } from "./components/Brand";
 export { BrandList };
 import { Ingredients, Morning, Categories, Visual } from "./components/Stories";
@@ -5,22 +6,8 @@ import { themes } from "../models/catalog";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
-import {
-  ArrowUpRight,
-  ArrowLeft,
-  ArrowRight,
-  Pause,
-  Play,
-  Check,
-  X,
-} from "lucide-react";
-import {
-  products,
-  byCategory,
-  byBrand,
-  money,
-  type Product,
-} from "../models/catalog";
+import { ArrowLeft, ArrowRight, Pause, Play, Check, X } from "lucide-react";
+import { products, byBrand, money, type Product } from "../models/catalog";
 import { useShop } from "../controllers/shop";
 import { Card, Grid, Pack, Reveal } from "./components/Product";
 const slides = [
@@ -97,8 +84,9 @@ function Hero() {
                   <em>{s[1]}</em>
                 </h1>
                 <p>{s[2]}</p>
-                <Link className="pill dark" to={s[4]}>
-                  {s[3]} <ArrowUpRight />
+                <Link className="pill dark sweep" to={s[4]}>
+                  <span>{s[3]}</span>
+                  <span aria-hidden="true">{s[3]}</span>
                 </Link>
               </motion.div>
             )}
@@ -208,7 +196,11 @@ function Pills({
     <div className="tabs picks">
       {values.map((v) => (
         <button key={v} aria-pressed={v === active} onClick={() => select(v)}>
-          <Visual index={themes[v]?.[0] ?? 8} />
+          {v === "Lèvres" ? (
+            <Pack p={products[36]} />
+          ) : (
+            <Visual index={themes[v]?.[0] ?? 1} />
+          )}
           {v}
         </button>
       ))}
@@ -300,28 +292,65 @@ export function Kit() {
     </Reveal>
   );
 }
+const edits: Record<string, number[]> = {
+  Nettoyants: [0, 9, 10, 11, 27, 35],
+  "Sérums & huiles": [2, 13, 5, 17, 15, 22],
+  Hydratants: [1, 7, 14, 21, 24, 30],
+  Lèvres: [36, 37, 38, 39, 3, 31],
+};
+function Essentials() {
+  const [tab, set] = useState("Lèvres"),
+    [page, go] = useState(0);
+  const ids = edits[tab];
+  return (
+    <Reveal className="center essentials">
+      <h2>Les essentiels Miraglow</h2>
+      <p>
+        Du nettoyage du matin à la dernière touche de couleur, retrouvez les
+        essentiels qui accompagnent votre routine beauté.
+      </p>
+      <Pills
+        values={Object.keys(edits)}
+        active={tab}
+        select={(v) => {
+          set(v);
+          go(0);
+        }}
+      />
+      <motion.div
+        className="grid"
+        key={tab + page}
+        onPanEnd={(_, info) => {
+          if (Math.abs(info.offset.x) > 45)
+            go((page + 3 - Math.sign(info.offset.x)) % 3);
+        }}
+      >
+        {[0, 1, 2, 3].map((offset) => (
+          <Card
+            key={offset}
+            p={products[ids[(page * 2 + offset) % ids.length]]}
+          />
+        ))}
+      </motion.div>
+      <div className="pages">
+        {[0, 1, 2].map((i) => (
+          <button
+            key={i}
+            aria-label={tab + " · page " + (i + 1)}
+            aria-pressed={page === i}
+            onClick={() => go(i)}
+          />
+        ))}
+      </div>
+    </Reveal>
+  );
+}
 export function Home() {
-  const [tab, set] = useState("Sélection");
   return (
     <>
       <Hero />
       <Categories />
-      <Reveal className="center">
-        <h2>Les essentiels Miraglow</h2>
-        <p>Nos incontournables, du nettoyage à la protection solaire.</p>
-        <Pills
-          values={["Sélection", "Gels", "Huiles", "Hydratants", "Savons"]}
-          active={tab}
-          select={set}
-        />
-        <Grid
-          items={
-            tab === "Sélection"
-              ? products.slice(0, 4)
-              : products.filter((p) => p.category === tab).slice(0, 4)
-          }
-        />
-      </Reveal>
+      <Essentials />
       <div
         className="ribbon"
         aria-label="Nos marques"
@@ -333,27 +362,6 @@ export function Home() {
           </Link>
         ))}
       </div>
-      <Reveal className="center">
-        <h2>Le journal beauté</h2>
-        <p>Trois gestes pour commencer votre journée.</p>
-        <div className="editorial">
-          {[
-            "Nettoyer sans dessécher",
-            "Réveiller son éclat",
-            "Protéger sa peau",
-          ].map((text, i) => (
-            <Link
-              className={"scene" + [2, 1, 0][i]}
-              key={text}
-              to={byCategory(["Nettoyants", "Sérums", "Solaires"][i])}
-            >
-              <strong>
-                {text} <ArrowUpRight />
-              </strong>
-            </Link>
-          ))}
-        </div>
-      </Reveal>
       <Routine />
       <Reveal className="lavender">
         <div className="heading">
@@ -371,6 +379,7 @@ export function Home() {
       <Kit />
       <Ingredients />
       <Morning />
+      <Showcase />
     </>
   );
 }

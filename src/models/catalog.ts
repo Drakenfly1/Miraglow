@@ -5,6 +5,8 @@ export type Product = {
   category: string;
   size: string;
   price: number;
+  previousPrice?: number;
+  fresh?: boolean;
   description: string;
   tile: number;
   actives: string;
@@ -440,6 +442,60 @@ export const products: Product[] = [
     description:
       "Gel nettoyant sans savon pour peau grasse. Appliquez sur le visage humide et rincez.",
     tile: 35,
+  },
+  {
+    id: "miraglow-rouge",
+    brand: "Miraglow",
+    name: "Rouge classique satiné",
+    category: "Maquillage",
+    size: "3,5 g",
+    price: 12,
+    fresh: true,
+    description:
+      "Rouge à lèvres rouge vif. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+    tile: 36,
+    actives: "Composition à confirmer",
+  },
+  {
+    id: "miraglow-velours",
+    brand: "Miraglow",
+    name: "Rose velours mat",
+    category: "Maquillage",
+    size: "3,5 g",
+    price: 11,
+    fresh: false,
+    previousPrice: 14,
+    description:
+      "Rouge à lèvres bois de rose. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+    tile: 37,
+    actives: "Composition à confirmer",
+  },
+  {
+    id: "miraglow-fleur",
+    brand: "Miraglow",
+    name: "Rose éclat satiné",
+    category: "Maquillage",
+    size: "3,5 g",
+    price: 12,
+    fresh: true,
+    previousPrice: 15,
+    description:
+      "Rouge à lèvres rose fuchsia. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+    tile: 38,
+    actives: "Composition à confirmer",
+  },
+  {
+    id: "miraglow-grenat",
+    brand: "Miraglow",
+    name: "Grenat profond satiné",
+    category: "Maquillage",
+    size: "3,5 g",
+    price: 12,
+    fresh: true,
+    description:
+      "Rouge à lèvres rouge grenat. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+    tile: 39,
+    actives: "Composition à confirmer",
   },
 ];
 export const categories = [...new Set(products.map((p) => p.category))];
