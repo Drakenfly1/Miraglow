@@ -83,7 +83,13 @@ export function GiftPacks() {
                   </button>
                 ))}
               </div>
-              <p>{b.items.map((p) => p.name).join(" · ")}</p>
+              <p>
+                {b.items
+                  .map((p) =>
+                    [p.name, p.size, p.colors?.[0]].filter(Boolean).join(" · "),
+                  )
+                  .join(" · ")}
+              </p>
               <button
                 disabled={sold}
                 className="pill dark"

@@ -77,3 +77,9 @@ Dans **Studio photo**, « Améliorer la qualité » applique une réduction du b
 Les filtres Homme et Femme comprennent aussi les produits mixtes. Enfants est une sélection distincte. Dans le dashboard, modifiez le champ Univers de chaque fiche. Les nouveaux produits ont des illustrations générées et des prix indicatifs à vérifier avec les fournisseurs.
 
 La page `/sur-mesure` accepte une demande sans panier. Les demandes sont identifiées par « Sur mesure » dans le registre privé des devis. Si le serveur est indisponible, le formulaire propose de transmettre directement le texte sur WhatsApp sans confirmer son enregistrement.
+
+### Formats et coloris
+
+Dans **Catalogue**, ouvrez une fiche pour définir son format principal et son tarif. Le bouton **Ajouter un format** associe un prix XAF à chaque contenance supplémentaire. Activez **Proposer des coloris** et séparez les noms par un point-virgule. Les coloris partagent les prix des formats et le stock est commun à la fiche.
+
+Les variantes sont distinctes dans le panier. Les devis serveur contrôlent les formats, les coloris et les prix du catalogue initial. Les modifications de démonstration restent locales et les produits modifiés sont commandables directement sur WhatsApp. Vérifiez les prix, formats, teintes et illustrations auprès des fournisseurs avant publication.

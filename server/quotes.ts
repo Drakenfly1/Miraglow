@@ -1,3 +1,4 @@
+import { variant, lineKey, label } from "../src/models/variants.ts";
 import { international } from "../src/models/quotes.ts";
 import { isCurrency } from "../src/models/currency.ts";
 import { DatabaseSync } from "node:sqlite";
@@ -68,20 +69,21 @@ export function validate(input: unknown) {
   let total = 0;
   const lines = [];
   for (const item of items) {
-    const p = find(item?.id);
+    const base = find(item?.id);
+    const p = base && variant(base, item.size, item.color);
     if (
       !p ||
       !Number.isInteger(item.qty) ||
       item.qty < 1 ||
       item.qty > 99 ||
-      seen.has(p.id)
+      seen.has(lineKey(p))
     )
       return null;
-    seen.add(p.id);
+    seen.add(lineKey(p));
     total += p.price * item.qty;
     lines.push({
       id: p.id,
-      name: p.brand + " " + p.name,
+      name: p.brand + " " + p.name + " · " + label(p),
       qty: item.qty,
       price: p.price,
     });

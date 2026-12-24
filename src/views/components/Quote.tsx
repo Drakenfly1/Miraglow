@@ -60,6 +60,8 @@ export function Quote({ summary }: { summary: string }) {
                 currency,
                 items: lines.map(({ product, qty }) => ({
                   id: product.id,
+                  size: product.size,
+                  color: product.color,
                   qty,
                 })),
               }),

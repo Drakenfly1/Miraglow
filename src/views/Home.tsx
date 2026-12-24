@@ -1,3 +1,4 @@
+import { formats, variant } from "../models/variants";
 import { Universes, Bespoke } from "./components/Universes";
 import { GlowEdit } from "./components/GlowEdit";
 import { Showcase } from "./components/Showcase";
@@ -229,6 +230,11 @@ export function Kit() {
     choices.includes("Sérums") ? "Sérums" : choices[0],
   );
   const [items, set] = useState<Product[]>([]);
+  function configure(p: Product, size: string, color?: string) {
+    const base = products.find((v) => v.id === p.id)!;
+    const selected = variant(base, size, color);
+    if (selected) set(items.map((v) => (v.id === p.id ? selected : v)));
+  }
   const { add, money } = useShop();
   return (
     <Reveal id="kit">
@@ -240,14 +246,15 @@ export function Kit() {
           <Pills values={choices} active={category} select={select} />
           <Grid
             items={products.filter(
-              (p) => p.category === category && !items.includes(p),
+              (p) =>
+                p.category === category && !items.some((v) => v.id === p.id),
             )}
             choose={(p) => {
-              if (items.length < 3) set([...items, p]);
+              if (items.length < 3) set([...items, variant(p)!]);
             }}
           />
           {products.every(
-            (p) => p.category !== category || items.includes(p),
+            (p) => p.category !== category || items.some((v) => v.id === p.id),
           ) && <p>Changez de catégorie pour compléter votre coffret.</p>}
         </div>
         <aside className="panel">
@@ -262,7 +269,37 @@ export function Kit() {
                 exit={{ opacity: 0 }}
               >
                 <Pack p={p} />
-                {p.name}
+                <div className="kitChoices">
+                  {p.name}
+                  {p.formats?.length ? (
+                    <select
+                      aria-label={"Format " + p.name}
+                      value={p.size}
+                      onChange={(e) => configure(p, e.target.value, p.color)}
+                    >
+                      {formats(products.find((v) => v.id === p.id)!).map(
+                        (f) => (
+                          <option key={f.size} value={f.size}>
+                            {f.size} · {money(f.price)}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  ) : (
+                    <small>{p.size}</small>
+                  )}
+                  {p.colors?.length ? (
+                    <select
+                      aria-label={"Coloris " + p.name}
+                      value={p.color}
+                      onChange={(e) => configure(p, p.size, e.target.value)}
+                    >
+                      {p.colors.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  ) : null}
+                </div>
                 <button
                   aria-label={"Retirer " + p.name}
                   onClick={() => set(items.filter((v) => v !== p))}

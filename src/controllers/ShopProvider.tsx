@@ -1,3 +1,4 @@
+import { decodeLine, lineKey } from "../models/variants";
 import { useEffect, useState, type ReactNode } from "react";
 import { Shop } from "./shop";
 import { find, products, type Product } from "../models/catalog";
@@ -58,13 +59,27 @@ function useController() {
     return () => controller.abort();
   }, [choice]);
   const currency = choice === "auto" ? region : choice;
-  const [bag, save] = useSaved<Bag>("panier", {}, (value) =>
-    Object.fromEntries(
-      Object.entries(value ?? {}).filter(
-        ([id, n]) => find(id) && Number.isInteger(n) && n > 0 && n <= 99,
-      ),
-    ),
-  );
+  const [bag, save] = useSaved<Bag>("panier", {}, (value) => {
+    const restored: Bag = {};
+    const used: Bag = {};
+    for (const [key, n] of Object.entries(value ?? {})) {
+      const p = decodeLine(key, find);
+      if (
+        !p ||
+        typeof n !== "number" ||
+        !Number.isInteger(n) ||
+        n < 1 ||
+        n > 99
+      )
+        continue;
+      const qty = Math.min(n, (p.stock ?? Infinity) - (used[p.id] ?? 0));
+      if (qty > 0) {
+        restored[lineKey(p)] = qty;
+        used[p.id] = (used[p.id] ?? 0) + qty;
+      }
+    }
+    return restored;
+  });
   const [favorites, setFavorites] = useSaved<string[]>("favoris", [], (v) =>
     Array.isArray(v) ? v.filter((id) => find(id)) : [],
   );
@@ -79,7 +94,18 @@ function useController() {
   function change(id: string, delta: number) {
     save((current) => {
       const next = { ...current };
-      next[id] = Math.min(find(id)?.stock ?? 99, 99, (next[id] || 0) + delta);
+      const p = decodeLine(id, find);
+      if (!p) return current;
+      const other = Object.entries(current).reduce(
+        (sum, [key, n]) =>
+          key !== id && decodeLine(key, find)?.id === p.id ? sum + n : sum,
+        0,
+      );
+      next[id] = Math.min(
+        (p.stock ?? Infinity) - other,
+        99,
+        (next[id] || 0) + delta,
+      );
       if (next[id] <= 0) delete next[id];
       return next;
     });
@@ -89,13 +115,13 @@ function useController() {
       window.alert("Un produit est épuisé.");
       return;
     }
-    items.forEach((p) => change(p.id, qty));
+    items.forEach((p) => change(lineKey(p), qty));
     open("panier");
   }
-  const lines = products
-    .filter((p) => bag[p.id])
-    .map((p) => ({ product: p, qty: Math.min(p.stock ?? 99, bag[p.id]) }))
-    .filter((l) => l.qty > 0);
+  const lines = Object.entries(bag).flatMap(([key, qty]) => {
+    const product = decodeLine(key, find);
+    return product ? [{ key, product, qty }] : [];
+  });
   const count = lines.reduce((n, l) => n + l.qty, 0),
     total = lines.reduce((n, l) => n + l.qty * l.product.price, 0);
   return {

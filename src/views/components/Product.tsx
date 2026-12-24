@@ -1,3 +1,4 @@
+import { formats, variant, label } from "../../models/variants";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
@@ -68,6 +69,7 @@ export function Pack({ p }: { p: Product }) {
             "lips",
             "daily",
             "selection",
+            "parfums",
           ][Math.floor(p.tile / 9)] +
           ".webp)",
         backgroundPosition:
@@ -142,9 +144,23 @@ export function Card({
             {p.brand} · {p.category}
           </small>
           <h3>{p.name}</h3>
+          <span className="variantHint">
+            {formats(p)
+              .map((f) => f.size)
+              .join(" · ")}
+            {p.colors?.length
+              ? " • " +
+                (p.colors.length === 1
+                  ? p.colors[0]
+                  : p.colors.length + " coloris")
+              : ""}
+          </span>
           <b>
-            {money(p.price)}{" "}
-            {p.previousPrice && <del>{money(p.previousPrice)}</del>}
+            {p.formats?.length ? "Dès " : ""}
+            {money(Math.min(...formats(p).map((f) => f.price)))}{" "}
+            {!p.formats?.length && p.previousPrice && (
+              <del>{money(p.previousPrice)}</del>
+            )}
           </b>
         </div>
       </Link>
@@ -161,7 +177,13 @@ export function Card({
         className="icon plus"
         disabled={p.stock === 0}
         aria-label={"Ajouter " + p.name}
-        onClick={() => (choose ? choose(p) : add([p]))}
+        onClick={() =>
+          choose
+            ? choose(p)
+            : p.formats?.length || p.colors?.length
+              ? open(p)
+              : add([p])
+        }
       >
         <Plus />
       </motion.button>
@@ -211,7 +233,7 @@ export function Quantity({
   );
 }
 export function Details({
-  p,
+  p: base,
   featured = false,
   preview = false,
 }: {
@@ -219,6 +241,9 @@ export function Details({
   featured?: boolean;
   preview?: boolean;
 }) {
+  const [size, pick] = useState(base.size),
+    [color, tint] = useState(base.colors?.[0]);
+  const p = variant(base, size, color) ?? variant(base)!;
   const [qty, set] = useState(1);
   const { add, money } = useShop();
   const purchase = useRef<HTMLDivElement>(null);
@@ -276,13 +301,36 @@ export function Details({
             {p.previousPrice && <del>{money(p.previousPrice)}</del>} · {p.size}
           </b>
           <p>{p.description}</p>
-          {!preview && (
-            <>
-              <hr />
-              <p>Format</p>
-              <span className="format">{p.size}</span>
-            </>
-          )}
+          <div className="variantOptions">
+            <strong>Format</strong>
+            <div>
+              {formats(base).map((f) => (
+                <button
+                  key={f.size}
+                  aria-pressed={p.size === f.size}
+                  onClick={() => pick(f.size)}
+                >
+                  {f.size}
+                </button>
+              ))}
+            </div>
+            {base.colors?.length ? (
+              <>
+                <strong>Coloris</strong>
+                <div>
+                  {base.colors.map((c) => (
+                    <button
+                      key={c}
+                      aria-pressed={p.color === c}
+                      onClick={() => tint(c)}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </div>
           <div className="row" ref={purchase}>
             {buy}
           </div>
@@ -314,7 +362,7 @@ export function Details({
               <br />
               {money(p.price)}
             </strong>
-            <span>{p.size}</span>
+            <span>{label(p)}</span>
             {buy}
           </div>
         </motion.div>

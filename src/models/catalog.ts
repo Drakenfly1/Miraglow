@@ -1,7 +1,12 @@
+import { fragrances } from "./fragrances.ts";
+import { type Format, formats } from "./variants.ts";
 import { additions, audience, type Audience } from "./extension.ts";
 import { read } from "./office.ts";
 export type Product = {
   audience?: Audience;
+  formats?: Format[];
+  colors?: string[];
+  color?: string;
   hidden?: boolean;
   badge?: string;
   base?: "XAF";
@@ -506,7 +511,62 @@ export const inventory: Product[] = [
     actives: "Composition à confirmer",
   },
   ...additions,
+  ...fragrances,
 ];
+const extra: Record<string, [string, number][]> = {
+  "cerave-hydrating": [
+    ["236 ml", 7600],
+    ["1 L", 19200],
+  ],
+  "cerave-foaming": [
+    ["236 ml", 7900],
+    ["1 L", 19800],
+  ],
+  "cerave-sa": [["236 ml", 8900]],
+  "cerave-cream": [
+    ["177 ml", 8500],
+    ["340 g", 10500],
+  ],
+  "ordinary-niacinamide": [["60 ml", 9400]],
+  "ordinary-ha": [["60 ml", 12500]],
+  effaclar: [["400 ml", 14900]],
+  cicaplast: [["100 ml", 13500]],
+  sensibio: [
+    ["100 ml", 4900],
+    ["500 ml", 13000],
+  ],
+  "avene-thermale": [
+    ["50 ml", 3800],
+    ["300 ml", 9500],
+  ],
+  "vaseline-original": [
+    ["50 ml", 1800],
+    ["250 ml", 4900],
+  ],
+  "mustela-gel": [["200 ml", 4500]],
+};
+const shades: Record<string, string[]> = {
+  "sephora-red": ["01 Always Red", "13 Marvelous Mauve", "96 Red Velvet"],
+  "kiko-hydra": ["03 Pearly Apricot", "17 Pearly Mauve", "20 Chestnut"],
+  "miraglow-rouge": ["Rouge classique"],
+  "miraglow-velours": ["Bois de rose"],
+  "miraglow-fleur": ["Rose éclat"],
+  "miraglow-grenat": ["Grenat profond"],
+  "yara-lip": ["Rouge"],
+};
+for (const p of inventory) {
+  p.formats ??= extra[p.id]?.map(([size, price]) => ({ size, price }));
+  p.colors = shades[p.id];
+  if (p.id === "sephora-red") {
+    p.name = "Cream Lip Stain";
+    p.size = "5 ml";
+    p.description = "Rouge à lèvres liquide au fini mat.";
+  }
+  if (p.id === "kiko-hydra") {
+    p.name = "3D Hydra Lipgloss";
+    p.description = "Gloss brillant à porter seul ou sur un rouge à lèvres.";
+  }
+}
 export const originals = inventory.slice();
 export const changes = read<Record<string, Product>>("catalog", {});
 for (const item of Object.values(changes)) {
@@ -585,6 +645,11 @@ export function match(query: string) {
         p.category,
         p.description,
         p.actives,
+        formats(p)
+          .map((f) => f.size)
+          .join(" "),
+        p.colors?.join(" "),
+        p.brand === "Yves Saint Laurent" ? "ysl yvessaintlaurent" : "",
         family(p),
         audience(p),
         p.brand === "Narta" ? "narthan" : "",

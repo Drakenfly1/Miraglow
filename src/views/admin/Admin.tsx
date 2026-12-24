@@ -131,6 +131,8 @@ function Login() {
   );
 }
 function Editor({ item }: { item?: Product }) {
+  const [colorsEnabled, enableColors] = useState(!!item?.colors?.length);
+  const [options, updateOptions] = useState(item?.formats ?? []);
   const [sold, setSold] = useState(item?.stock === 0);
   const [image, useImage] = useState(item?.image),
     [error, fail] = useState("");
@@ -162,6 +164,13 @@ function Editor({ item }: { item?: Product }) {
           brand: field("brand"),
           name: field("name"),
           size: field("size"),
+          formats: options.map((o) => ({ ...o, size: o.size.trim() })),
+          colors: colorsEnabled
+            ? field("colors")
+                .split(";")
+                .map((c) => c.trim())
+                .filter(Boolean)
+            : undefined,
           description: field("description"),
           category: field("category"),
           audience: field("audience") as Audience,
@@ -180,6 +189,28 @@ function Editor({ item }: { item?: Product }) {
           (p.previousPrice && p.previousPrice <= p.price)
         ) {
           fail("Vérifiez le nom, la marque et le prix avant réduction.");
+          return;
+        }
+        const sizes = [p.size, ...(p.formats ?? []).map((f) => f.size)].map(
+          (s) => s.toLowerCase().replace(/\s/g, ""),
+        );
+        if (
+          sizes.includes("") ||
+          new Set(sizes).size !== sizes.length ||
+          options.some((o) => !Number.isSafeInteger(o.price) || o.price < 1)
+        ) {
+          fail(
+            "Vérifiez les formats et leur prix. Chaque format doit être unique.",
+          );
+          return;
+        }
+        if (
+          colorsEnabled &&
+          (!p.colors?.length ||
+            new Set(p.colors.map((c) => c.toLowerCase())).size !==
+              p.colors.length)
+        ) {
+          fail("Indiquez au moins un coloris, sans doublon.");
           return;
         }
         commit({ ...changes, [id]: p });
@@ -258,12 +289,84 @@ function Editor({ item }: { item?: Product }) {
             />
           </label>
           <label>
-            Format
+            Format principal
             <input
               required
               name="size"
               placeholder="100 ml"
               defaultValue={item?.size}
+            />
+          </label>
+        </div>
+        <div className="variantEditor">
+          <strong>Formats supplémentaires</strong>
+          {options.map((o, i) => (
+            <div key={i}>
+              <label>
+                Format
+                <input
+                  required
+                  placeholder="50 ml"
+                  value={o.size}
+                  onChange={(e) =>
+                    updateOptions(
+                      options.map((v, j) =>
+                        i === j ? { ...v, size: e.target.value } : v,
+                      ),
+                    )
+                  }
+                />
+              </label>
+              <label>
+                Prix (XAF)
+                <input
+                  required
+                  type="number"
+                  min={1}
+                  value={o.price || ""}
+                  onChange={(e) =>
+                    updateOptions(
+                      options.map((v, j) =>
+                        i === j ? { ...v, price: Number(e.target.value) } : v,
+                      ),
+                    )
+                  }
+                />
+              </label>
+              <button
+                type="button"
+                aria-label={"Retirer le format " + o.size}
+                onClick={() => updateOptions(options.filter((_, j) => j !== i))}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => updateOptions([...options, { size: "", price: 0 }])}
+          >
+            <Plus /> Ajouter un format
+          </button>
+          <label>
+            <input
+              type="checkbox"
+              checked={colorsEnabled}
+              onChange={(e) => enableColors(e.target.checked)}
+            />
+            Proposer des coloris
+          </label>
+          <label
+            hidden={!colorsEnabled}
+            style={{ display: colorsEnabled ? undefined : "none" }}
+          >
+            Coloris disponibles (séparés par un point-virgule)
+            <input
+              name="colors"
+              disabled={!colorsEnabled}
+              required
+              placeholder="Rouge cerise ; Rose nude"
+              defaultValue={item?.colors?.join("; ")}
             />
           </label>
         </div>

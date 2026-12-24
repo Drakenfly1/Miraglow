@@ -7,7 +7,7 @@ test("Les références sont uniques et disposent toutes d’un visuel et d’une
   for (const p of products) {
     assert.equal(find(p.id), p);
     assert.ok(themes[p.category]);
-    assert.ok(p.tile >= 0 && (p.tile < 40 || (p.tile >= 45 && p.tile < 63)));
+    assert.ok(p.tile >= 0 && (p.tile < 40 || (p.tile >= 45 && p.tile < 72)));
     assert.ok(p.actives && p.description);
   }
 });

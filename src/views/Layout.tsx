@@ -1,9 +1,8 @@
+import { label as variantLabel } from "../models/variants";
 import { audiences } from "../models/extension";
 import { Checkout } from "./components/Checkout";
 import { Subscribe } from "./components/Showcase";
 import { currencies, isCurrency, rates } from "../models/currency";
-import { Visual } from "./components/Stories";
-import { Brand } from "./components/Brand";
 import { Quote } from "./components/Quote";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
@@ -24,6 +23,7 @@ import {
   Sparkle,
 } from "lucide-react";
 import {
+  products,
   categories,
   changes,
   labels,
@@ -158,21 +158,45 @@ export function Header() {
           >
             {menu === "Marques" ? (
               <div className="wrap brandMenu">
-                <div>
+                <div className="brandIndex">
                   <b>Nos marques</b>
-                  {labels.map((b) => (
-                    <Link to={byBrand(b)} key={b}>
-                      {b}
-                    </Link>
-                  ))}
-                  <Link to={byBrand("Artisanat")}>Artisanat</Link>
+                  {[...brands]
+                    .sort((a, b) => a.localeCompare(b, "fr"))
+                    .map((b) => (
+                      <Link key={b} to={byBrand(b)}>
+                        {b}
+                      </Link>
+                    ))}
                 </div>
-                {["CeraVe", "The Ordinary", "La Roche-Posay"].map((b, i) => (
-                  <Link className="menuCard" to={byBrand(b)} key={b}>
-                    <Visual index={[3, 1, 5][i]} />
-                    <Brand name={b} />
-                  </Link>
-                ))}
+                <div className="brandPicks">
+                  {["cerave-foaming", "dior-sauvage", "narta-invisible"]
+                    .map((id) => products.find((p) => p.id === id))
+                    .map(
+                      (p) =>
+                        p && (
+                          <Link
+                            key={p.id}
+                            to={
+                              p.category === "Déodorants"
+                                ? byCategory(p.category)
+                                : byBrand(p.brand)
+                            }
+                          >
+                            <div>
+                              <Pack p={p} />
+                            </div>
+                            <strong>
+                              {p.category === "Déodorants"
+                                ? p.category
+                                : p.brand === "Dior"
+                                  ? "Parfums Dior"
+                                  : p.brand}
+                            </strong>
+                            <ArrowUpRight />
+                          </Link>
+                        ),
+                    )}
+                </div>
               </div>
             ) : (
               <div className="wrap">
@@ -313,7 +337,7 @@ function Cart() {
         " " +
         p.name +
         " (" +
-        p.size +
+        variantLabel(p) +
         ") — " +
         money(p.price * qty),
     ),
@@ -327,18 +351,19 @@ function Cart() {
         <p>Votre panier est vide.</p>
       ) : (
         <>
-          {lines.map(({ product: p, qty }) => (
-            <motion.div layout key={p.id} className="line">
+          {lines.map(({ product: p, qty, key }) => (
+            <motion.div layout key={key} className="line">
               <Pack p={p} />
               <div>
                 <Link to={"/produit/" + p.id}>
                   {p.brand} · {p.name}
                 </Link>
+                <small>{variantLabel(p)}</small>
                 <Quantity
                   qty={qty}
                   change={(d) => {
                     set(false);
-                    change(p.id, d);
+                    change(key, d);
                   }}
                 />
               </div>
@@ -347,7 +372,7 @@ function Cart() {
                 aria-label={"Retirer " + p.name}
                 onClick={() => {
                   set(false);
-                  change(p.id, -qty);
+                  change(key, -qty);
                 }}
               >
                 <Trash2 />

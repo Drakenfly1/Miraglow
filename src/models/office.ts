@@ -15,7 +15,7 @@ export interface Order {
   status: (typeof states)[number];
   total: number;
   currency: Currency;
-  items: { id: string; qty: number }[];
+  items: { id: string; qty: number; size?: string; color?: string }[];
 }
 export function read<T>(key: string, fallback: T): T {
   try {

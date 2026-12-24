@@ -54,7 +54,12 @@ export function Checkout({ summary }: { summary: string }) {
           base: "XAF",
           total,
           currency,
-          items: lines.map(({ product, qty }) => ({ id: product.id, qty })),
+          items: lines.map(({ product, qty }) => ({
+            id: product.id,
+            size: product.size,
+            color: product.color,
+            qty,
+          })),
         };
         try {
           save("orders", [record, ...orders()]);
@@ -75,8 +80,8 @@ export function Checkout({ summary }: { summary: string }) {
         Commander sur WhatsApp
       </button>
       <small>
-        Enregistrée dans ce navigateur. Confirmez l’envoi au +{phone()}{" "}
-        dans WhatsApp.
+        Enregistrée dans ce navigateur. Confirmez l’envoi au +{phone()} dans
+        WhatsApp.
       </small>
       {error && (
         <p role="alert">
