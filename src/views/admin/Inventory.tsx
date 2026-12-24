@@ -1,3 +1,4 @@
+import { Pagination } from "../components/Pagination";
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -170,49 +171,60 @@ export function Inventory() {
           </button>
         </div>
       )}
-      <div
-        className={prefs.grid ? "invGrid" : "invList"}
-        style={{ "--cols": prefs.columns } as CSSProperties}
+      <Pagination
+        key={JSON.stringify([query, category, state, sort])}
+        items={list}
+        scope="adminSize"
       >
-        {list.map((p) => (
-          <Link
-            className="invItem"
-            to={"/dashboard/catalogue/" + p.id}
-            key={p.id}
+        {(slice) => (
+          <div
+            className={prefs.grid ? "invGrid" : "invList"}
+            style={{ "--cols": prefs.columns } as CSSProperties}
           >
-            <div className="invImage">
-              <Pack p={p} />
-            </div>
-            <div className="invName">
-              <small>
-                {p.brand}
-                {prefs.category && " · " + p.category}
-              </small>
-              <strong>{p.name}</strong>
-              {p.hidden && <small className="hiddenTag">Désactivé</small>}
-              {p.badge && <small className="promoTag">{p.badge}</small>}
-            </div>
-            <div className="invPrice">
-              {formatPrice(p.price, "XAF")}{" "}
-              {p.previousPrice && (
-                <del>{formatPrice(p.previousPrice, "XAF")}</del>
-              )}
-            </div>
-            {prefs.stock && (
-              <span className="invStock" data-low={(p.stock ?? Infinity) < 5}>
-                {p.stock === undefined
-                  ? "Stock non suivi"
-                  : p.stock === 0
-                    ? "Épuisé"
-                    : p.stock + " en stock"}
-              </span>
-            )}
-            <span className="invEdit">
-              <Pencil />
-            </span>
-          </Link>
-        ))}
-      </div>
+            {slice.map((p) => (
+              <Link
+                className="invItem"
+                to={"/dashboard/catalogue/" + p.id}
+                key={p.id}
+              >
+                <div className="invImage">
+                  <Pack p={p} />
+                </div>
+                <div className="invName">
+                  <small>
+                    {p.brand}
+                    {prefs.category && " · " + p.category}
+                  </small>
+                  <strong>{p.name}</strong>
+                  {p.hidden && <small className="hiddenTag">Désactivé</small>}
+                  {p.badge && <small className="promoTag">{p.badge}</small>}
+                </div>
+                <div className="invPrice">
+                  {formatPrice(p.price, "XAF")}{" "}
+                  {p.previousPrice && (
+                    <del>{formatPrice(p.previousPrice, "XAF")}</del>
+                  )}
+                </div>
+                {prefs.stock && (
+                  <span
+                    className="invStock"
+                    data-low={(p.stock ?? Infinity) < 5}
+                  >
+                    {p.stock === undefined
+                      ? "Stock non suivi"
+                      : p.stock === 0
+                        ? "Épuisé"
+                        : p.stock + " en stock"}
+                  </span>
+                )}
+                <span className="invEdit">
+                  <Pencil />
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </Pagination>
     </section>
   );
 }

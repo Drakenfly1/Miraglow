@@ -211,3 +211,48 @@ export function keepSubject(data: Uint8ClampedArray, width: number) {
   for (let i = 0; i < end; i++)
     if (i < bestStart || i >= bestStart + bestSize) data[queue[i] * 4 + 3] = 0;
 }
+
+// Étirement modéré des tons et réduction du bruit sur les aplats opaques.
+export function enhance(canvas: HTMLCanvasElement) {
+  const out = document.createElement("canvas");
+  const w = (out.width = canvas.width),
+    h = (out.height = canvas.height);
+  const ctx = out.getContext("2d")!;
+  ctx.drawImage(canvas, 0, 0);
+  const frame = ctx.getImageData(0, 0, w, h),
+    data = frame.data,
+    src = data.slice();
+  const hist = new Uint32Array(256);
+  let count = 0;
+  for (let i = 0; i < src.length; i += 4)
+    if (src[i + 3] > 240) {
+      hist[(src[i] + 2 * src[i + 1] + src[i + 2]) >> 2]++;
+      count++;
+    }
+  function quantile(p: number) {
+    let sum = 0;
+    return hist.findIndex((n) => (sum += n) >= count * p);
+  }
+  const low = Math.min(28, quantile(0.01)),
+    high = Math.max(225, quantile(0.99));
+  for (let i = 0; i < src.length; i += 4) {
+    if (!src[i + 3]) continue;
+    const light = (src[i] + 2 * src[i + 1] + src[i + 2]) / 4;
+    const correction = (((light - low) * 255) / (high - low) - light) * 0.65;
+    const x = (i / 4) % w;
+    for (let j = i; j < i + 3; j++) {
+      let sum = src[j] * 2,
+        n = 2;
+      if (x > 0 && x < w - 1 && i >= 4 * w && i < src.length - 4 * w) {
+        for (const d of [-4, 4, -4 * w, 4 * w])
+          if (src[i + d + 3] > 240 && Math.abs(src[j + d] - src[j]) < 12) {
+            sum += src[j + d];
+            n++;
+          }
+      }
+      data[j] = sum / n + correction;
+    }
+  }
+  ctx.putImageData(frame, 0, 0);
+  return out;
+}

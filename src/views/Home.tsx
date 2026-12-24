@@ -1,3 +1,4 @@
+import { GlowEdit } from "./components/GlowEdit";
 import { Showcase } from "./components/Showcase";
 import { Brand } from "./components/Brand";
 import { Ingredients, Morning, Categories, Visual } from "./components/Stories";
@@ -150,24 +151,9 @@ export function Routine() {
   const { text, ids } = availableRoutines[r],
     items = ids.map((i) => inventory[i]);
   return (
-    <Reveal className="split routine">
+    <Reveal id="routine" className="split routine">
       <div className="panel">
-        <h2>Votre routine</h2>
-        <p>{text}</p>
-        {availableRoutines.map((a, i) => (
-          <button
-            className="step"
-            aria-pressed={i === r}
-            onClick={() => set(i)}
-            key={i}
-          >
-            <span>0{i + 1}</span>
-            {a.title}
-            <ArrowRight />
-          </button>
-        ))}
-      </div>
-      <div className={"scene" + [1, 0, 2][r]}>
+        <h2>Composez votre routine</h2>{" "}
         <motion.div
           key={r}
           className="row"
@@ -175,7 +161,7 @@ export function Routine() {
           animate={{ opacity: 1, y: 0 }}
         >
           {items.map((p) => (
-            <button key={p.id} onClick={() => open(p)}>
+            <button aria-label={p.name} key={p.id} onClick={() => open(p)}>
               <Pack p={p} />
             </button>
           ))}
@@ -190,7 +176,25 @@ export function Routine() {
             · {money(items.reduce((n, p) => n + p.price, 0))}
           </button>
         </motion.div>
+        {availableRoutines.map((a, i) => (
+          <button
+            className="step"
+            aria-pressed={i === r}
+            onClick={() => set(i)}
+            key={i}
+          >
+            <span>0{i + 1}</span>
+            <span className="routineTitle">
+              {a.title}
+              {i === r && <small>{text}</small>}
+            </span>
+            <ArrowRight />
+          </button>
+        ))}
       </div>
+      <div className="routinePhoto">
+        <Visual index={[1, 3, 2][r]} />
+      </div>{" "}
     </Reveal>
   );
 }
@@ -353,7 +357,7 @@ export function Home() {
   return (
     <>
       <Hero />
-      <Holiday />
+
       <Categories />
       <Essentials />
       <div
@@ -367,10 +371,11 @@ export function Home() {
           </Link>
         ))}
       </div>
+      <GlowEdit />
       <Routine />
       <Reveal className="lavender">
         <div className="heading">
-          <h2>À découvrir</h2>
+          <h2>Les tendances du moment</h2>
           <Link to="/boutique">
             La boutique <ArrowRight />
           </Link>
@@ -383,6 +388,7 @@ export function Home() {
             ))}
         </div>
       </Reveal>
+      <Holiday />
       <Kit />
       <Ingredients />
       <Morning />

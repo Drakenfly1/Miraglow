@@ -8,6 +8,8 @@ export type Campaign = {
   cta: string;
   date: string;
   theme: string;
+  after?: string;
+  shape?: string;
   destination: string;
   tag: string;
   bundles: Bundle[];

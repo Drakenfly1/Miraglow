@@ -54,8 +54,16 @@ Après une mise à jour du dépôt, arrêter Vite et exécuter `npm ci` puis `np
 
 ### Coffrets et fêtes
 
-Dans le dashboard, « Coffrets & fêtes » permet de prévisualiser la bannière de Noël, choisir son thème, son texte, sa destination et la date de fin du compte à rebours. La date est interprétée dans le fuseau du navigateur. Après l’échéance, la bannière reste en place sans compteur jusqu’à sa désactivation.
+Dans le dashboard, « Vitrine & contact » permet de prévisualiser la bannière de Noël, choisir son thème, son texte, sa destination et la date de fin du compte à rebours. La date est interprétée dans le fuseau du navigateur. Après l’échéance, la bannière reste en place sans compteur jusqu’à sa désactivation.
 
 Les coffrets publiés contiennent deux à quatre références distinctes, facturées au prix cumulé des articles. Le premier coffret visible fournit les visuels de la bannière. Un article désactivé masque le coffret entier. Un stock à zéro le laisse visible et bloque l’ajout. Un libellé promotionnel ne change pas le prix. Renseigner les prix courant et précédent pour afficher une réduction.
 
 Ces paramètres utilisent le stockage local de la démonstration. Les onglets du même navigateur se mettent à jour à l’enregistrement. Le serveur de devis conserve son propre catalogue initial.
+
+### Préférences locales
+
+Dans **Vitrine & contact**, saisissez le numéro WhatsApp avec son indicatif et enregistrez-le indépendamment de la campagne. Les liens de commande utilisent ce numéro dans ce navigateur uniquement. Vous pouvez également choisir la forme des compteurs et le message après échéance.
+
+Les catalogues de la boutique et du dashboard mémorisent séparément la taille de page (8, 12 ou 24 produits). Un changement de filtre ramène à la première page.
+
+Dans **Studio photo**, « Améliorer la qualité » applique une réduction du bruit, une correction des tons et un renforcement des contours. Les exports PNG et WebP passent de 900 à 1 600 pixels de côté. Le mode HD augmente le stockage nécessaire et ne reconstitue pas les détails absents de la source.

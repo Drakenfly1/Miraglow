@@ -1,3 +1,4 @@
+import { Pagination } from "./components/Pagination";
 import { Link, useSearchParams, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import {
@@ -89,7 +90,9 @@ export function Catalog() {
       <p aria-live="polite">
         {items.length} résultat{items.length !== 1 ? "s" : ""}
       </p>
-      <Grid items={items} />
+      <Pagination key={params.toString()} items={items} scope="shopSize">
+        {(slice) => <Grid items={slice} />}
+      </Pagination>
     </Reveal>
   );
 }

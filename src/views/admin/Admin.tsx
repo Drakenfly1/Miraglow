@@ -58,7 +58,7 @@ const tabs = [
   ["/dashboard", "Vue d’ensemble", LayoutDashboard],
   ["/dashboard/catalogue", "Catalogue", Boxes],
   ["/dashboard/commandes", "Commandes", ShoppingBag],
-  ["/dashboard/vitrine", "Coffrets & fêtes", Gift],
+  ["/dashboard/vitrine", "Vitrine & contact", Gift],
   ["/dashboard/studio", "Studio photo", Camera],
 ] as const;
 const brand = (

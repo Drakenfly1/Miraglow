@@ -5,6 +5,7 @@ import {
   localId,
   orders,
   save,
+  phone,
   whatsapp,
   type Order,
 } from "../../models/office";
@@ -50,7 +51,7 @@ export function Checkout({ summary }: { summary: string }) {
           message,
           date: Date.now(),
           status: "À confirmer",
-          base:"XAF",
+          base: "XAF",
           total,
           currency,
           items: lines.map(({ product, qty }) => ({ id: product.id, qty })),
@@ -74,7 +75,7 @@ export function Checkout({ summary }: { summary: string }) {
         Commander sur WhatsApp
       </button>
       <small>
-        Enregistrée dans ce navigateur. Confirmez l’envoi au +237 657 979 006
+        Enregistrée dans ce navigateur. Confirmez l’envoi au +{phone()}{" "}
         dans WhatsApp.
       </small>
       {error && (

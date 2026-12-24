@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Download, WandSparkles } from "lucide-react";
-import { sharpen, isolate, type Point } from "../../controllers/studio";
+import {
+  enhance,
+  sharpen,
+  isolate,
+  type Point,
+} from "../../controllers/studio";
 const defaults = {
   Fond: 50,
   Rotation: 0,
@@ -25,6 +30,7 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
     [options, change] = useState(defaults),
     [color, bg] = useState("#ffffff"),
     [original, compare] = useState(false);
+  const [hd, quality] = useState(false);
   const [stage, setStage] = useState("");
   const ref = useRef<HTMLCanvasElement>(null);
   const [mask, setMask] = useState<Uint8ClampedArray>(),
@@ -40,6 +46,11 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
       !busy &&
       isolate(src, mode, options.Fond, mask, points),
     [src, mode, options.Fond, mask, points, drawing, busy],
+  );
+  const layerSource = useMemo(
+    () =>
+      subject ? (hd ? enhance(subject.canvas) : subject.canvas) : undefined,
+    [subject, hd],
   );
   async function detect(canvas: HTMLCanvasElement) {
     loading(true);
@@ -60,12 +71,14 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
     if (!subject || !src || !ref.current || drawing || busy) return;
     const c = ref.current.getContext("2d")!;
     c.save();
+    c.scale(c.canvas.width / 900, c.canvas.height / 900);
+    c.imageSmoothingQuality = "high";
     c.clearRect(0, 0, 900, 900);
     if (!transparent) {
       c.fillStyle = color;
       c.fillRect(0, 0, 900, 900);
     }
-    const { canvas, w, h, left, top, angle } = subject;
+    const { w, h, left, top, angle } = subject;
     c.translate(450, 450);
     if (original) {
       const scale = 880 / Math.max(src.width, src.height);
@@ -88,7 +101,7 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
       for (let y = 0; y < h; y++) {
         const width = w * (1 + (options.Perspective / 100) * (1 - (2 * y) / h));
         ctx.drawImage(
-          canvas,
+          layerSource!,
           left,
           top + y,
           w,
@@ -99,14 +112,25 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
           1,
         );
       }
-      if (options.Netteté) sharpen(layer, options.Netteté);
+      sharpen(layer, options.Netteté + (hd ? 35 : 0));
       if (!transparent) c.shadowColor = "rgba(48,35,16,.15)";
       c.shadowBlur = 16;
       c.shadowOffsetY = 12;
       c.drawImage(layer, -layer.width / 2, -h / 2);
     }
     c.restore();
-  }, [subject, options, color, original, src, drawing, busy, transparent]);
+  }, [
+    hd,
+    layerSource,
+    subject,
+    options,
+    color,
+    original,
+    src,
+    drawing,
+    busy,
+    transparent,
+  ]);
   return (
     <div className="studio">
       <label className="upload">
@@ -121,7 +145,7 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
             if (!file) return;
             try {
               const img = await createImageBitmap(file);
-              const ratio = Math.min(1, 1400 / Math.max(img.width, img.height));
+              const ratio = Math.min(1, 2000 / Math.max(img.width, img.height));
               const canvas = document.createElement("canvas");
               canvas.width = Math.max(1, Math.round(img.width * ratio));
               canvas.height = Math.max(1, Math.round(img.height * ratio));
@@ -273,7 +297,11 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
             <p>Produit non détecté. Essayez le tracé manuel.</p>
           ) : (
             <>
-              <canvas width={900} height={900} ref={ref} />
+              <canvas
+                width={hd ? 1600 : 900}
+                height={hd ? 1600 : 900}
+                ref={ref}
+              />
               <div className="actions">
                 <button type="button" onClick={() => compare(!original)}>
                   {original ? "Voir le rendu" : "Voir l’original"}
@@ -290,6 +318,25 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
                   Auto
                 </button>
               </div>
+              <button
+                type="button"
+                className="quality"
+                aria-pressed={hd}
+                onClick={() => {
+                  compare(false);
+                  quality(!hd);
+                }}
+              >
+                <WandSparkles />
+                {hd
+                  ? "HD activée · Revenir au standard"
+                  : "Améliorer la qualité"}
+              </button>
+              <small>
+                {hd
+                  ? "1600 × 1600 px · Bruit réduit, tons équilibrés et contours renforcés"
+                  : "900 × 900 px · Standard"}
+              </small>
               {(Object.keys(options) as (keyof typeof options)[])
                 .filter((k) => k !== "Fond" || mode === "IA" || mode === "Uni")
                 .map((k) => (
@@ -335,7 +382,9 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
                   className="primary"
                   disabled={original}
                   onClick={() =>
-                    apply(ref.current!.toDataURL("image/webp", 0.89))
+                    apply(
+                      ref.current!.toDataURL("image/webp", hd ? 0.96 : 0.89),
+                    )
                   }
                 >
                   Utiliser la photo

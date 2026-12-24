@@ -7,7 +7,7 @@ export const states = [
   "Annulée",
 ] as const;
 export interface Order {
-  base?:"XAF";
+  base?: "XAF";
   id: string;
   date: number;
   customer: string;
@@ -28,8 +28,10 @@ export function save(key: string, value: unknown) {
   localStorage.setItem("mg:" + key, JSON.stringify(value));
 }
 export const orders = () => read<Order[]>("orders", []);
+export const defaultPhone = "237657979006";
+export const phone = () => read("phone", defaultPhone);
 export const whatsapp = (text: string) =>
-  "https://wa.me/237657979006?text=" + encodeURIComponent(text);
+  "https://wa.me/" + phone() + "?text=" + encodeURIComponent(text);
 export const visits = () => read<number[]>("views", []);
 export function sessionStarts(views: number[]) {
   return views.filter(
