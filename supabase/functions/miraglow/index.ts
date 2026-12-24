@@ -1,0 +1,201 @@
+import postgres from "npm:postgres@3.4.7";
+import {
+  parseOrder,
+  historicalOrder,
+} from "../../../server/orders-validation.ts";
+import { validate } from "../../../server/quotes-validation.ts";
+import { states } from "../../../src/models/office.ts";
+import { stages } from "../../../src/models/quotes.ts";
+import { buckets, periods, type Period } from "../../../src/models/traffic.ts";
+
+const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
+  prepare: false,
+  max: 1,
+  idle_timeout: 10,
+  connect_timeout: 8,
+});
+const key = Deno.env.get("MIRAGLOW_QUOTES_KEY");
+const headers = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "content-type,x-miraglow-key",
+  "Access-Control-Allow-Methods": "GET,POST,PATCH,OPTIONS",
+  "Cache-Control": "no-store",
+};
+const reply = (status: number, data?: unknown) =>
+  data === undefined
+    ? new Response(null, { status, headers })
+    : Response.json(data, { status, headers });
+async function digest(s: string) {
+  return Array.from(
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)),
+    ),
+  ).join("-");
+}
+async function handle(req: Request) {
+  const method = req.method;
+  if (method === "OPTIONS") return reply(204);
+  const url = new URL(req.url);
+  const path = url.pathname.replace(
+    /^\/(?:functions\/v1\/)?miraglow\/api\//,
+    "",
+  );
+  const now = Date.now();
+  if (path === "region")
+    return reply(200, { country: req.headers.get("cf-ipcountry") });
+  if (path === "traffic/logout") return reply(204);
+  const admin = path.startsWith("admin/");
+  if (admin && !key) return reply(503);
+  const authorized =
+    admin &&
+    (await digest(req.headers.get("x-miraglow-key") || "")) ===
+      (await digest(key!));
+  if (!authorized) {
+    const group = admin
+      ? "admin"
+      : path === "traffic"
+        ? "traffic"
+        : path === "orders"
+          ? "orders"
+          : "contact";
+    const span = group === "contact" ? 600000 : 60000;
+    const ip =
+      req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-forwarded-for")?.split(",")[0] ||
+      "unknown";
+    const expires = (Math.floor(now / span) + 1) * span;
+    const bucket = await digest(ip + group + expires);
+    await sql`delete from miraglow.limits where expires <= ${now}`;
+    const [rate] =
+      await sql`insert into miraglow.limits values(${bucket},${expires},1) on conflict(bucket) do update set hits=miraglow.limits.hits+1 returning hits`;
+    if (rate.hits > { admin: 15, traffic: 600, orders: 30, contact: 12 }[group])
+      return reply(429);
+    if (admin) return reply(401);
+  }
+  let body;
+  if (method === "POST" || method === "PATCH") {
+    const raw = await req.text();
+    if (raw.length > 65536) return reply(413);
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return reply(400);
+    }
+    if (!body || typeof body !== "object") return reply(400);
+  }
+  if (method === "POST") {
+    if (path === "orders" || path === "admin/orders/import") {
+      const order = admin ? historicalOrder(body) : parseOrder(body);
+      if (!order) return reply(400);
+      const r =
+        await sql`insert into miraglow.orders values(${order.id},${order.date},${order.status},${sql.json(JSON.parse(JSON.stringify(order)))}) on conflict(id) do nothing`;
+      return reply(r.count ? 201 : 200, { id: order.id });
+    }
+    if (path === "newsletter") {
+      const email = body.email;
+      if (
+        typeof email !== "string" ||
+        email.length > 254 ||
+        !/^\S+@[^@\s]+\.\S+$/.test(email)
+      )
+        return reply(400);
+      await sql`insert into miraglow.subscribers(email) values(${email.toLowerCase()}) on conflict do nothing`;
+      return reply(201);
+    }
+    if (path === "quotes") {
+      const q = validate(body);
+      if (!q) return reply(400);
+      const reference = "MG-" + crypto.randomUUID().slice(0, 13).toUpperCase();
+      const { lines, ...rest } = q;
+      await sql`delete from miraglow.quotes where created<timezone('utc',now())-interval '30 days'`;
+      await sql`insert into miraglow.quotes(reference,payload) values(${reference},${sql.json({ ...rest, items: lines, base: "XAF" })})`;
+      return reply(201, { reference, total: q.total });
+    }
+    if (path === "traffic") {
+      const { token, view } = body;
+      if (
+        typeof token !== "string" ||
+        !/^[0-9a-f]{24}$/.test(token) ||
+        typeof view !== "boolean"
+      )
+        return reply(400);
+      await sql.begin(async (tx) => {
+        await tx`delete from miraglow.presence where last_seen<=${now - 1800000}`;
+        const fresh =
+          await tx`insert into miraglow.presence values(${token},${now}) on conflict do nothing`;
+        if (!fresh.count)
+          await tx`update miraglow.presence set last_seen=greatest(last_seen,${now}) where token=${token}`;
+        if (view || fresh.count) {
+          await tx`delete from miraglow.traffic where at<${now - 367 * 86400000}`;
+          await tx`insert into miraglow.traffic as t values(${Math.floor(now / 60000) * 60000},${Number(view)},${fresh.count}) on conflict(at) do update set views=t.views+excluded.views, visits=t.visits+excluded.visits`;
+        }
+      });
+      return reply(204);
+    }
+  }
+  if (!authorized) return reply(404);
+  if (method === "GET") {
+    if (path === "admin/orders") {
+      const rows =
+        await sql`select payload,status from miraglow.orders order by created desc`;
+      return reply(
+        200,
+        rows.map((r) => ({ ...r.payload, status: r.status })),
+      );
+    }
+    if (path === "admin/quotes") {
+      await sql`delete from miraglow.quotes where created<timezone('utc',now())-interval '30 days'`;
+      const rows =
+        await sql`select reference,created::text,status,reply,payload from miraglow.quotes order by created desc`;
+      return reply(
+        200,
+        rows.map(({ payload, ...r }) => ({ ...payload, ...r })),
+      );
+    }
+    if (path === "admin/traffic") {
+      const period = url.searchParams.get("period") as Period;
+      if (!Object.hasOwn(periods, period)) return reply(400);
+      const { starts, bars, end } = buckets(period, now);
+      const [live] =
+        await sql`select count(*)::int as active from miraglow.presence where last_seen>${now - 60000}`;
+      const rows =
+        await sql`select width_bucket(at,${sql.array(starts)}::bigint[]) as i,sum(views)::int as views,sum(visits)::int as visits from miraglow.traffic where at>=${starts[0]} and at<${end} group by 1`;
+      let views = 0,
+        visits = 0;
+      for (const r of rows) {
+        Object.assign(bars[r.i - 1], { views: r.views, visits: r.visits });
+        views += r.views;
+        visits += r.visits;
+      }
+      return reply(200, { active: live.active, bars, views, visits });
+    }
+  }
+  if (method === "PATCH") {
+    const id = path.split("/")[2];
+    if (path.startsWith("admin/orders/") && states.includes(body.status)) {
+      const r =
+        await sql`update miraglow.orders set status=${body.status} where id=${id}`;
+      return reply(r.count ? 204 : 404);
+    }
+    if (
+      path.startsWith("admin/quotes/") &&
+      stages.includes(body.status) &&
+      typeof body.reply === "string" &&
+      body.reply.length <= 3000
+    ) {
+      const r =
+        await sql`update miraglow.quotes set status=${body.status},reply=${body.reply} where reference=${id}`;
+      return reply(r.count ? 204 : 404);
+    }
+    return reply(400);
+  }
+  return reply(404);
+}
+Deno.serve(async (req) => {
+  try {
+    return await handle(req);
+  } catch (e) {
+    console.error("Miraglow", e instanceof Error ? e.name : "error");
+    return reply(500);
+  }
+});

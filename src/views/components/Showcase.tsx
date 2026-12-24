@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api.ts";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -24,7 +25,7 @@ export function Subscribe() {
         const email = new FormData(form).get("email");
         set("En cours…");
         try {
-          const r = await fetch("/api/newsletter", {
+          const r = await apiFetch("/api/newsletter", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email }),

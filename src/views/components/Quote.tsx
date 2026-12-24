@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api.ts";
 import { useState } from "react";
 import { useShop } from "../../controllers/shop";
 import { international } from "../../models/quotes";
@@ -51,7 +52,7 @@ export function Quote({ summary }: { summary: string }) {
           setError("");
           let reference = "";
           try {
-            const response = await fetch("/api/quotes", {
+            const response = await apiFetch("/api/quotes", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({

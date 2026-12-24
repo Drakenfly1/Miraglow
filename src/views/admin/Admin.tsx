@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api.ts";
 import { OrderAccess, useRegistry } from "./OrderAccess";
 import { TrafficPanel, useTraffic } from "./Traffic";
 import { audiences, audience, type Audience } from "../../models/extension";
@@ -674,7 +675,7 @@ export default function Admin() {
   function logout() {
     registry.lock();
     sessionStorage.removeItem("mg:demo");
-    void fetch("/api/traffic/logout", {
+    void apiFetch("/api/traffic/logout", {
       method: "POST",
       keepalive: true,
     }).catch(() => {});

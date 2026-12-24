@@ -1,5 +1,6 @@
 # Miraglow
 
+Pour House Dev en hébergement statique, suivre [le guide Supabase](SUPABASE.md). Les instructions Express et SQLite ci-dessous concernent le mode local ou un serveur Node.
 Boutique de soins en français. React 19, TypeScript strict, Motion, Lucide, React Router, Express et SQLite.
 
 ## Lancer

@@ -1,0 +1,13 @@
+create schema if not exists miraglow;
+revoke all on schema miraglow from public, anon, authenticated;
+create table miraglow.orders(id text primary key, created bigint not null, status text not null, payload jsonb not null);
+create index on miraglow.orders(created desc);
+create table miraglow.quotes(reference text primary key, created timestamp default timezone('utc',now()), status text default 'À traiter', reply text default '', payload jsonb not null);
+create index on miraglow.quotes(created);
+create table miraglow.subscribers(email text primary key, created timestamp default timezone('utc',now()));
+create table miraglow.presence(token text primary key, last_seen bigint not null);
+create index on miraglow.presence(last_seen);
+create table miraglow.traffic(at bigint primary key, views integer not null, visits integer not null);
+create table miraglow.limits(bucket text primary key, expires bigint not null, hits int not null);
+create index on miraglow.limits(expires);
+revoke all on all tables in schema miraglow from public, anon, authenticated;

@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api.ts";
 import { useState } from "react";
 import { FileText, MessageCircle, RefreshCw } from "lucide-react";
 import { type RequestRow, stages } from "../../models/quotes";
@@ -14,7 +15,7 @@ export function Quotes() {
     loading(true);
     fail("");
     try {
-      const res = await fetch("/api/admin/quotes", {
+      const res = await apiFetch("/api/admin/quotes", {
         headers: { Authorization: "Bearer " + key.trim() },
       });
       if (res.status === 401) {
@@ -178,7 +179,7 @@ function Request({
           e.preventDefault();
           save(true);
           try {
-            const res = await fetch(
+            const res = await apiFetch(
               "/api/admin/quotes/" + encodeURIComponent(q.reference),
               {
                 method: "PATCH",

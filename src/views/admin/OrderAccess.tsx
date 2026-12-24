@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api.ts";
 import { useState, useEffect, useRef } from "react";
 import { orders, type Order } from "../../models/office";
 import { LockKeyhole, RefreshCw } from "lucide-react";
@@ -26,7 +27,7 @@ export function useRegistry(enabled: boolean) {
     async function load() {
       const current = ++version.current;
       try {
-        const res = await fetch(url, {
+        const res = await apiFetch(url, {
           cache: "no-store",
           headers: { Authorization: "Bearer " + key },
           signal: controller.signal,
@@ -65,7 +66,7 @@ export function useRegistry(enabled: boolean) {
   }, [key, revision, enabled]);
   async function update(o: Order, status: Order["status"]) {
     try {
-      const res = await fetch(url + "/" + encodeURIComponent(o.id), {
+      const res = await apiFetch(url + "/" + encodeURIComponent(o.id), {
         method: "PATCH",
         headers: {
           Authorization: "Bearer " + key,
@@ -88,7 +89,7 @@ export function useRegistry(enabled: boolean) {
     working(true);
     try {
       for (const record of legacy) {
-        const res = await fetch(url + "/import", {
+        const res = await apiFetch(url + "/import", {
           method: "POST",
           headers: {
             Authorization: "Bearer " + key,

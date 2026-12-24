@@ -1,3 +1,4 @@
+import { apiFetch } from "../../api.ts";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Check, MessageCircle, Sparkles } from "lucide-react";
 import { useState } from "react";
@@ -106,7 +107,7 @@ export function Bespoke() {
             fail("");
             let ref = "";
             try {
-              const res = await fetch("/api/quotes", {
+              const res = await apiFetch("/api/quotes", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

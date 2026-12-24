@@ -1,3 +1,4 @@
+import { apiFetch, cloudApi } from "../../api.ts";
 import { useState, useEffect } from "react";
 import {
   periods,
@@ -29,7 +30,7 @@ export function useTraffic() {
     async function refresh() {
       let again = false;
       try {
-        const res = await fetch("/api/admin/traffic?period=" + period, {
+        const res = await apiFetch("/api/admin/traffic?period=" + period, {
           cache: "no-store",
           headers: attempt.key
             ? { Authorization: "Bearer " + attempt.key }
@@ -60,7 +61,7 @@ export function useTraffic() {
       }
       shared = again;
       if (!again) show(local(period));
-      if (attempt.key && again) {
+      if (!cloudApi && attempt.key && again) {
         submit({ key: "" });
         return;
       }

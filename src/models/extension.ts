@@ -1,4 +1,4 @@
-import type { Product } from "./catalog";
+import type { Product } from "./catalog.ts";
 export const audiences = ["Homme", "Femme", "Enfants"] as const;
 export type Audience = (typeof audiences)[number] | "Mixte";
 export function audience(p: Product): Audience {

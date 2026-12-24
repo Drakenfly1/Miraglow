@@ -1,4 +1,4 @@
-import type { Currency } from "./currency";
+import type { Currency } from "./currency.ts";
 export const stages = [
   "À traiter",
   "En préparation",

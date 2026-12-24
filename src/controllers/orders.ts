@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.ts";
 import { orders, save, type Order } from "../models/office";
 
 const active = new Map<string, Promise<boolean>>();
@@ -10,7 +11,7 @@ export function submitOrder(order: Order) {
     items: order.items,
     currency: order.currency,
   });
-  const request = fetch("/api/orders", {
+  const request = apiFetch("/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body,

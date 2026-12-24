@@ -1,0 +1,3 @@
+project_id = "miraglow"
+[functions.miraglow]
+verify_jwt = false

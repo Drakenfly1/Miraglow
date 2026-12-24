@@ -1,0 +1,36 @@
+# Miraglow sur House Dev et Supabase
+
+Supabase héberge PostgreSQL et la fonction HTTP miraglow. House Dev sert le site React. Aucun VPS requis.
+
+## Préparer le projet
+
+Créer un projet dédié dans le tableau de bord Supabase. Conserver le mot de passe de base dans un gestionnaire de mots de passe. Dans **Edge Functions → Secrets**, ajouter `MIRAGLOW_QUOTES_KEY` avec une valeur aléatoire de 32 octets ou plus, en hexadécimal. Cette clé privée ouvre commandes, devis et trafic. La fonction utilise aussi `SUPABASE_DB_URL` fourni par Supabase. Ne jamais placer ces valeurs dans GitHub ou Vite.
+
+Sur le PC, depuis le dépôt à jour avec Node 24, remplacer REF par le premier segment du nom de domaine du projet. Lancer les commandes une par une et examiner la migration proposée avant validation.
+
+```powershell
+npx supabase login
+npx supabase link --project-ref REF
+npx supabase db push
+npx supabase functions deploy miraglow --use-api --no-verify-jwt
+```
+
+La fonction accepte les requêtes publiques de la boutique. Elle contrôle elle-même la clé des routes admin. Garder le schéma miraglow privé, hors des schémas exposés par la Data API. Redéployer la fonction après modification du catalogue de référence ou de la validation.
+
+## Reprendre les données du PC si nécessaire
+
+Sauvegarder la base et arrêter le serveur local avant l’export. Sur le PC qui contient .data/miraglow.sqlite, exécuter `npm run supabase:export`. Ouvrir le fichier confidentiel .data/import-private.sql sur ce PC et exécuter son contenu dans SQL Editor du projet dédié après la migration. Le fichier contient des données clients. Le conserver hors du dépôt et le supprimer après vérification. L’export refuse d’écraser un fichier existant.
+
+Les commandes, devis de moins de 30 jours, abonnés et compteurs par minute sont repris. Les identifiants déjà présents sont ignorés, y compris pour les minutes de trafic communes. Ne pas importer le trafic de développement si on veut des statistiques de production seules. La présence en ligne repart à zéro.
+
+## Publier
+
+Dans src/supabase-project.ts, renseigner uniquement l’URL publique du projet, par exemple `export const projectUrl = "https://REF.supabase.co";` avec la vraie référence en minuscules. Publier ce changement sur main. Si l’hébergeur accepte les variables de compilation, VITE_SUPABASE_URL est prioritaire. Sans URL, l’application conserve les routes locales /api.
+
+Sur House Dev, choisir Drakenfly1/Miraglow, main, dist, activer Application monopage et déployer. Ne publier aucun autre dossier. Le build utilise npm run build.
+
+## Vérifier
+
+Ouvrir la boutique sur un téléphone, préparer une commande test via le bouton WhatsApp et fermer WhatsApp sans envoyer. Depuis un autre appareil, ouvrir /dashboard/commandes et saisir la clé privée dans Commandes. Vérifier que la commande apparaît une fois, puis modifier son statut et recharger. Le clic enregistre une demande à confirmer, sans preuve de paiement ni d’envoi. Vérifier les visites depuis la vue d’ensemble et tester un devis. Dans Supabase, consulter les logs de la fonction en cas d’erreur.
+
+La connexion générale du tableau de bord reste une démonstration. Le catalogue modifié, les photos, les promotions et le téléphone restent locaux au navigateur. Les devis expirés sont purgés lors du prochain dépôt ou de la prochaine consultation. Surveiller les quotas de fonctions, notamment les signaux de présence envoyés toutes les 25 secondes par onglet visible, et prévoir les sauvegardes.

@@ -1,3 +1,4 @@
+import { apiFetch } from "../api.ts";
 import { useNavigate } from "react-router-dom";
 import { decodeLine, lineKey } from "../models/variants";
 import { useEffect, useState, type ReactNode } from "react";
@@ -47,7 +48,7 @@ function useController() {
   useEffect(() => {
     if (choice !== "auto") return;
     const controller = new AbortController();
-    fetch("/api/region", { signal: controller.signal })
+    apiFetch("/api/region", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (
