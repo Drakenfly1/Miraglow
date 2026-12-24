@@ -1,3 +1,4 @@
+import { international } from "../src/models/quotes.ts";
 import { isCurrency } from "../src/models/currency.ts";
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
@@ -16,24 +17,32 @@ export function database() {
     );
   if (!columns.some((column) => column.name === "base"))
     db.exec("ALTER TABLE quotes ADD COLUMN base TEXT NOT NULL DEFAULT 'DOL'");
+  for (const name of ["phone", "note", "reply", "status"]) {
+    if (!columns.some((c) => c.name === name))
+      db.exec(
+        `ALTER TABLE quotes ADD COLUMN ${name} TEXT NOT NULL DEFAULT '${name === "status" ? "À traiter" : ""}'`,
+      );
+  }
   db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
   return db;
 }
 export function validate(input: unknown) {
-  if (
-    !input ||
-    typeof input !== "object" ||
-    !("email" in input) ||
-    !("items" in input)
-  )
-    return null;
+  if (!input || typeof input !== "object" || !("items" in input)) return null;
   const currency = "currency" in input ? input.currency : "XAF";
   if (!isCurrency(currency)) return null;
-  const { email, items } = input;
+  const { items } = input;
+  const phone =
+    "phone" in input && typeof input.phone === "string"
+      ? international(input.phone)
+      : "";
+  const note = "note" in input ? input.note : "";
+  if (typeof note !== "string" || note.length > 500) return null;
+  const email = "email" in input ? input.email : "";
+  if (!phone && ("phone" in input || !email)) return null;
   if (
     typeof email !== "string" ||
     email.length > 254 ||
-    !/^\S+@[^@\s]+\.[^@\s]+$/.test(email) ||
+    (email !== "" && !/^\S+@[^@\s]+\.[^@\s]+$/.test(email)) ||
     /[\x00-\x1f\x7f]/.test(email)
   )
     return null;
@@ -65,5 +74,5 @@ export function validate(input: unknown) {
       price: p.price,
     });
   }
-  return { email, lines, total, currency };
+  return { phone, note: note.trim(), email, lines, total, currency };
 }

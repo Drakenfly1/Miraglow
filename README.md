@@ -9,7 +9,7 @@ Utiliser Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` (port 5173). 
 - `npm test` vérifie la validation des demandes de devis et le calcul des prix.
 - `npm run build` vérifie les types puis compile le site dans dist.
 - `npm start` sert le site compilé, les routes directes et l’API sur le port 3000.
-- `npm run preview` sert uniquement le site statique. La demande de devis se masque si l’API est absente.
+- `npm run preview` sert uniquement le site statique. Sans API, WhatsApp reste disponible sans enregistrement du devis.
 
 ## Organisation MVC
 
@@ -21,7 +21,11 @@ Utiliser Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` (port 5173). 
 
 ## Devis et mise en service
 
-Le bouton de devis enregistre l’adresse e-mail et les articles dans .data/miraglow.sqlite. La référence affichée identifie une demande, sans réservation de stock ni paiement. Le vendeur consulte les demandes avec `npm run quotes` depuis un terminal privé et répond manuellement. Cette commande affiche des données personnelles. Le registre supprime les entrées de plus de 30 jours à l’ouverture et à chaque insertion. Utiliser un volume persistant privé et exclure le registre des fichiers publics.
+Le panier enregistre le numéro WhatsApp international, la note et les articles dans `.data/miraglow.sqlite`, puis propose le partage de la référence par WhatsApp. Les anciennes demandes par e-mail restent consultables. Le registre supprime les demandes de plus de 30 jours au prochain accès. Utiliser un volume privé persistant.
+
+Dans `/dashboard/devis`, entrez la clé affichée au démarrage de `npm run dev`. En production, configurez `MIRAGLOW_QUOTES_KEY` avec un secret aléatoire long côté serveur, puis redémarrez le service sur HTTPS. Sans clé, la consultation en production reste désactivée. Ne jamais utiliser un préfixe VITE_ pour ce secret. La clé saisie reste en mémoire jusqu’au verrouillage ou au départ de la page.
+
+Actualisez la liste, ouvrez une demande, ajustez la réponse puis enregistrez-la. WhatsApp ouvre le message prérempli pour le destinataire. Après envoi manuel, enregistrez le statut « Répondu ». Aucune synchronisation des conversations WhatsApp.
 
 L’option VITE_ORDER_EMAIL, définie avant compilation, ajoute un lien vers le logiciel de messagerie du visiteur. Utiliser uniquement une adresse commerciale publique. Le téléchargement et la copie de la sélection restent disponibles sans service distant.
 

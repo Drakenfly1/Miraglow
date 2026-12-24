@@ -1,3 +1,4 @@
+import { Quotes } from "./Quotes";
 import { Merchandising } from "./Merchandising";
 import { Inventory } from "./Inventory";
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  FileText,
   Gift,
   LayoutDashboard,
   Boxes,
@@ -58,6 +60,7 @@ const tabs = [
   ["/dashboard", "Vue d’ensemble", LayoutDashboard],
   ["/dashboard/catalogue", "Catalogue", Boxes],
   ["/dashboard/commandes", "Commandes", ShoppingBag],
+  ["/dashboard/devis", "Devis", FileText],
   ["/dashboard/vitrine", "Vitrine & contact", Gift],
   ["/dashboard/studio", "Studio photo", Camera],
 ] as const;
@@ -673,7 +676,10 @@ export default function Admin() {
       <div className="mgMain">
         <div className="mgTop">
           <span>
-            <i /> Démo locale · ce navigateur
+            <i />{" "}
+            {page === "devis"
+              ? "Registre privé · serveur"
+              : "Démo locale · ce navigateur"}
           </span>
           <div>
             <Flower2 /> Miraglow
@@ -688,14 +694,16 @@ export default function Admin() {
             <h1>
               {tabs.find(([url]) => url === path)?.[1] ?? "Fiche produit"}
             </h1>
-            {!id && page !== "studio" && (
+            {!id && page !== "devis" && page !== "studio" && (
               <Link className="primary" to="/dashboard/catalogue/nouveau">
                 <Plus />
                 Ajouter un produit
               </Link>
             )}
           </div>
-          {page === "vitrine" ? (
+          {page === "devis" ? (
+            <Quotes />
+          ) : page === "vitrine" ? (
             <Merchandising />
           ) : page === "studio" || id ? (
             <Editor item={products.find((p) => p.id === id)} />

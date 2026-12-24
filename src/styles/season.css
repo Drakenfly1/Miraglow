@@ -584,3 +584,50 @@ select option {
     animation: none;
   }
 }
+.quote textarea {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 20px;
+  min-height: 90px;
+  padding: 14px;
+  margin-top: 8px;
+  font: inherit;
+}
+.quote a + button {
+  margin: 12px;
+}
+#routine .routinePhoto {
+  container-type: size;
+  min-height: min(42vw, 650px);
+}
+#routine .routinePhoto .visual {
+  width: max(100cqw, 100cqh);
+  height: max(100cqw, 100cqh);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 760px) {
+  #routine .routinePhoto {
+    min-height: 0;
+    aspect-ratio: 1;
+    width: 100%;
+  }
+}
+@media (min-width: 681px) {
+  #routine {
+    grid-template-columns: 1fr 1fr;
+  }
+  #routine .panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #routine .routinePhoto {
+    min-height: 0;
+    aspect-ratio: 1;
+    width: 100%;
+    align-self: center;
+  }
+}

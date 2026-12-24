@@ -1,3 +1,4 @@
+import { stages } from "../src/models/quotes.ts";
 import { createServer as createHttpServer } from "node:http";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -57,9 +58,64 @@ app.post(
       "DELETE FROM quotes WHERE created < datetime('now','-30 days')",
     ).run();
     db.prepare(
-      "INSERT INTO quotes(reference,email,items,total,currency,base) VALUES (?,?,?,?,?,'XAF')",
-    ).run(reference, q.email, JSON.stringify(q.lines), q.total, q.currency);
+      "INSERT INTO quotes(reference,email,items,total,currency,phone,note,base) VALUES (?,?,?,?,?,?,?,'XAF')",
+    ).run(
+      reference,
+      q.email,
+      JSON.stringify(q.lines),
+      q.total,
+      q.currency,
+      q.phone,
+      q.note,
+    );
     res.status(201).json({ reference, total: q.total });
+  },
+);
+const key = process.env.MIRAGLOW_QUOTES_KEY || (dev ? randomUUID() : "");
+if (dev && !process.env.MIRAGLOW_QUOTES_KEY)
+  console.log("Clé temporaire des devis · " + key);
+app.use(
+  "/api/admin/quotes",
+  rateLimit({ windowMs: 60000, limit: 15, skipSuccessfulRequests: true }),
+  (req, res, next) => {
+    res.set("Cache-Control", "private, no-store");
+    if (!key) {
+      res.sendStatus(503);
+      return;
+    }
+    if (req.get("Authorization") !== "Bearer " + key) {
+      res.sendStatus(401);
+      return;
+    }
+    db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
+    next();
+  },
+);
+app.get("/api/admin/quotes", (_, res) => {
+  res.json(
+    db
+      .prepare("SELECT * FROM quotes ORDER BY created DESC,rowid DESC")
+      .all()
+      .map((row) => ({ ...row, items: JSON.parse(String(row.items)) })),
+  );
+});
+app.patch(
+  "/api/admin/quotes/:id",
+  express.json({ limit: "12kb" }),
+  (req, res) => {
+    const { status, reply } = req.body ?? {};
+    if (
+      !stages.includes(status) ||
+      typeof reply !== "string" ||
+      reply.length > 3000
+    ) {
+      res.sendStatus(400);
+      return;
+    }
+    const result = db
+      .prepare("UPDATE quotes SET status=?,reply=? WHERE reference=?")
+      .run(status, reply, req.params.id);
+    res.sendStatus(result.changes ? 204 : 404);
   },
 );
 app.use("/api", (_, res) => {

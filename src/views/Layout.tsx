@@ -354,7 +354,7 @@ function Cart() {
           </p>
           <Checkout key={summary} summary={summary} />
           {!lines.some((l) => changes[l.product.id]) && (
-            <Quote key={"quote" + summary} />
+            <Quote summary={summary} key={"quote" + summary} />
           )}
           <div className="row">
             {email && (

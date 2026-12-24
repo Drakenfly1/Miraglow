@@ -193,7 +193,7 @@ export function Routine() {
         ))}
       </div>
       <div className="routinePhoto">
-        <Visual index={[1, 3, 2][r]} />
+        <Visual index={[1, 3, 2][routines.indexOf(availableRoutines[r])]} />
       </div>{" "}
     </Reveal>
   );

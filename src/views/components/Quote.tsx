@@ -1,24 +1,35 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useShop } from "../../controllers/shop";
-export function Quote() {
+import { international } from "../../models/quotes";
+import { whatsapp } from "../../models/office";
+export function Quote({ summary }: { summary: string }) {
   const { lines, currency } = useShop();
-  const [enabled, enable] = useState(false),
-    [busy, setBusy] = useState(false),
-    [message, setMessage] = useState(""),
-    [reference, setRef] = useState("");
-  useEffect(() => {
-    fetch("/api/status")
-      .then((r) => r.json())
-      .then((v) => enable(v.quotes === true))
-      .catch(() => enable(false));
-  }, []);
-  if (!enabled) return null;
-  if (reference)
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [result, setResult] = useState<{ reference: string; text: string }>();
+  if (result)
     return (
-      <p role="status">
-        Demande enregistrée sous la référence <b>{reference}</b>. Conservez ce
-        numéro. Aucune commande ni aucun paiement n’a été effectué.
-      </p>
+      <div className="quote" role="status">
+        <p>
+          {result.reference ? (
+            <>
+              Demande enregistrée sous la référence <b>{result.reference}</b>.
+              Transmettez-la aussi à Miraglow dans WhatsApp.
+            </>
+          ) : (
+            "Enregistrement serveur indisponible. Envoyez directement votre demande dans WhatsApp."
+          )}
+        </p>
+        <a
+          className="pill dark"
+          target="_blank"
+          rel="noreferrer"
+          href={whatsapp(result.text)}
+        >
+          Envoyer sur WhatsApp
+        </a>
+        <button onClick={() => setResult(undefined)}>Retour</button>
+      </div>
     );
   return (
     <details className="quote">
@@ -27,14 +38,25 @@ export function Quote() {
         onSubmit={async (e) => {
           e.preventDefault();
           if (busy) return;
-          const email = new FormData(e.currentTarget).get("email");
+          const data = new FormData(e.currentTarget),
+            phone = international(String(data.get("phone"))),
+            note = String(data.get("note")).trim();
+          if (!phone) {
+            setError(
+              "Indiquez un numéro avec indicatif international, de 8 à 15 chiffres.",
+            );
+            return;
+          }
           setBusy(true);
+          setError("");
+          let reference = "";
           try {
             const response = await fetch("/api/quotes", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                email,
+                phone,
+                note,
                 currency,
                 items: lines.map(({ product, qty }) => ({
                   id: product.id,
@@ -42,36 +64,54 @@ export function Quote() {
                 })),
               }),
             });
-            if (!response.ok) throw Error();
-            setRef((await response.json()).reference);
+            if (response.ok) reference = (await response.json()).reference;
           } catch {
-            setMessage(
-              "Enregistrement impossible. Réessayez plus tard ou téléchargez votre sélection.",
-            );
+            /* WhatsApp reste disponible sans serveur */
           } finally {
             setBusy(false);
           }
+          setResult({
+            reference,
+            text: [
+              "Bonjour Miraglow, je souhaite un devis.",
+              reference,
+              summary,
+              note,
+              "Mon WhatsApp +" + phone,
+            ]
+              .filter(Boolean)
+              .join("\n"),
+          });
         }}
       >
         <label>
-          Adresse de réponse
+          Votre WhatsApp avec indicatif
           <input
-            type="email"
-            name="email"
             required
-            maxLength={254}
-            placeholder="nom@exemple.com"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="+237 6 00 00 00 00"
+            maxLength={28}
+          />
+        </label>
+        <label>
+          Précisions (facultatif)
+          <textarea
+            name="note"
+            maxLength={500}
+            placeholder="Ville de livraison, délai souhaité…"
           />
         </label>
         <p>
-          Votre e-mail et cette sélection seront enregistrés sur le serveur
-          Miraglow pour traiter votre demande. Nettoyage après 30 jours lors du
-          prochain accès au registre.
+          Miraglow conserve votre numéro, votre message et votre sélection sur
+          son serveur pendant 30 jours pour vous répondre sur WhatsApp.
+          Nettoyage au prochain accès au registre.
         </p>
         <button className="pill" disabled={busy}>
-          {busy ? "Enregistrement…" : "Envoyer la demande"}
+          {busy ? "Enregistrement…" : "Enregistrer et préparer WhatsApp"}
         </button>
-        <p role="alert">{message}</p>
+        <p role="alert">{error}</p>
       </form>
     </details>
   );
