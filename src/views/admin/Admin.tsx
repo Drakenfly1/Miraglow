@@ -1,3 +1,4 @@
+import { Inventory } from "./Inventory";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -16,7 +17,8 @@ import {
   Users,
   Camera,
   Plus,
-  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
   Download,
   ChevronRight,
   Activity,
@@ -36,6 +38,7 @@ import {
 } from "../../models/catalog";
 import {
   active,
+  read,
   visits,
   sessionStarts,
   localId,
@@ -300,51 +303,6 @@ function Editor({ item }: { item?: Product }) {
     </form>
   );
 }
-function Catalog() {
-  const [q, set] = useState(""),
-    [cat, filter] = useState("");
-  const list = products.filter(
-    (p) =>
-      (!cat || cat === p.category) &&
-      normalize(p.name + " " + p.brand).includes(normalize(q)),
-  );
-  return (
-    <section className="surface">
-      <div className="actions">
-        <Search />
-        <input
-          type="search"
-          placeholder="Produit ou marque"
-          value={q}
-          onChange={(e) => set(e.target.value)}
-        />
-        <select aria-label="Catégorie" onChange={(e) => filter(e.target.value)}>
-          <option value="">Toutes les catégories</option>
-          {categories.map((c) => (
-            <option key={c}>{c}</option>
-          ))}
-        </select>
-        <b>{list.length} produits</b>
-      </div>
-      {list.map((p) => (
-        <Link key={p.id} className="mgLine" to={"/dashboard/catalogue/" + p.id}>
-          <Pack p={p} />
-          <div>
-            <strong>{p.name}</strong>
-            <small>
-              {p.brand} · {p.category}
-            </small>
-          </div>
-          <span>
-            {p.stock === undefined ? "Stock non suivi" : p.stock + " en stock"}
-          </span>
-          <b>{formatPrice(p.price, "DOL")}</b>
-          <ChevronRight />
-        </Link>
-      ))}
-    </section>
-  );
-}
 function Sales({
   rows,
   refresh,
@@ -567,6 +525,7 @@ function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
 export default function Admin() {
   const path = useLocation().pathname,
     go = useNavigate();
+  const [compact, collapse] = useState(() => read("compact", false));
   const [, tick] = useState(0),
     refresh = () => tick((n) => n + 1);
   useEffect(() => {
@@ -588,28 +547,66 @@ export default function Admin() {
     id = path.split("/")[3];
   const rows = orders();
   return (
-    <div className="office mgShell">
+    <div className={"office mgShell" + (compact ? " compact" : "")}>
       <aside>
-        {brand}
+        <div className="sideHead">
+          {brand}
+          <button
+            className="collapse"
+            aria-label={compact ? "Développer le menu" : "Réduire le menu"}
+            onClick={() => {
+              collapse(!compact);
+              save("compact", !compact);
+            }}
+          >
+            {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+          </button>
+        </div>
         <small>ADMINISTRATION</small>
         {tabs.map(([url, label, Icon]) => (
-          <NavLink key={url} end={url === "/dashboard"} to={url}>
-            <Icon />
-            {label}
+          <NavLink
+            title={label}
+            aria-label={label}
+            key={url}
+            end={url === "/dashboard"}
+            to={url}
+          >
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <motion.span
+                    layoutId="sideActive"
+                    className="sideActive"
+                    transition={{ type: "spring", stiffness: 370, damping: 32 }}
+                  />
+                )}
+                <Icon />
+                <span className="navText">{label}</span>
+              </>
+            )}
           </NavLink>
         ))}
-        <a className="shopLink" href="/" target="_blank" rel="noreferrer">
+        <a
+          title="Voir la boutique"
+          aria-label="Voir la boutique"
+          className="shopLink"
+          href="/"
+          target="_blank"
+          rel="noreferrer"
+        >
           <ArrowUpRight />
-          Voir la boutique
+          <span className="navText">Voir la boutique</span>
         </a>
         <button
+          title="Déconnexion"
+          aria-label="Déconnexion"
           onClick={() => {
             sessionStorage.removeItem("mg:demo");
             go("/connexion");
           }}
         >
           <LogOut />
-          Déconnexion
+          <span className="navText">Déconnexion</span>
         </button>
       </aside>
       <div className="mgMain">
@@ -640,7 +637,7 @@ export default function Admin() {
           {page === "studio" || id ? (
             <Editor item={products.find((p) => p.id === id)} />
           ) : page === "catalogue" ? (
-            <Catalog />
+            <Inventory />
           ) : page === "commandes" ? (
             <Sales rows={rows} refresh={refresh} />
           ) : (

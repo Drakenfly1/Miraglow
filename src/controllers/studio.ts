@@ -1,5 +1,17 @@
 // Retire uniquement les pixels de fond reliés aux bords, pour préserver les étiquettes.
-export function cutout(source: HTMLCanvasElement, tolerance: number) {
+export function cutout(
+  source: HTMLCanvasElement,
+  tolerance: number,
+):
+  | {
+      canvas: HTMLCanvasElement;
+      left: number;
+      top: number;
+      w: number;
+      h: number;
+      angle: number;
+    }
+  | undefined {
   const { width: w, height: h } = source;
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -70,7 +82,7 @@ export function cutout(source: HTMLCanvasElement, tolerance: number) {
       xx += x * x;
     }
   if (count < w * h * 0.02 && tolerance) return cutout(source, 0);
-  if (!count) throw Error("Image vide");
+  if (!count) return undefined;
   c.putImageData(frame, 0, 0);
   // Axe principal de la silhouette, limité aux objets verticaux.
   const angle =
@@ -84,6 +96,118 @@ export function cutout(source: HTMLCanvasElement, tolerance: number) {
     top,
     w: right - left + 1,
     h: bottom - top + 1,
-    angle: Math.abs(angle) < 0.65 ? angle : 0,
+    angle:
+      Math.abs(right - left - bottom + top) <
+      0.15 * Math.max(right - left, bottom - top)
+        ? 0
+        : Math.abs(angle) < 0.65
+          ? angle
+          : Math.abs(angle) > 1.25
+            ? angle - (Math.sign(angle) * Math.PI) / 2
+            : 0,
   };
+}
+
+export type Point = [number, number];
+export function isolate(
+  source: HTMLCanvasElement,
+  mode: string,
+  level: number,
+  mask?: Uint8ClampedArray,
+  points: Point[] = [],
+) {
+  if (mode === "Uni") return cutout(source, level);
+  const out = document.createElement("canvas");
+  out.width = source.width;
+  out.height = source.height;
+  const ctx = out.getContext("2d")!;
+  if (mode === "Tracé" && points.length >= 3) {
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x * out.width, y * out.height);
+    ctx.closePath();
+    ctx.clip();
+  }
+  ctx.drawImage(source, 0, 0);
+  if (mode === "IA" && mask) {
+    const frame = ctx.getImageData(0, 0, out.width, out.height);
+    let total = 0;
+    for (let i = 3; i < mask.length; i += 4) {
+      const alpha = Math.min(
+        1,
+        Math.max(0, (mask[i] - level * 2.55 + 18) / 36),
+      );
+      frame.data[i] *= alpha;
+      total += frame.data[i];
+    }
+    if (total < out.width * out.height * 2) return;
+    keepSubject(frame.data, out.width);
+    ctx.putImageData(frame, 0, 0);
+  }
+  return cutout(out, 0);
+}
+
+// Renforce le détail de l’étiquette sans accentuer la frange du masque.
+export function sharpen(layer: HTMLCanvasElement, amount: number) {
+  const { width: w, height: h } = layer;
+  const ctx = layer.getContext("2d")!;
+  const frame = ctx.getImageData(0, 0, w, h);
+  const pixels = frame.data,
+    source = pixels.slice();
+  const stride = w * 4;
+  for (let y = 1; y < h - 1; y++)
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * stride + x * 4;
+      if (
+        source[i + 3] < 245 ||
+        source[i - 1] < 245 ||
+        source[i + 7] < 245 ||
+        source[i + 3 - stride] < 245 ||
+        source[i + 3 + stride] < 245
+      )
+        continue;
+      for (let j = i; j < i + 3; j++) {
+        const avg =
+          (source[j - 4] +
+            source[j + 4] +
+            source[j - stride] +
+            source[j + stride]) /
+          4;
+        pixels[j] = source[j] + ((source[j] - avg) * amount) / 100;
+      }
+    }
+  ctx.putImageData(frame, 0, 0);
+}
+
+// Conserve la plus grande composante connexe du masque IA.
+export function keepSubject(data: Uint8ClampedArray, width: number) {
+  const count = data.length / 4,
+    seen = new Uint8Array(count),
+    queue = new Int32Array(count);
+  let end = 0,
+    bestStart = 0,
+    bestSize = 0;
+  function push(i: number) {
+    if (!seen[i] && data[4 * i + 3]) {
+      seen[i] = 1;
+      queue[end++] = i;
+    }
+  }
+  for (let i = 0; i < count; i++) {
+    if (seen[i] || !data[i * 4 + 3]) continue;
+    const start = end;
+    push(i);
+    for (let j = start; j < end; j++) {
+      const k = queue[j];
+      if (k % width) push(k - 1);
+      if (k % width < width - 1) push(k + 1);
+      if (k >= width) push(k - width);
+      if (k + width < count) push(k + width);
+    }
+    if (end - start > bestSize) {
+      bestStart = start;
+      bestSize = end - start;
+    }
+  }
+  for (let i = 0; i < end; i++)
+    if (i < bestStart || i >= bestStart + bestSize) data[queue[i] * 4 + 3] = 0;
 }

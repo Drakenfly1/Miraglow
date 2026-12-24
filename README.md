@@ -37,3 +37,11 @@ Ouvrir `/admin` et cliquer sur **Se connecter** sans remplir les champs. La sess
 - `/dashboard/commandes` affiche les demandes initiées depuis le panier. Le client doit envoyer le message dans WhatsApp. Le vendeur rapproche les références et met à jour les états manuellement. L’export JSON peut contenir des prénoms.
 
 Les données de gestion sont locales au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images et commandes et une collecte de fréquentation sur le domaine déployé. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.
+
+### Détourage local et catalogue
+
+Le Studio charge [U²-Net small](https://github.com/xuebinqin/U-2-Net) à la première photo opaque. Le modèle ONNX provient de [rembg](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx), licence Apache 2.0 dans `public/u2netp-LICENSE.txt`. ONNX Runtime Web exécute le modèle dans le navigateur. Servir les fichiers `.wasm` et `.mjs` avec les types MIME `application/wasm` et `text/javascript`. La photo ne quitte pas le navigateur.
+
+Pour une main ou un décor encore visible, choisir « Tracé », poser des points le long du contour puis « Découper ». Le mode Source préserve le fond initial. Le réglage de perspective ajuste la largeur de l’objet selon sa hauteur. Aucune face cachée ni mention d’étiquette n’est générée. Le PNG et le WebP de la fiche gardent la transparence si la case est cochée.
+
+Dans le catalogue, le bouton de personnalisation règle le nombre maximal de colonnes et la visibilité des catégories et du stock. La grille s’adapte à la largeur disponible.

@@ -265,6 +265,7 @@ dialog h3 {
   margin-top: 0.5rem;
 }
 .pack.customPack {
+  background: none;
   object-fit: contain;
   mix-blend-mode: normal;
   border-radius: inherit;
