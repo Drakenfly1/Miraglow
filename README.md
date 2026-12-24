@@ -23,7 +23,7 @@ Utiliser Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` (port 5173). 
 
 Le panier enregistre le numéro WhatsApp international, la note et les articles dans `.data/miraglow.sqlite`, puis propose le partage de la référence par WhatsApp. Les anciennes demandes par e-mail restent consultables. Le registre supprime les demandes de plus de 30 jours au prochain accès. Utiliser un volume privé persistant.
 
-Dans `/dashboard/devis`, entrez la clé affichée au démarrage de `npm run dev`. En production, configurez `MIRAGLOW_QUOTES_KEY` avec un secret aléatoire long côté serveur, puis redémarrez le service sur HTTPS. Sans clé, la consultation en production reste désactivée. Ne jamais utiliser un préfixe VITE_ pour ce secret. La clé saisie reste en mémoire jusqu’au verrouillage ou au départ de la page.
+Dans `/dashboard/devis`, lancez `npm run dev` puis exécutez `npm run quotes:key` dans un second terminal du projet. La clé locale reste dans `.data/quotes-dev.key`, ignoré par Git. Une variable `MIRAGLOW_QUOTES_KEY` définie sur le serveur est prioritaire et ne sera pas affichée. En production, configurez `MIRAGLOW_QUOTES_KEY` avec un secret aléatoire long côté serveur, puis redémarrez le service sur HTTPS. Sans clé, la consultation en production reste désactivée. Ne jamais utiliser un préfixe VITE_ pour ce secret. La clé saisie reste en mémoire jusqu’au verrouillage ou au départ de la page.
 
 Actualisez la liste, ouvrez une demande, ajustez la réponse puis enregistrez-la. WhatsApp ouvre le message prérempli pour le destinataire. Après envoi manuel, enregistrez le statut « Répondu ». Aucune synchronisation des conversations WhatsApp.
 

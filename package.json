@@ -8,6 +8,7 @@
     "preview": "vite preview",
     "start": "node server/start.ts",
     "test": "node --test server/*.test.ts",
+    "quotes:key": "node server/show-key.ts",
     "quotes": "node server/list.ts"
   },
   "dependencies": {

@@ -51,8 +51,7 @@ export function Quotes() {
         >
           <h2>Accès aux demandes</h2>
           <p>
-            Les coordonnées clients sont protégées. En développement, récupérez
-            la clé dans le terminal du serveur.
+            Les coordonnées clients sont protégées. En développement, exécutez <code>npm run quotes:key</code> dans un second terminal à la racine du projet. Si une clé personnalisée est active, utilisez celle du serveur.
           </p>
           <label>
             Clé privée des devis

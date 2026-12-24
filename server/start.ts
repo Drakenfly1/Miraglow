@@ -1,3 +1,4 @@
+import { developmentKey } from "./dev-key.ts";
 import { stages } from "../src/models/quotes.ts";
 import { createServer as createHttpServer } from "node:http";
 import express from "express";
@@ -71,9 +72,7 @@ app.post(
     res.status(201).json({ reference, total: q.total });
   },
 );
-const key = process.env.MIRAGLOW_QUOTES_KEY || (dev ? randomUUID() : "");
-if (dev && !process.env.MIRAGLOW_QUOTES_KEY)
-  console.log("Clé temporaire des devis · " + key);
+const key = process.env.MIRAGLOW_QUOTES_KEY || (dev ? developmentKey() : "");
 app.use(
   "/api/admin/quotes",
   rateLimit({ windowMs: 60000, limit: 15, skipSuccessfulRequests: true }),
@@ -147,6 +146,12 @@ if (dev) {
   });
 }
 const port = Number(process.env.PORT || (dev ? 5173 : 3000));
-httpServer.listen(port, process.env.HOST || "127.0.0.1", () =>
-  console.log("Miraglow · port " + port),
-);
+httpServer.listen(port, process.env.HOST || "127.0.0.1", () => {
+  console.log("Miraglow · port " + port);
+  if (dev)
+    console.log(
+      process.env.MIRAGLOW_QUOTES_KEY
+        ? "Devis · clé personnalisée MIRAGLOW_QUOTES_KEY active"
+        : "Devis · affichez votre clé locale avec npm run quotes:key",
+    );
+});
