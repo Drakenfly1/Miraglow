@@ -169,9 +169,9 @@ export function Inventory() {
               <strong>{p.name}</strong>
             </div>
             <div className="invPrice">
-              {formatPrice(p.price, "DOL")}{" "}
+              {formatPrice(p.price, "XAF")}{" "}
               {p.previousPrice && (
-                <del>{formatPrice(p.previousPrice, "DOL")}</del>
+                <del>{formatPrice(p.previousPrice, "XAF")}</del>
               )}
             </div>
             {prefs.stock && (

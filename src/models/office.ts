@@ -7,6 +7,7 @@ export const states = [
   "Annulée",
 ] as const;
 export interface Order {
+  base?:"XAF";
   id: string;
   date: number;
   customer: string;

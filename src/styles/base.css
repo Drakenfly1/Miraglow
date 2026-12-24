@@ -286,3 +286,4 @@ footer .logo {
   margin: 3rem auto;
   color: var(--lime);
 }
+:root input:not([type=range],[type=checkbox],[type=radio]),:root select{border-radius:999px}

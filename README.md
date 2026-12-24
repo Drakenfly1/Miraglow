@@ -13,7 +13,7 @@ Utiliser Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` (port 5173). 
 
 ## Organisation MVC
 
-- src/models/catalog.ts regroupe les références, les prix indicatifs en USD et les catégories.
+- src/models/catalog.ts regroupe les références, les prix indicatifs en XAF et les catégories.
 - src/controllers/ShopProvider.tsx gère le panier, les favoris et le profil local. Les données restent dans le navigateur.
 - src/views contient les écrans et leurs composants partagés. Les feuilles de style sont dans src/styles.
 - src/App.tsx déclare les routes. Les paramètres de recherche et de filtre sont partageables par URL.
@@ -45,3 +45,9 @@ Le Studio charge [U²-Net small](https://github.com/xuebinqin/U-2-Net) à la pre
 Pour une main ou un décor encore visible, choisir « Tracé », poser des points le long du contour puis « Découper ». Le mode Source préserve le fond initial. Le réglage de perspective ajuste la largeur de l’objet selon sa hauteur. Aucune face cachée ni mention d’étiquette n’est générée. Le PNG et le WebP de la fiche gardent la transparence si la case est cochée.
 
 Dans le catalogue, le bouton de personnalisation règle le nombre maximal de colonnes et la visibilité des catégories et du stock. La grille s’adapte à la largeur disponible.
+
+### Devises et Studio
+
+Les prix sont saisis en XAF. Le choix automatique applique le XAF au Cameroun, au Tchad, en Centrafrique, au Gabon, en République du Congo et en Guinée équatoriale, l’euro ailleurs en Afrique et le dollar US dans les autres régions. Sans localisation, le XAF est utilisé. Le serveur lit le code pays transmis par Cloudflare, Vercel ou CloudFront. Sans cet en-tête, la boutique estime la région via le fuseau horaire. Le choix manuel reste prioritaire jusqu’au retour à « Automatique ». Les montants affichés sont indicatifs, sans encaissement en ligne.
+
+Après une mise à jour du dépôt, arrêter Vite et exécuter `npm ci` puis `npm run dev` à la racine du projet. Le Studio charge les fichiers WebAssembly depuis la version verrouillée de ONNX Runtime Web.

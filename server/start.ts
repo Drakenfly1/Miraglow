@@ -1,9 +1,11 @@
+import { createServer as createHttpServer } from "node:http";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { database, validate } from "./quotes.ts";
 const app = express();
+const httpServer = createHttpServer(app);
 const db = database();
 db.exec(
   "CREATE TABLE IF NOT EXISTS subscribers(email TEXT PRIMARY KEY, created TEXT DEFAULT CURRENT_TIMESTAMP)",
@@ -30,6 +32,15 @@ app.post(
 );
 const dev = process.argv.includes("--dev");
 app.disable("x-powered-by");
+app.get("/api/region", (req, res) => {
+  const country =
+    req.get("cf-ipcountry") ||
+    req.get("x-vercel-ip-country") ||
+    req.get("cloudfront-viewer-country");
+  res
+    .set("Cache-Control", "private, no-store")
+    .json({ country: country && /^[A-Z]{2}$/.test(country) ? country : null });
+});
 app.get("/api/status", (_, res) => res.json({ quotes: true }));
 app.post(
   "/api/quotes",
@@ -46,7 +57,7 @@ app.post(
       "DELETE FROM quotes WHERE created < datetime('now','-30 days')",
     ).run();
     db.prepare(
-      "INSERT INTO quotes(reference,email,items,total,currency) VALUES (?,?,?,?,?)",
+      "INSERT INTO quotes(reference,email,items,total,currency,base) VALUES (?,?,?,?,?,'XAF')",
     ).run(reference, q.email, JSON.stringify(q.lines), q.total, q.currency);
     res.status(201).json({ reference, total: q.total });
   },
@@ -59,6 +70,7 @@ if (dev) {
   const vite = await createServer({
     server: {
       middlewareMode: true,
+      hmr: { server: httpServer },
       fs: {
         deny: [
           "**/.data/**",
@@ -79,6 +91,6 @@ if (dev) {
   });
 }
 const port = Number(process.env.PORT || (dev ? 5173 : 3000));
-app.listen(port, process.env.HOST || "127.0.0.1", () =>
+httpServer.listen(port, process.env.HOST || "127.0.0.1", () =>
   console.log("Miraglow · port " + port),
 );

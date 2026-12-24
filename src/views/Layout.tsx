@@ -49,7 +49,7 @@ const links = [
   ["/coffret", "Coffret"],
 ];
 export function Header() {
-  const { open, count, currency, setCurrency } = useShop(),
+  const { open, count, currency, choice, setCurrency } = useShop(),
     { scrollYProgress } = useScroll();
   const [menu, set] = useState(""),
     [up, show] = useState(false);
@@ -99,17 +99,18 @@ export function Header() {
             <ChevronDown aria-hidden="true" />
             <select
               aria-label="Devise"
-              value={currency}
+              value={choice}
               onFocus={() => set("")}
               onChange={(event) => {
                 const value = event.target.value;
-                if (isCurrency(value)) setCurrency(value);
+                if (value === "auto" || isCurrency(value)) setCurrency(value);
               }}
             >
+              <option value="auto">Automatique</option>
               {currencies.map((code) => (
                 <option key={code} value={code}>
                   {code === "EUR"
-                    ? "EUR (£)"
+                    ? "EUR (€)"
                     : code === "DOL"
                       ? "DOL ($)"
                       : code}
@@ -281,9 +282,9 @@ export function Footer() {
           </div>
         </div>
         <p>
-          Taux indicatifs fixes · 1 $ = {String(rates.EUR).replace(".", ",")}{" "}
-          EUR ≈ {rates.XAF} XAF. Illustrations générées par IA. Les produits et
-          leur disponibilité sont à confirmer auprès du vendeur.
+          Taux indicatifs · 1 $ ≈ {rates.DOL} XAF · 1 € = 655,957 XAF.
+          Illustrations générées par IA. Les produits et leur disponibilité sont
+          à confirmer auprès du vendeur.
         </p>
         <Logo />
       </div>

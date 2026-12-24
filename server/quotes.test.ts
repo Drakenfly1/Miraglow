@@ -4,7 +4,7 @@ import { validate } from "./quotes.ts";
 const email = "test@example.org",
   item = { id: "cerave-hydrating", qty: 2, price: 0 };
 test("Le serveur recalcule le total avec ses propres prix", () =>
-  assert.equal(validate({ email, items: [item] })?.total, 36));
+  assert.equal(validate({ email, items: [item] })?.total, 21708));
 test("Les demandes invalides sont rejetées", () => {
   for (const items of [
     [],
@@ -20,6 +20,6 @@ test("Les demandes invalides sont rejetées", () => {
 test("La devise d’affichage ne modifie pas le prix de référence", () => {
   const quote = validate({ email, items: [item], currency: "XAF" });
   assert.equal(quote?.currency, "XAF");
-  assert.equal(quote?.total, 36);
+  assert.equal(quote?.total, 21708);
   assert.equal(validate({ email, items: [item], currency: "GBP" }), null);
 });

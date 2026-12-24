@@ -1,6 +1,6 @@
 import * as ort from "onnxruntime-web/wasm";
-import glue from "../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url";
-import wasm from "../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url";
+import glue from "/@ort-assets/ort-wasm-simd-threaded.mjs?url";
+import wasm from "/@ort-assets/ort-wasm-simd-threaded.wasm?url";
 
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.wasmPaths = {

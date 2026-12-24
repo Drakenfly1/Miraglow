@@ -156,6 +156,7 @@ function Editor({ item }: { item?: Product }) {
           size: field("size"),
           description: field("description"),
           category: field("category"),
+          base: "XAF",
           price: +field("price"),
           stock: field("stock") ? +field("stock") : undefined,
           actives: field("actives"),
@@ -200,22 +201,22 @@ function Editor({ item }: { item?: Product }) {
         </div>
         <div className="pair">
           <label>
-            Prix ($)
+            Prix (XAF)
             <input
               required
               type="number"
-              step=".01"
-              min=".01"
+              step="1"
+              min="1"
               name="price"
               defaultValue={item?.price}
             />
           </label>
           <label>
-            Ancien prix ($)
+            Ancien prix (XAF)
             <input
               type="number"
-              step=".01"
-              min=".01"
+              step="1"
+              min="1"
               name="previous"
               defaultValue={item?.previousPrice}
             />
@@ -380,7 +381,12 @@ function Sales({
               <small>{new Date(o.date).toLocaleString("fr-FR")}</small>
             </div>
             <span>{o.status}</span>
-            <strong>{formatPrice(o.total, o.currency)}</strong>
+            <strong>
+              {formatPrice(
+                o.base === "XAF" ? o.total : Math.round(o.total * 603),
+                o.currency,
+              )}
+            </strong>
             <ChevronRight />
           </summary>
           <p style={{ whiteSpace: "pre-line" }}>{o.message}</p>
@@ -550,8 +556,25 @@ export default function Admin() {
     <div className={"office mgShell" + (compact ? " compact" : "")}>
       <aside>
         <div className="sideHead">
-          {brand}
+          <div className="sideLogo" aria-label="Miraglow">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r="24" fill="#caf6ae" />
+              <path
+                d="M9 34h8m-5 0 2-20 10 20 9-20 2 20h4m-9 0h5"
+                stroke="#193928"
+                fill="none"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                fill="#193928"
+                d="M11 13h6l9 17-2 5zm20 1h5l2 20h-5zM24 5q.5 7 6 7-6 1-6 7-1-6-6-7 5 0 6-7"
+              />
+            </svg>
+            {brand}
+          </div>
           <button
+            aria-expanded={!compact}
             className="collapse"
             aria-label={compact ? "Développer le menu" : "Réduire le menu"}
             onClick={() => {
@@ -580,7 +603,9 @@ export default function Admin() {
                     transition={{ type: "spring", stiffness: 370, damping: 32 }}
                   />
                 )}
-                <Icon />
+                <span className="sideIcon">
+                  <Icon />
+                </span>
                 <span className="navText">{label}</span>
               </>
             )}
@@ -594,7 +619,9 @@ export default function Admin() {
           target="_blank"
           rel="noreferrer"
         >
-          <ArrowUpRight />
+          <span className="sideIcon">
+            <ArrowUpRight />
+          </span>
           <span className="navText">Voir la boutique</span>
         </a>
         <button
@@ -605,7 +632,9 @@ export default function Admin() {
             go("/connexion");
           }}
         >
-          <LogOut />
+          <span className="sideIcon">
+            <LogOut />
+          </span>
           <span className="navText">Déconnexion</span>
         </button>
       </aside>

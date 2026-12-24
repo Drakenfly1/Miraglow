@@ -1,7 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Shop } from "./shop";
 import { find, products, type Product } from "../models/catalog";
-import { formatPrice, isCurrency, type Currency } from "../models/currency";
+import {
+  formatPrice,
+  regionalCurrency,
+  isCurrency,
+  type Currency,
+} from "../models/currency";
 
 type Bag = Record<string, number>;
 type Panel = "panier" | "recherche" | "profil" | Product | null;
@@ -25,11 +30,34 @@ function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
   return [value, set] as const;
 }
 function useController() {
-  const [currency, setCurrency] = useSaved<Currency>(
-    "devise",
-    "DOL",
-    (value) => (isCurrency(value) ? value : "DOL"),
+  const [choice, setCurrency] = useSaved<Currency | "auto">(
+    "currencyPreference",
+    "auto",
+    (v) => (isCurrency(v) ? v : "auto"),
   );
+  const [region, setRegion] = useState<Currency>(() => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // Certaines versions d’ICU regroupent Douala et Lagos.
+    const locale = new Intl.Locale(navigator.language).region;
+    return regionalCurrency(zone === "Africa/Lagos" ? locale : undefined, zone);
+  });
+  useEffect(() => {
+    if (choice !== "auto") return;
+    const controller = new AbortController();
+    fetch("/api/region", { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (
+          typeof data?.country === "string" &&
+          /^[A-Z]{2}$/.test(data.country) &&
+          data.country !== "XX"
+        )
+          setRegion(regionalCurrency(data.country));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [choice]);
+  const currency = choice === "auto" ? region : choice;
   const [bag, save] = useSaved<Bag>("panier", {}, (value) =>
     Object.fromEntries(
       Object.entries(value ?? {}).filter(
@@ -72,8 +100,9 @@ function useController() {
     total = lines.reduce((n, l) => n + l.qty * l.product.price, 0);
   return {
     currency,
+    choice,
     setCurrency,
-    money: (dollars: number) => formatPrice(dollars, currency),
+    money: (xaf: number) => formatPrice(xaf, currency),
     lines,
     count,
     total,

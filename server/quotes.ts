@@ -11,7 +11,11 @@ export function database() {
  )`);
   const columns = db.prepare("PRAGMA table_info(quotes)").all();
   if (!columns.some((column) => column.name === "currency"))
-    db.exec("ALTER TABLE quotes ADD COLUMN currency TEXT NOT NULL DEFAULT 'DOL'");
+    db.exec(
+      "ALTER TABLE quotes ADD COLUMN currency TEXT NOT NULL DEFAULT 'DOL'",
+    );
+  if (!columns.some((column) => column.name === "base"))
+    db.exec("ALTER TABLE quotes ADD COLUMN base TEXT NOT NULL DEFAULT 'DOL'");
   db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
   return db;
 }
@@ -23,7 +27,7 @@ export function validate(input: unknown) {
     !("items" in input)
   )
     return null;
-  const currency = "currency" in input ? input.currency : "DOL";
+  const currency = "currency" in input ? input.currency : "XAF";
   if (!isCurrency(currency)) return null;
   const { email, items } = input;
   if (

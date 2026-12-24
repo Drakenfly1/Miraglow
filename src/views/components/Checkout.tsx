@@ -50,6 +50,7 @@ export function Checkout({ summary }: { summary: string }) {
           message,
           date: Date.now(),
           status: "À confirmer",
+          base:"XAF",
           total,
           currency,
           items: lines.map(({ product, qty }) => ({ id: product.id, qty })),

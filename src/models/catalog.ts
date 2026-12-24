@@ -1,5 +1,6 @@
 import { read } from "./office.ts";
 export type Product = {
+  base?: "XAF";
   image?: string;
   stock?: number;
   id: string;
@@ -21,7 +22,7 @@ export const products: Product[] = [
     name: "Hydrating Cleanser",
     category: "Nettoyants",
     size: "473 ml",
-    price: 18,
+    price: 10854,
     description:
       "Un nettoyant non moussant aux céramides et à l’acide hyaluronique pour les peaux normales à sèches.",
     tile: 0,
@@ -33,7 +34,7 @@ export const products: Product[] = [
     name: "Collagen Jelly Cream",
     category: "Hydratants",
     size: "110 ml",
-    price: 29,
+    price: 17487,
     description:
       "Une texture gelée rose au collagène et à la niacinamide. À appliquer en fin de routine pour un fini lumineux.",
     tile: 1,
@@ -45,7 +46,7 @@ export const products: Product[] = [
     name: "Niacinamide 10% + Zinc 1%",
     category: "Sérums",
     size: "30 ml",
-    price: 9,
+    price: 5427,
     description:
       "Un sérum aqueux pour les peaux sujettes aux brillances. Quelques gouttes avant la crème hydratante suffisent.",
     tile: 2,
@@ -57,7 +58,7 @@ export const products: Product[] = [
     name: "Cream Lip Stain — Always Red",
     category: "Maquillage",
     size: "01 · 5 ml",
-    price: 15,
+    price: 9045,
     description:
       "Un rouge à lèvres liquide mat dans la teinte rouge intense 01. Dessinez le contour avec la pointe de l’applicateur.",
     tile: 3,
@@ -69,7 +70,7 @@ export const products: Product[] = [
     name: "Savon à l’acide kojique",
     category: "Savons",
     size: "135 g",
-    price: 8,
+    price: 4824,
     description:
       "Un savon exfoliant à rincer. Testez sur une petite zone avant utilisation et évitez les peaux irritées.",
     tile: 4,
@@ -81,7 +82,7 @@ export const products: Product[] = [
     name: "Organic Rosehip Oil",
     category: "Huiles",
     size: "30 ml",
-    price: 17,
+    price: 10251,
     description:
       "Huile végétale de rose musquée. Chauffez quelques gouttes dans les paumes avant de les presser sur la peau.",
     tile: 5,
@@ -93,7 +94,7 @@ export const products: Product[] = [
     name: "Anthelios UVMune 400 SPF 50+",
     category: "Solaires",
     size: "50 ml",
-    price: 21,
+    price: 12663,
     description:
       "Fluide invisible haute protection. Appliquez généreusement avant exposition et renouvelez régulièrement selon la notice.",
     tile: 6,
@@ -105,7 +106,7 @@ export const products: Product[] = [
     name: "Moisturising Cream",
     category: "Hydratants",
     size: "454 g",
-    price: 19,
+    price: 11457,
     description:
       "Crème riche sans parfum pour le visage et le corps, destinée aux peaux sèches à très sèches.",
     tile: 7,
@@ -117,7 +118,7 @@ export const products: Product[] = [
     name: "Zero Pore Pad 2.0",
     category: "Exfoliants",
     size: "70 disques",
-    price: 26,
+    price: 15678,
     description:
       "Des disques imprégnés aux AHA et BHA à utiliser après le nettoyage. Espacez les applications selon votre tolérance.",
     tile: 8,
@@ -129,7 +130,7 @@ export const products: Product[] = [
     name: "Gel moussant nettoyant",
     category: "Gels",
     size: "473 ml",
-    price: 19,
+    price: 11457,
     actives: "Céramides, niacinamide",
     description:
       "Gel nettoyant pour peaux normales à grasses ou mixtes. Faites mousser sur peau humide puis rincez.",
@@ -141,7 +142,7 @@ export const products: Product[] = [
     name: "SA Gel nettoyant anti-rugosités",
     category: "Gels",
     size: "473 ml",
-    price: 22,
+    price: 13266,
     actives: "Acide salicylique, céramides",
     description:
       "Gel exfoliant pour les zones rugueuses du corps et du visage. Rincez et évitez de cumuler les exfoliants.",
@@ -153,7 +154,7 @@ export const products: Product[] = [
     name: "Effaclar Gel moussant purifiant",
     category: "Gels",
     size: "200 ml",
-    price: 16,
+    price: 9648,
     actives: "Zinc PCA",
     description:
       "Un gel nettoyant pour peaux mixtes à grasses. Massez sur peau humide et rincez.",
@@ -165,7 +166,7 @@ export const products: Product[] = [
     name: "Huile lavante moussante hydratante",
     category: "Huiles",
     size: "473 ml",
-    price: 20,
+    price: 12060,
     actives: "Squalane, céramides",
     description:
       "Huile nettoyante à rincer pour le visage et le corps. Convient aux peaux normales à très sèches.",
@@ -177,7 +178,7 @@ export const products: Product[] = [
     name: "Hyaluronic Acid 2% + B5",
     category: "Sérums",
     size: "30 ml",
-    price: 12,
+    price: 7236,
     actives: "Acide hyaluronique, panthénol",
     description:
       "Sérum hydratant à appliquer en quelques gouttes avant la crème.",
@@ -189,7 +190,7 @@ export const products: Product[] = [
     name: "Cicaplast Baume B5+",
     category: "Hydratants",
     size: "40 ml",
-    price: 13,
+    price: 7839,
     actives: "Panthénol, madécassoside",
     description:
       "Baume protecteur pour les zones sèches et inconfortables du visage et du corps.",
@@ -201,7 +202,7 @@ export const products: Product[] = [
     name: "Huile d’amande douce",
     category: "Huiles",
     size: "118 ml",
-    price: 14,
+    price: 8442,
     actives: "Huile d’amande douce",
     description:
       "Huile de massage pour le corps. Appliquez sur peau encore légèrement humide. Évitez en cas d’allergie aux amandes.",
@@ -213,7 +214,7 @@ export const products: Product[] = [
     name: "Lipikar Syndet AP+",
     category: "Nettoyants",
     size: "400 ml",
-    price: 18,
+    price: 10854,
     actives: "Niacinamide, beurre de karité",
     description:
       "Crème lavante pour peaux sèches. Appliquez sous la douche, rincez puis séchez sans frotter.",
@@ -225,7 +226,7 @@ export const products: Product[] = [
     name: "100% Plant-Derived Squalane",
     category: "Huiles",
     size: "30 ml",
-    price: 13,
+    price: 7839,
     actives: "Squalane végétal",
     description:
       "Une huile légère à appliquer après les sérums aqueux, pour limiter la perte en eau.",
@@ -237,7 +238,7 @@ export const products: Product[] = [
     name: "Savon noir africain",
     category: "Savons",
     size: "100 g",
-    price: 8,
+    price: 4824,
     actives: "Savon végétal",
     description:
       "Pain traditionnel pour le corps. Faites mousser entre les mains et rincez soigneusement.",
@@ -249,7 +250,7 @@ export const products: Product[] = [
     name: "Savon au karité et à l’avoine",
     category: "Savons",
     size: "100 g",
-    price: 8,
+    price: 4824,
     actives: "Beurre de karité, avoine",
     description:
       "Savon solide pour la toilette des mains et du corps. Laissez sécher entre deux utilisations.",
@@ -261,7 +262,7 @@ export const products: Product[] = [
     name: "Savon au miel",
     category: "Savons",
     size: "100 g",
-    price: 9,
+    price: 5427,
     actives: "Miel",
     description:
       "Un savon ambré pour les mains et le corps. Faites mousser sur peau humide et rincez.",
@@ -273,7 +274,7 @@ export const products: Product[] = [
     name: "Beurre de karité fouetté",
     category: "Hydratants",
     size: "100 g",
-    price: 14,
+    price: 8442,
     actives: "Beurre de karité",
     description:
       "Prélevez une noisette, faites fondre entre vos mains puis massez les zones sèches du corps.",
@@ -285,7 +286,7 @@ export const products: Product[] = [
     name: "Huile de baobab",
     category: "Huiles",
     size: "30 ml",
-    price: 16,
+    price: 9648,
     actives: "Huile de graines de baobab",
     description:
       "Quelques gouttes en fin de routine sur peau humide pour assouplir les zones sèches.",
@@ -297,7 +298,7 @@ export const products: Product[] = [
     name: "Gommage au sucre roux",
     category: "Exfoliants",
     size: "150 g",
-    price: 12,
+    price: 7236,
     actives: "Sucre roux",
     description:
       "Gommage corporel à utiliser sur peau humide. Massez délicatement puis rincez. Évitez le visage.",
@@ -309,7 +310,7 @@ export const products: Product[] = [
     name: "Gel hydratant à l’aloe vera",
     category: "Gels",
     size: "100 ml",
-    price: 12,
+    price: 7236,
     actives: "Aloe vera",
     description: "Une texture légère à étaler sur le corps après la douche.",
     tile: 24,
@@ -320,7 +321,7 @@ export const products: Product[] = [
     name: "Eau florale de rose",
     category: "Brumes",
     size: "100 ml",
-    price: 11,
+    price: 6633,
     actives: "Hydrolat de rose",
     description:
       "Brumisez sur peau propre en évitant les yeux. Appliquez ensuite votre crème.",
@@ -332,7 +333,7 @@ export const products: Product[] = [
     name: "Baume à lèvres à la cire d’abeille",
     category: "Lèvres",
     size: "15 g",
-    price: 8,
+    price: 4824,
     actives: "Cire d’abeille",
     description:
       "Prélevez un peu de baume avec les mains propres et déposez une couche fine sur les lèvres.",
@@ -344,7 +345,7 @@ export const products: Product[] = [
     name: "Sensibio H2O",
     category: "Nettoyants",
     size: "250 ml",
-    price: 13,
+    price: 7839,
     actives: "Micelles",
     description:
       "Eau micellaire démaquillante pour peau sensible. Imbibez un coton et passez-le délicatement sur le visage.",
@@ -356,7 +357,7 @@ export const products: Product[] = [
     name: "Eau thermale",
     category: "Brumes",
     size: "150 ml",
-    price: 10,
+    price: 6030,
     actives: "Eau thermale d’Avène",
     description:
       "Vaporisez la brume sur le visage et le corps puis tamponnez délicatement.",
@@ -368,7 +369,7 @@ export const products: Product[] = [
     name: "Dercos DS Shampooing antipelliculaire",
     category: "Cheveux",
     size: "200 ml",
-    price: 17,
+    price: 10251,
     actives: "Disulfure de sélénium, acide salicylique",
     description:
       "Shampooing pour cheveux normaux à gras. Respectez les temps de pose de la notice puis rincez soigneusement.",
@@ -380,7 +381,7 @@ export const products: Product[] = [
     name: "UreaRepair PLUS Crème mains 5 %",
     category: "Mains et pieds",
     size: "75 ml",
-    price: 11,
+    price: 6633,
     actives: "Urée, céramides",
     description:
       "Soin hydratant pour les mains sèches. Appliquez après lavage et massez jusqu’à absorption.",
@@ -392,7 +393,7 @@ export const products: Product[] = [
     name: "Cicaplast Lèvres",
     category: "Lèvres",
     size: "7,5 ml",
-    price: 8,
+    price: 4824,
     actives: "Panthénol",
     description:
       "Baume protecteur à appliquer sur les lèvres sèches selon les besoins.",
@@ -404,7 +405,7 @@ export const products: Product[] = [
     name: "Homme Déodorant anti-transpirant 48 h",
     category: "Hygiène",
     size: "50 ml",
-    price: 13,
+    price: 7839,
     actives: "Sels d’aluminium",
     description:
       "Déodorant bille à appliquer sur les aisselles propres et sèches. Évitez la peau irritée.",
@@ -416,7 +417,7 @@ export const products: Product[] = [
     name: "UreaRepair PLUS Crème pieds 10 %",
     category: "Mains et pieds",
     size: "100 ml",
-    price: 15,
+    price: 9045,
     actives: "Urée, céramides",
     description:
       "Crème pour les pieds secs. Appliquez sur les zones rugueuses et les talons.",
@@ -428,7 +429,7 @@ export const products: Product[] = [
     name: "ABCDerm Gel moussant",
     category: "Bébé",
     size: "1 L",
-    price: 19,
+    price: 11457,
     actives: "Base lavante douce",
     description:
       "Gel lavant pour la peau et les cheveux de bébé. Faites mousser puis rincez. Vérifiez les indications d’âge sur le flacon.",
@@ -440,7 +441,7 @@ export const products: Product[] = [
     name: "Cleanance Gel nettoyant",
     category: "Gels",
     size: "400 ml",
-    price: 18,
+    price: 10854,
     actives: "Eau thermale d’Avène",
     description:
       "Gel nettoyant sans savon pour peau grasse. Appliquez sur le visage humide et rincez.",
@@ -452,7 +453,7 @@ export const products: Product[] = [
     name: "Rouge classique satiné",
     category: "Maquillage",
     size: "3,5 g",
-    price: 12,
+    price: 7236,
     fresh: true,
     description:
       "Rouge à lèvres rouge vif. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
@@ -465,9 +466,9 @@ export const products: Product[] = [
     name: "Rose velours mat",
     category: "Maquillage",
     size: "3,5 g",
-    price: 11,
+    price: 6633,
     fresh: false,
-    previousPrice: 14,
+    previousPrice: 8442,
     description:
       "Rouge à lèvres bois de rose. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
     tile: 37,
@@ -479,9 +480,9 @@ export const products: Product[] = [
     name: "Rose éclat satiné",
     category: "Maquillage",
     size: "3,5 g",
-    price: 12,
+    price: 7236,
     fresh: true,
-    previousPrice: 15,
+    previousPrice: 9045,
     description:
       "Rouge à lèvres rose fuchsia. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
     tile: 38,
@@ -493,7 +494,7 @@ export const products: Product[] = [
     name: "Grenat profond satiné",
     category: "Maquillage",
     size: "3,5 g",
-    price: 12,
+    price: 7236,
     fresh: true,
     description:
       "Rouge à lèvres rouge grenat. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
@@ -504,6 +505,12 @@ export const products: Product[] = [
 export const originals = products.slice();
 export const changes = read<Record<string, Product>>("catalog", {});
 for (const item of Object.values(changes)) {
+  if (item.base !== "XAF") {
+    item.price = Math.round(item.price * 603);
+    if (item.previousPrice)
+      item.previousPrice = Math.round(item.previousPrice * 603);
+    item.base = "XAF";
+  }
   const index = products.findIndex((p) => p.id === item.id);
   if (index < 0) products.push(item);
   else products[index] = item;

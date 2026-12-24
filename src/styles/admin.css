@@ -50,7 +50,7 @@
   min-width: 0;
   padding: 12px 14px;
   border: var(--border);
-  border-radius: 12px;
+  border-radius: 999px;
   background: #fafbf8;
   color: inherit;
   font: inherit;
@@ -83,16 +83,21 @@
 }
 .mgShell {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 278px minmax(0, 1fr);
 }
 .mgShell aside {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 30px 18px;
-  height: 100dvh;
+  padding: 22px 14px;
+  margin: 16px 0 16px 16px;
+  border-radius: 38px;
+  box-shadow:
+    0 12px 32px #183a271c,
+    inset 0 1px #ffffff15;
+  height: calc(100dvh - 32px);
   position: sticky;
-  top: 0;
+  top: 16px;
   background: #193928;
   color: #edf6ed;
 }
@@ -115,7 +120,7 @@
   gap: 12px;
   padding: 14px 16px;
   font-size: 14px;
-  border-radius: 13px;
+  border-radius: 999px;
 }
 .mgShell aside :is(a:hover, button:hover) {
   background: #305440;
@@ -432,7 +437,7 @@
 }
 @media (max-width: 1100px) {
   .mgShell {
-    grid-template-columns: 205px minmax(0, 1fr);
+    grid-template-columns: 245px minmax(0, 1fr);
   }
   .metrics {
     grid-template-columns: 1fr 1fr;
@@ -534,8 +539,9 @@
   background:
     radial-gradient(ellipse at top left, #31563f, transparent 47%),
     linear-gradient(155deg, #183b29, #0f291f);
-  overflow: auto;
+  overflow: hidden auto;
   isolation: isolate;
+  scrollbar-width: none;
 }
 .sideHead {
   display: flex;
@@ -588,11 +594,11 @@
   transform: translateY(-2px) rotate(-8deg) scale(1.13);
 }
 .mgShell aside .shopLink {
-  border-top: 1px solid #ffffff20;
+  color: var(--lime);
 }
 @media (min-width: 801px) {
   .mgShell.compact {
-    grid-template-columns: 90px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
   }
   .compact aside :is(.navText, .mgMark, small) {
     display: none;
@@ -602,7 +608,8 @@
     align-items: center;
   }
   .compact .sideHead {
-    margin-bottom: 40px;
+    flex-direction: column;
+    margin-bottom: 24px;
   }
   .compact aside :is(a, button) {
     border-radius: 50%;
@@ -919,13 +926,174 @@
   font-size: 13px;
 }
 @media (max-width: 800px) {
-  .mgShell aside .collapse {
-    display: none;
-  }
   .sideHead {
     width: 100%;
   }
   .mgShell aside .shopLink {
     border: none;
   }
+}
+
+.sideLogo,
+.sideIcon {
+  display: flex;
+  align-items: center;
+}
+.sideLogo {
+  gap: 5px;
+}
+.office .sideLogo svg {
+  width: 42px;
+  height: 42px;
+}
+.sideLogo .mgMark {
+  white-space: nowrap;
+}
+.mgShell .sideLogo .mgMark {
+  font-size: 26px;
+}
+.mgShell aside a,
+.mgShell aside > button {
+  padding: 6px;
+  gap: 10px;
+  white-space: nowrap;
+}
+.sideIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  justify-content: center;
+  background: #ffffff10;
+  transition:
+    background 0.24s,
+    transform 0.24s;
+  flex: none;
+}
+.active .sideIcon {
+  background: #ffffff70;
+}
+.mgShell aside a:hover .sideIcon {
+  transform: scale(1.06);
+  background: #ffffff28;
+}
+.mgShell aside a.active:hover .sideIcon {
+  background: #ffffffaa;
+}
+.compact aside :is(a, button) {
+  flex-shrink: 0;
+}
+.mgShell.compact aside :is(a, button) {
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  padding: 0;
+}
+.compact .sideIcon {
+  width: 100%;
+  height: 100%;
+}
+.compact .active .sideIcon {
+  background: transparent;
+}
+.mgShell aside :focus-visible {
+  outline: 2px solid #c9fab3;
+  outline-offset: 2px;
+}
+.office label textarea {
+  border-radius: 24px;
+}
+.office .password input {
+  padding-right: 52px;
+}
+.office .password button {
+  border-radius: 50%;
+}
+.office input[type="checkbox"] {
+  appearance: none;
+  vertical-align: middle;
+  margin: 0 5px 0 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid #a2b0a1;
+  cursor: pointer;
+}
+.office input[type="checkbox"]:checked {
+  background: #245436;
+  box-shadow: inset 0 0 0 3px white;
+  border-color: #245436;
+}
+.office input[type="file"]::file-selector-button {
+  background: #d8f5c7;
+  color: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .mgShell .sideLogo .mgMark {
+    font-size: 23px;
+  }
+  .office .sideLogo svg {
+    width: 35px;
+    height: 35px;
+  }
+  .sideHead {
+    gap: 3px;
+  }
+}
+@media (max-width: 800px) {
+  .mgShell aside {
+    border-radius: 30px;
+    margin: 10px;
+    padding: 12px;
+  }
+  .mgShell {
+    padding-top: 1px;
+  }
+  .mgShell .sideHead {
+    width: 100%;
+    margin-bottom: 5px;
+  }
+  .mgShell aside .collapse {
+    display: grid;
+  }
+  .mgShell aside :is(a, button) {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .mgShell aside a,
+  .mgShell aside > button {
+    padding: 4px 9px 4px 4px;
+  }
+  .sideIcon {
+    width: 30px;
+    height: 30px;
+  }
+  .compact aside :is(.navText, .mgMark) {
+    display: none;
+  }
+  .compact aside {
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .compact .sideHead {
+    width: auto;
+    margin: 0;
+  }
+  .mgShell.compact aside :is(a, button),
+  .compact .sideLogo svg {
+    width: clamp(29px, 9vw, 44px);
+    height: clamp(29px, 9vw, 44px);
+  }
+  .compact aside svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+.mgShell:not(.compact) aside > button {
+  justify-content: flex-start;
 }
