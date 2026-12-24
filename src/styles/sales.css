@@ -1,0 +1,340 @@
+.office .orderAccess:has(.actions) {
+  background: #183e2c;
+  color: white;
+  border: none;
+  padding: 14px 20px;
+}
+.office .orderAccess .actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.orderAccess .actions strong {
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.orderAccess .actions strong:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #baf399;
+  box-shadow: 0 0 0 5px #ffffff15;
+}
+.office .orderAccess .actions button {
+  background: #ffffff16;
+  color: white;
+}
+.office .orderAccess .actions button:hover {
+  background: #ffffff30;
+}
+.office .orderAccess:has(.actions) [role="alert"] {
+  color: #ffd6ce;
+}
+.sales {
+  container: orders / inline-size;
+  min-width: 0;
+}
+.orderTools,
+.orderViews,
+.orderFilters,
+.basketPreview,
+.phase,
+.ticketItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.orderTools,
+.orderFilters {
+  flex-wrap: wrap;
+}
+.office .sales .orderTools select,
+.office .sales .pageSize select {
+  width: auto;
+}
+.office .orderTools :is(input, select) {
+  background: white;
+  font-size: 14px;
+}
+.orderViews {
+  border: var(--border);
+  padding: 3px;
+  background: white;
+  border-radius: 40px;
+  gap: 2px;
+}
+.office .orderViews button {
+  background: transparent;
+  padding: 10px;
+  border-radius: 50%;
+}
+.office .orderViews button[aria-pressed="true"] {
+  background: #c9f4b6;
+}
+.orderFilters {
+  margin: 20px 0 12px;
+  gap: 6px;
+}
+.office .orderFilters button {
+  background: white;
+  border: var(--border);
+  font-size: 13px;
+  padding: 8px 12px;
+  gap: 6px;
+}
+.office .orderFilters button:hover {
+  border-color: #89af7d;
+}
+.office .orderFilters button[aria-pressed="true"] {
+  background: #193c2a;
+  color: white;
+}
+.orderFilters span {
+  background: #edf3e7;
+  color: #20402d;
+  min-width: 22px;
+  border-radius: 22px;
+  padding: 2px 5px;
+}
+.office .orderFilters svg,
+.office .phase svg {
+  width: 15px;
+  height: 15px;
+}
+.sales .pageSize {
+  margin: 10px 0;
+  justify-content: flex-end;
+}
+.tickets {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  margin-top: 12px;
+}
+.ticket {
+  background: white;
+  border: var(--border);
+  border-radius: 24px;
+  min-width: 0;
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+.ticket:hover,
+.ticket[open] {
+  border-color: #bdd3b2;
+  box-shadow: 0 10px 28px #163f2910;
+}
+.ticket > summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 14px 9px;
+  padding: 20px;
+}
+.ticket > summary::-webkit-details-marker {
+  display: none;
+}
+.buyer {
+  min-width: 0;
+}
+.buyer b {
+  font-size: 19px;
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ticket small,
+.ticketRef {
+  display: block;
+  color: #627065;
+  font-size: 12px;
+}
+.ticketRef {
+  letter-spacing: 0.06em;
+}
+.phase {
+  grid-column: 2/-1;
+  border-radius: 32px;
+  background: #fff0d7;
+  color: #865418;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 7px 11px;
+  gap: 5px;
+  justify-self: end;
+}
+.phase[data-state="1"] {
+  background: #e1f0ff;
+  color: #235682;
+}
+.phase[data-state="2"] {
+  background: #eee6ff;
+  color: #58388a;
+}
+.phase[data-state="3"] {
+  background: #daf6cd;
+  color: #28552c;
+}
+.phase[data-state="4"] {
+  background: #ffe6e4;
+  color: #963933;
+}
+.basketPreview {
+  grid-column: 1/-1;
+  background: linear-gradient(110deg, #f8f3ed, #f2f6ed);
+  padding: 12px;
+  border-radius: 16px;
+  gap: 5px;
+}
+.basketPreview > span {
+  width: min(22%, 64px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 12px;
+}
+.ticket .pack {
+  width: 92%;
+  height: auto;
+  object-fit: contain;
+  max-height: 100%;
+}
+.basketPreview small:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+.ticket > summary strong {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+}
+.ticket > summary > svg {
+  transition: transform 0.25s;
+}
+.ticket[open] > summary > svg {
+  transform: rotate(180deg);
+}
+.ticketBody {
+  padding: 16px 20px;
+  border-top: var(--border);
+  display: grid;
+  gap: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.ticketBody summary {
+  cursor: pointer;
+}
+.ticketBody p {
+  white-space: pre-line;
+  padding: 12px;
+  background: #f7f8f4;
+  border-radius: 14px;
+}
+.ticketItem .pack {
+  width: 48px;
+  flex: none;
+}
+.ticketItem b {
+  margin-left: auto;
+}
+.ticketBody a {
+  font-size: 13px;
+}
+@container orders (min-width:710px) {
+  .tickets:not(.list) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .list .ticket > summary {
+    grid-template-columns: minmax(120px, 1fr) auto minmax(
+        130px,
+        1fr
+      ) 145px auto auto;
+  }
+  .list .phase,
+  .list .basketPreview {
+    grid-column: auto;
+  }
+  .list .ticketRef {
+    grid-area: 1/2;
+  }
+  .list .basketPreview {
+    grid-area: 1/3;
+    background: none;
+    padding: 0;
+  }
+  .list .basketPreview > span {
+    max-width: 44px;
+    border: var(--border);
+  }
+  .list .basketPreview small:last-child {
+    display: none;
+  }
+}
+@container orders (min-width:1030px) {
+  .tickets.compact {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container orders (max-width:709px) {
+  .orderTools .invSearch {
+    flex: 1 1 100%;
+  }
+  .office .sales .orderTools select {
+    flex: 1;
+  }
+  .orderFilters {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding-bottom: 6px;
+  }
+  .orderFilters button {
+    flex: none;
+  }
+  .list .ticket > summary {
+    padding: 12px 15px;
+    row-gap: 6px;
+  }
+  .list .basketPreview {
+    display: none;
+  }
+}
+@container orders (max-width:450px) {
+  .office .sales .orderTools select {
+    flex-basis: 100%;
+  }
+  .orderViews {
+    margin-right: auto;
+  }
+  .ticket > summary {
+    padding: 14px;
+  }
+  .buyer b {
+    font-size: 16px;
+  }
+  .ticket > summary strong {
+    font-size: 16px;
+  }
+  .phase {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+}
+@container orders (min-width: 1050px) {
+  .sales .orderFilters {
+    margin-right: 146px;
+    min-height: 48px;
+  }
+  .sales .pageSize:not(:empty) {
+    margin-top: -60px;
+    margin-left: auto;
+    width: 140px;
+    height: 48px;
+  }
+}

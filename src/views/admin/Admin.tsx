@@ -27,32 +27,22 @@ import {
   Plus,
   PanelLeftClose,
   PanelLeftOpen,
-  Download,
   ChevronRight,
   Activity,
   Flower2,
-  PackageCheck,
   Eye,
   EyeOff,
 } from "lucide-react";
 import { motion } from "motion/react";
 import {
   inventory as products,
-  normalize,
   allCategories as categories,
   changes,
   originals,
   type Product,
 } from "../../models/catalog";
-import {
-  read,
-  localId,
-  states,
-  save,
-  whatsapp,
-  type Order,
-} from "../../models/office";
-import { formatPrice } from "../../models/currency";
+import { read, localId, states, save, type Order } from "../../models/office";
+import { Sales } from "./Sales";
 import { Pack } from "../components/Product";
 import { Studio } from "./Studio";
 import "../../styles/admin.css";
@@ -455,114 +445,6 @@ function Editor({ item }: { item?: Product }) {
     </form>
   );
 }
-function Sales({
-  rows,
-  update,
-  short = false,
-}: {
-  rows: Order[];
-  update: ReturnType<typeof useRegistry>["update"];
-  short?: boolean;
-}) {
-  const [status, filter] = useState(""),
-    [query, set] = useState("");
-  const list = rows.filter(
-    (o) =>
-      (!status || o.status === status) &&
-      normalize(o.customer + " " + o.id).includes(normalize(query)),
-  );
-  return (
-    <section className="surface sales">
-      <div className="actions">
-        <h2>{short ? "Dernières commandes" : "Suivi des commandes"}</h2>
-        {short ? (
-          <Link to="/dashboard/commandes">Tout voir →</Link>
-        ) : (
-          <>
-            <input
-              type="search"
-              placeholder="Client ou référence"
-              onChange={(e) => set(e.target.value)}
-            />
-            <select
-              aria-label="Filtrer par état"
-              onChange={(e) => filter(e.target.value)}
-            >
-              <option value="">Tous les états</option>
-              {states.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <button
-              onClick={() => {
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(
-                  new Blob([JSON.stringify(list, null, 2)], {
-                    type: "application/json",
-                  }),
-                );
-                a.download = "commandes.json";
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-              }}
-            >
-              <Download />
-              Exporter
-            </button>
-          </>
-        )}
-      </div>
-      {!list.length && (
-        <div className="empty">
-          <PackageCheck />
-          <h3>
-            Aucune commande{" "}
-            {query || status ? "correspondante" : "pour le moment"}
-          </h3>
-          <p>Les commandes initiées depuis le panier apparaîtront ici.</p>
-        </div>
-      )}
-      {list.map((o) => (
-        <details key={o.id}>
-          <summary className="mgLine">
-            <div>
-              <b>
-                {o.customer} · {o.id}
-              </b>
-              <small>{new Date(o.date).toLocaleString("fr-FR")}</small>
-            </div>
-            <span>{o.status}</span>
-            <strong>
-              {formatPrice(
-                o.base === "XAF" ? o.total : Math.round(o.total * 603),
-                o.currency,
-              )}
-            </strong>
-            <ChevronRight />
-          </summary>
-          {o.unverified && (
-            <strong>Montant à vérifier · import ou produit personnalisé</strong>
-          )}
-          <p style={{ whiteSpace: "pre-line" }}>{o.message}</p>
-          <div className="actions">
-            <select
-              value={o.status}
-              aria-label="État de la commande"
-              onChange={(e) => update(o, e.target.value as Order["status"])}
-            >
-              {states.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <a href={whatsapp(o.message)} target="_blank" rel="noreferrer">
-              Rouvrir WhatsApp ↗
-            </a>
-          </div>
-        </details>
-      ))}
-    </section>
-  );
-}
 function Overview({
   rows,
   update,
@@ -784,12 +666,15 @@ export default function Admin() {
             <h1>
               {tabs.find(([url]) => url === path)?.[1] ?? "Fiche produit"}
             </h1>
-            {!id && page !== "devis" && page !== "studio" && (
-              <Link className="primary" to="/dashboard/catalogue/nouveau">
-                <Plus />
-                Ajouter un produit
-              </Link>
-            )}
+            {!id &&
+              page !== "commandes" &&
+              page !== "devis" &&
+              page !== "studio" && (
+                <Link className="primary" to="/dashboard/catalogue/nouveau">
+                  <Plus />
+                  Ajouter un produit
+                </Link>
+              )}
           </div>
           {page === "devis" ? (
             <Quotes />

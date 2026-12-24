@@ -138,7 +138,10 @@ export function OrderAccess({
               {r.legacy.length})
             </button>
           )}
-          <button onClick={r.lock}>Verrouiller</button>
+          <button onClick={r.lock}>
+            <LockKeyhole />
+            Verrouiller
+          </button>
         </div>
       ) : (
         <form
@@ -155,7 +158,7 @@ export function OrderAccess({
               name="key"
               required
               autoComplete="off"
-              placeholder="Clé privée des devis"
+              placeholder="Clé privée"
             />
           </label>
           <button className="primary">

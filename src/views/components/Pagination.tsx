@@ -28,7 +28,9 @@ export function Pagination<T>({
       <div className="pageSize" ref={top}>
         {items.length > 0 && (
           <select
-            aria-label="Produits par page"
+            aria-label={
+              scope === "orderPage" ? "Commandes par page" : "Produits par page"
+            }
             value={size}
             onChange={(e) => {
               const n = Number(e.target.value);
@@ -54,7 +56,9 @@ export function Pagination<T>({
         <div
           className="pages"
           role="navigation"
-          aria-label="Pages du catalogue"
+          aria-label={
+            scope === "orderPage" ? "Pages des commandes" : "Pages du catalogue"
+          }
         >
           <button
             aria-label="Page précédente"
