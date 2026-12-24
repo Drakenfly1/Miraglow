@@ -1,8 +1,11 @@
-import { useState } from "react";
+import { apiFetch } from "../../api";
+import { international } from "../../models/quotes";
+import { contactPhone } from "../../controllers/contact";
+import { useState, useEffect } from "react";
 import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
 import { season, type Campaign, type Bundle } from "../../models/season";
 import { products, find } from "../../models/catalog";
-import { phone, defaultPhone, save } from "../../models/office";
+import { defaultPhone, save } from "../../models/office";
 import { Holiday } from "../components/Holiday";
 
 export function Merchandising() {
@@ -268,25 +271,73 @@ export function Merchandising() {
   );
 }
 function Contact() {
-  const [number, setNumber] = useState(() => "+" + phone()),
-    [notice, setNotice] = useState("");
+  const [number, setNumber] = useState(""),
+    [notice, setNotice] = useState(""),
+    [busy, working] = useState(true);
+  useEffect(() => {
+    let active = true;
+    contactPhone(AbortSignal.timeout(10000))
+      .then((phone) => {
+        if (active) setNumber("+" + phone);
+      })
+      .catch(() => {
+        if (active)
+          setNotice(
+            "Numéro actuel indisponible. Vérifiez la connexion au serveur.",
+          );
+      })
+      .finally(() => {
+        if (active) working(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <form
       className="surface merch"
       style={{ marginBottom: 20 }}
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        const digits = number.replace(/[\s().-]/g, "").replace(/^\+|^00/, "");
-        if (!/^[1-9]\d{7,14}$/.test(digits))
+        const digits = international(number);
+        if (!digits)
           return setNotice(
             "Saisissez un numéro international de 8 à 15 chiffres avec indicatif.",
           );
+        const secret = e.currentTarget.elements.namedItem(
+          "secret",
+        ) as HTMLInputElement;
+        working(true);
+        setNotice("Enregistrement…");
         try {
-          save("phone", digits);
+          const response = await apiFetch("/api/admin/contact", {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + secret.value.trim(),
+            },
+            body: JSON.stringify({ phone: digits }),
+            signal: AbortSignal.timeout(12000),
+          });
+          if (response.status === 401)
+            return setNotice("Clé privée incorrecte.");
+          if (response.status === 429)
+            return setNotice("Trop de tentatives. Réessayez dans une minute.");
+          if (!response.ok || (await response.json()).phone !== digits)
+            throw Error();
           setNumber("+" + digits);
-          setNotice("Numéro enregistré dans ce navigateur.");
+          secret.value = "";
+          setNotice(
+            "Numéro enregistré pour toute la boutique. Les prochains messages seront adressés au +" +
+              digits +
+              ".",
+          );
         } catch {
-          setNotice("Stockage indisponible.");
+          setNotice(
+            "Enregistrement non confirmé. Vérifiez le numéro en rechargeant la page.",
+          );
+        } finally {
+          working(false);
         }
       }}
     >
@@ -295,6 +346,7 @@ function Contact() {
         Numéro avec indicatif international
         <input
           type="tel"
+          disabled={busy}
           required
           value={number}
           onChange={(e) => {
@@ -303,10 +355,17 @@ function Contact() {
           }}
         />
       </label>
+      <label>
+        Clé privée administrateur
+        <input type="password" autoComplete="off" name="secret" required />
+      </label>
       <div className="actions">
-        <button className="primary">Enregistrer le numéro</button>
+        <button disabled={busy} className="primary">
+          Enregistrer le numéro
+        </button>
         <button
           type="button"
+          disabled={busy}
           onClick={() => {
             setNumber("+" + defaultPhone);
             setNotice("Enregistrez pour rétablir le numéro initial.");

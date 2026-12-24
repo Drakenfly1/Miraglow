@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import { lazy, Suspense } from "react";
+import { WhatsApp } from "./views/components/WhatsApp";
 import { Loader } from "./views/components/Loader";
 const App = lazy(() => import("./App").then((m) => ({ default: m.App })));
 import "@fontsource-variable/bodoni-moda";
@@ -18,7 +19,7 @@ createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <MotionConfig reducedMotion="user">
       <Suspense fallback={<Loader />}>
-        <App />
+        {location.pathname === "/whatsapp" ? <WhatsApp /> : <App />}
       </Suspense>
     </MotionConfig>
   </BrowserRouter>,

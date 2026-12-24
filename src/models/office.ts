@@ -39,9 +39,11 @@ export function save(key: string, value: unknown) {
 }
 export const orders = () => read<Order[]>("orders", []);
 export const defaultPhone = "237657979006";
-export const phone = () => read("phone", defaultPhone);
+// The fragment keeps order details out of the hosting server's request logs.
 export const whatsapp = (text: string) =>
-  "https://wa.me/" + phone() + "?text=" + encodeURIComponent(text);
+  "/whatsapp#" + encodeURIComponent(text);
+export const whatsappDestination = (phone: string, text: string) =>
+  "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
 
 export function sessionStarts(views: number[]) {
   return views.filter(

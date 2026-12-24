@@ -5,11 +5,11 @@ import {
   listOrders,
   parseOrder,
 } from "./orders.ts";
-import { states } from "../src/models/office.ts";
+import { states, defaultPhone } from "../src/models/office.ts";
 import { initTraffic, record, report } from "./traffic.ts";
 import { periods, type Period } from "../src/models/traffic.ts";
 import { developmentKey } from "./dev-key.ts";
-import { stages } from "../src/models/quotes.ts";
+import { stages, international } from "../src/models/quotes.ts";
 import { createServer as createHttpServer } from "node:http";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
@@ -123,7 +123,12 @@ app.post("/api/traffic/logout", (req, res) => {
   res.clearCookie("mgTraffic", cookieOptions).sendStatus(204);
 });
 app.use(
-  ["/api/admin/quotes", "/api/admin/traffic", "/api/admin/orders"],
+  [
+    "/api/admin/contact",
+    "/api/admin/quotes",
+    "/api/admin/traffic",
+    "/api/admin/orders",
+  ],
   rateLimit({
     windowMs: 60000,
     limit: 15,
@@ -161,6 +166,25 @@ app.use(
     next();
   },
 );
+db.exec(
+  "CREATE TABLE IF NOT EXISTS contact(id INTEGER PRIMARY KEY CHECK(id=1), phone TEXT NOT NULL)",
+);
+db.prepare("INSERT OR IGNORE INTO contact VALUES (1,?)").run(defaultPhone);
+app.get("/api/contact", (_, res) => {
+  res
+    .set("Cache-Control", "no-store")
+    .json(db.prepare("SELECT phone FROM contact WHERE id=1").get());
+});
+app.patch("/api/admin/contact", express.json({ limit: "1kb" }), (req, res) => {
+  const phone =
+    typeof req.body?.phone === "string" && international(req.body.phone);
+  if (!phone) {
+    res.sendStatus(400);
+    return;
+  }
+  db.prepare("UPDATE contact SET phone=? WHERE id=1").run(phone);
+  res.json({ phone });
+});
 initOrders(db);
 app.post(
   "/api/orders",

@@ -33,4 +33,10 @@ Sur House Dev, choisir Drakenfly1/Miraglow, main, dist, activer Application mono
 
 Ouvrir la boutique sur un téléphone, préparer une commande test via le bouton WhatsApp et fermer WhatsApp sans envoyer. Depuis un autre appareil, ouvrir /dashboard/commandes et saisir la clé privée dans Commandes. Vérifier que la commande apparaît une fois, puis modifier son statut et recharger. Le clic enregistre une demande à confirmer, sans preuve de paiement ni d’envoi. Vérifier les visites depuis la vue d’ensemble et tester un devis. Dans Supabase, consulter les logs de la fonction en cas d’erreur.
 
-La connexion générale du tableau de bord reste une démonstration. Le catalogue modifié, les photos, les promotions et le téléphone restent locaux au navigateur. Les devis expirés sont purgés lors du prochain dépôt ou de la prochaine consultation. Surveiller les quotas de fonctions, notamment les signaux de présence envoyés toutes les 25 secondes par onglet visible, et prévoir les sauvegardes.
+La connexion générale du tableau de bord reste une démonstration. Le catalogue modifié, les photos et les promotions restent locaux au navigateur. Les devis expirés sont purgés lors du prochain dépôt ou de la prochaine consultation. Surveiller les quotas de fonctions, notamment les signaux de présence envoyés toutes les 25 secondes par onglet visible, et prévoir les sauvegardes.
+
+## Numéro WhatsApp partagé
+
+Déployer la migration de contact avec `npx supabase db push --remote`, puis la fonction avec `npx supabase functions deploy miraglow --remote=yjfvtahidllnewpwlkud --use-api --no-verify-jwt`, puis le site avec le mode application monopage activé pour /whatsapp.
+
+Le numéro initial est +237657979006. Pour reprendre un ancien réglage local, le saisir dans Vitrine & contact avec la clé privée des devis. Le numéro public est relu à chaque ouverture de WhatsApp. Les réponses aux devis restent adressées au client. SQLite en développement est indépendant de Supabase en production.

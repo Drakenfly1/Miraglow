@@ -70,7 +70,7 @@ Ces paramètres utilisent le stockage local de la démonstration. Les onglets du
 
 ### Préférences locales
 
-Dans **Vitrine & contact**, saisissez le numéro WhatsApp avec son indicatif et enregistrez-le indépendamment de la campagne. Les liens de commande utilisent ce numéro dans ce navigateur uniquement. Vous pouvez également choisir la forme des compteurs et le message après échéance.
+Dans **Vitrine & contact**, saisissez le numéro WhatsApp avec son indicatif et enregistrez-le indépendamment de la campagne. La clé administrateur permet de publier le numéro pour tous les navigateurs. Chaque ouverture de WhatsApp vérifie le destinataire sur le serveur. Vous pouvez également choisir la forme des compteurs et le message après échéance.
 
 Les catalogues de la boutique et du dashboard mémorisent séparément la taille de page (8, 12 ou 24 produits). Un changement de filtre ramène à la première page.
 

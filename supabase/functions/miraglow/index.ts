@@ -5,7 +5,7 @@ import {
 } from "../../../server/orders-validation.ts";
 import { validate } from "../../../server/quotes-validation.ts";
 import { states } from "../../../src/models/office.ts";
-import { stages } from "../../../src/models/quotes.ts";
+import { stages, international } from "../../../src/models/quotes.ts";
 import { buckets, periods, type Period } from "../../../src/models/traffic.ts";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
@@ -41,6 +41,11 @@ async function handle(req: Request) {
     "",
   );
   const now = Date.now();
+  if (method === "GET" && path === "contact") {
+    const [contact] =
+      await sql`select phone from miraglow.contact where singleton`;
+    return contact ? reply(200, contact) : reply(503);
+  }
   if (path === "region")
     return reply(200, { country: req.headers.get("cf-ipcountry") });
   if (path === "traffic/logout") return reply(204);
@@ -134,6 +139,13 @@ async function handle(req: Request) {
     }
   }
   if (!authorized) return reply(404);
+  if (method === "PATCH" && path === "admin/contact") {
+    const phone = typeof body.phone === "string" && international(body.phone);
+    if (!phone) return reply(400);
+    const [saved] =
+      await sql`update miraglow.contact set phone=${phone} where singleton returning phone`;
+    return saved ? reply(200, saved) : reply(503);
+  }
   if (method === "GET") {
     if (path === "admin/orders") {
       const rows =
