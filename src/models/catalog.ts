@@ -1,5 +1,7 @@
+import { additions, audience, type Audience } from "./extension.ts";
 import { read } from "./office.ts";
 export type Product = {
+  audience?: Audience;
   hidden?: boolean;
   badge?: string;
   base?: "XAF";
@@ -503,6 +505,7 @@ export const inventory: Product[] = [
     tile: 39,
     actives: "Composition à confirmer",
   },
+  ...additions,
 ];
 export const originals = inventory.slice();
 export const changes = read<Record<string, Product>>("catalog", {});
@@ -551,6 +554,11 @@ export const family = (p: Product) =>
       ? "Parapharmacie"
       : "Beauté";
 export const themes: Record<string, [number, string]> = {
+  "Gels douche": [3, "Pour le bain et la douche"],
+  Déodorants: [2, "Billes et sticks"],
+  Épilation: [4, "Crèmes épilatoires"],
+  Parfums: [1, "Eaux de parfum"],
+  "Eaux de toilette": [2, "Des sillages légers"],
   Savons: [0, "Des pains doux et parfumés"],
   Sérums: [1, "Des soins ciblés"],
   Huiles: [2, "Des huiles nourrissantes"],
@@ -571,9 +579,18 @@ export const themes: Record<string, [number, string]> = {
 export function match(query: string) {
   return products.filter((p) =>
     normalize(
-      [p.brand, p.name, p.category, p.description, p.actives, family(p)].join(
-        " ",
-      ),
+      [
+        p.brand,
+        p.name,
+        p.category,
+        p.description,
+        p.actives,
+        family(p),
+        audience(p),
+        p.brand === "Narta" ? "narthan" : "",
+        p.category === "Gels douche" ? "gel de douche gels de douche" : "",
+        p.category === "Eaux de toilette" ? "eau de toilette parfum" : "",
+      ].join(" "),
     ).includes(normalize(query)),
   );
 }

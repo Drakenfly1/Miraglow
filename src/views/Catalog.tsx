@@ -1,3 +1,4 @@
+import { audiences, audience, suits } from "../models/extension";
 import { Pagination } from "./components/Pagination";
 import { Link, useSearchParams, useParams } from "react-router-dom";
 import { Search } from "lucide-react";
@@ -25,18 +26,42 @@ export function Catalog() {
   }
   const items = match(read("q")).filter(
     (p) =>
+      suits(p, read("univers")) &&
       (!read("gamme") || family(p) === read("gamme")) &&
       (!read("categorie") || p.category === read("categorie")) &&
       (!read("marque") || p.brand === read("marque")) &&
       p.price <= Number(read("maxXaf") || ceiling),
   );
+  if (read("univers") && !read("tri")) {
+    const rank = (p: (typeof items)[number]) =>
+      Number(audience(p) === read("univers")) * 2 + Number(p.fresh === true);
+    items.sort((a, b) => rank(b) - rank(a));
+  }
   if (read("tri"))
     items.sort(
       (a, b) => (read("tri") === "asc" ? 1 : -1) * (a.price - b.price),
     );
   return (
     <Reveal>
-      <h1>{read("marque") || read("categorie") || "La boutique"}</h1>
+      <h1>
+        {read("marque") ||
+          read("categorie") ||
+          (read("univers") ? "Univers " + read("univers") : "La boutique")}
+      </h1>
+      <div className="worldTabs">
+        {["", ...audiences].map((a) => (
+          <button
+            key={a}
+            aria-pressed={read("univers") === a}
+            onClick={() => update("univers", a)}
+          >
+            {a || "Tous"}
+          </button>
+        ))}
+        <Link to={"/sur-mesure?" + params.toString()}>
+          Produit introuvable ? →
+        </Link>
+      </div>
       <div className="filters">
         <label>
           <Search />
@@ -107,7 +132,17 @@ export function ProductPage() {
       </section>
       <Reveal>
         <h2>Pour compléter votre routine</h2>
-        <Grid items={products.filter((v) => v !== p).slice(0, 4)} />
+        <Grid
+          items={products
+            .filter(
+              (v) =>
+                v !== p &&
+                (audience(p) === "Mixte"
+                  ? audience(v) !== "Enfants"
+                  : suits(v, audience(p))),
+            )
+            .slice(0, 4)}
+        />
       </Reveal>
     </>
   );

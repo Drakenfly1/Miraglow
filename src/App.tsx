@@ -1,3 +1,4 @@
+import { Bespoke } from "./views/components/Universes";
 import { track } from "./models/office";
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
@@ -51,6 +52,7 @@ function Store() {
       >
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/sur-mesure" element={<Bespoke />} />
           <Route path="/boutique" element={<Catalog />} />
           <Route path="/produit/:id" element={<ProductPage />} />
           <Route path="/favoris" element={<Favorites />} />

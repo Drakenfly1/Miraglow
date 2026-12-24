@@ -1,3 +1,4 @@
+import { audiences } from "../models/extension";
 import { Checkout } from "./components/Checkout";
 import { Subscribe } from "./components/Showcase";
 import { currencies, isCurrency, rates } from "../models/currency";
@@ -186,6 +187,13 @@ export function Header() {
                   </div>
                 )}
                 <div>
+                  <b>Univers</b>
+                  {audiences.map((a) => (
+                    <Link key={a} to={"/boutique?univers=" + a}>
+                      {a}
+                    </Link>
+                  ))}
+                  <Link to="/sur-mesure">Recherche sur mesure</Link>
                   <b>Par catégorie</b>
                   <Link to="/boutique?gamme=Parapharmacie">
                     Toute la parapharmacie
@@ -278,6 +286,7 @@ export function Footer() {
             <Link to="/favoris">Mes favoris</Link>
             <Link to="/admin">Administration</Link>
             <Link to="/coffret">Mon coffret</Link>
+            <Link to="/sur-mesure">Recherche sur mesure</Link>
             <Link to="/routine">Ma routine</Link>
           </div>
         </div>
@@ -424,7 +433,11 @@ function SearchPanel() {
           <ArrowUpRight />
         </Link>
       ))}
-      {!match(q).length && <p>Aucun produit trouvé.</p>}
+      {!match(q).length && (
+        <Link className="pill" to={"/sur-mesure?q=" + encodeURIComponent(q)}>
+          Confier ma recherche à Miraglow →
+        </Link>
+      )}
     </>
   );
 }

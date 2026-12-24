@@ -158,7 +158,17 @@ export function Brand({ name }: { name: string }) {
       viewBox="0 0 200 100"
       fontFamily="Arial,sans-serif"
     >
-      {marks[name]}
+      {marks[name] ?? (
+        <text
+          x="100"
+          y="61"
+          textAnchor="middle"
+          fontWeight="700"
+          fontSize={Math.min(36, 300 / name.length)}
+        >
+          {name}
+        </text>
+      )}
     </svg>
   );
 }

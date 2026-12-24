@@ -40,7 +40,7 @@ export function Reveal({
 export function Pack({ p }: { p: Product }) {
   if (p.image)
     return <img className="pack customPack" alt={p.name} src={p.image} />;
-  if (p.tile >= 36)
+  if (p.tile >= 36 && p.tile < 45)
     return (
       <span
         role="img"
@@ -60,7 +60,15 @@ export function Pack({ p }: { p: Product }) {
       style={{
         backgroundImage:
           "url(/" +
-          ["products", "dermo", "artisan", "pharma"][Math.floor(p.tile / 9)] +
+          [
+            "products",
+            "dermo",
+            "artisan",
+            "pharma",
+            "lips",
+            "daily",
+            "selection",
+          ][Math.floor(p.tile / 9)] +
           ".webp)",
         backgroundPosition:
           (p.tile % 3) * 50 + "% " + Math.floor((p.tile % 9) / 3) * 50 + "%",

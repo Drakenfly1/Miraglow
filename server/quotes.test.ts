@@ -42,3 +42,20 @@ test("Les devis WhatsApp acceptent le format international sans e-mail", () => {
   ])
     assert.equal(validate({ ...request, phone }), null);
 });
+
+test("Les demandes sur mesure sont distinctes des paniers vides", () => {
+  const request = {
+    kind: "custom",
+    phone: "+237 600 000 000",
+    note: "Brume de douche",
+    items: [],
+  };
+  assert.equal(validate(request)?.note, request.note);
+  for (const invalid of [
+    { phone: "" },
+    { note: " " },
+    { kind: "cart" },
+    { items: [item] },
+  ])
+    assert.equal(validate({ ...request, ...invalid }), null);
+});

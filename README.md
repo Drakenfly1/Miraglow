@@ -71,3 +71,9 @@ Dans **Vitrine & contact**, saisissez le numéro WhatsApp avec son indicatif et 
 Les catalogues de la boutique et du dashboard mémorisent séparément la taille de page (8, 12 ou 24 produits). Un changement de filtre ramène à la première page.
 
 Dans **Studio photo**, « Améliorer la qualité » applique une réduction du bruit, une correction des tons et un renforcement des contours. Les exports PNG et WebP passent de 900 à 1 600 pixels de côté. Le mode HD augmente le stockage nécessaire et ne reconstitue pas les détails absents de la source.
+
+### Univers et recherches sur mesure
+
+Les filtres Homme et Femme comprennent aussi les produits mixtes. Enfants est une sélection distincte. Dans le dashboard, modifiez le champ Univers de chaque fiche. Les nouveaux produits ont des illustrations générées et des prix indicatifs à vérifier avec les fournisseurs.
+
+La page `/sur-mesure` accepte une demande sans panier. Les demandes sont identifiées par « Sur mesure » dans le registre privé des devis. Si le serveur est indisponible, le formulaire propose de transmettre directement le texte sur WhatsApp sans confirmer son enregistrement.

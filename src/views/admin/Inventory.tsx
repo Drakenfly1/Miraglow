@@ -1,3 +1,4 @@
+import { audiences, suits } from "../../models/extension";
 import { Pagination } from "../components/Pagination";
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
@@ -27,12 +28,14 @@ export function Inventory() {
     save("layout", next);
   }
   const [query, search] = useState(""),
+    [target, setTarget] = useState(""),
     [category, filter] = useState(""),
     [state, chooseState] = useState(""),
     [sort, order] = useState(""),
     [config, toggle] = useState(false);
   const list = products.filter(
     (p) =>
+      suits(p, target) &&
       (!state ||
         (state === "hidden" && p.hidden) ||
         (state === "visible" && !p.hidden) ||
@@ -61,6 +64,16 @@ export function Inventory() {
             onChange={(e) => search(e.target.value)}
           />
         </div>
+        <select
+          aria-label="Univers"
+          value={target}
+          onChange={(e) => setTarget(e.target.value)}
+        >
+          <option value="">Tous les univers</option>
+          {audiences.map((a) => (
+            <option key={a}>{a}</option>
+          ))}
+        </select>
         <select
           aria-label="Catégorie"
           value={category}
@@ -162,6 +175,7 @@ export function Inventory() {
           <p>Aucun produit trouvé.</p>
           <button
             onClick={() => {
+              setTarget("");
               filter("");
               chooseState("");
               search("");
@@ -172,7 +186,7 @@ export function Inventory() {
         </div>
       )}
       <Pagination
-        key={JSON.stringify([query, category, state, sort])}
+        key={JSON.stringify([query, target, category, state, sort])}
         items={list}
         scope="adminSize"
       >

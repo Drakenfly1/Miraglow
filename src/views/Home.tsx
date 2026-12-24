@@ -1,3 +1,4 @@
+import { Universes, Bespoke } from "./components/Universes";
 import { GlowEdit } from "./components/GlowEdit";
 import { Showcase } from "./components/Showcase";
 import { Brand } from "./components/Brand";
@@ -357,6 +358,7 @@ export function Home() {
   return (
     <>
       <Hero />
+      <Universes />
 
       <Categories />
       <Essentials />
@@ -371,6 +373,7 @@ export function Home() {
           </Link>
         ))}
       </div>
+      <Bespoke />
       <GlowEdit />
       <Routine />
       <Reveal className="lavender">

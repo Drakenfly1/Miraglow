@@ -46,6 +46,18 @@ export function validate(input: unknown) {
     /[\x00-\x1f\x7f]/.test(email)
   )
     return null;
+  if ("kind" in input && input.kind === "custom") {
+    if (!phone || !note.trim() || !Array.isArray(items) || items.length)
+      return null;
+    return {
+      phone,
+      email: "",
+      note: note.trim(),
+      currency,
+      lines: [],
+      total: 0,
+    };
+  }
   if (
     !Array.isArray(items) ||
     items.length < 1 ||

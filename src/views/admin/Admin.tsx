@@ -1,3 +1,4 @@
+import { audiences, audience, type Audience } from "../../models/extension";
 import { Quotes } from "./Quotes";
 import { Merchandising } from "./Merchandising";
 import { Inventory } from "./Inventory";
@@ -163,6 +164,7 @@ function Editor({ item }: { item?: Product }) {
           size: field("size"),
           description: field("description"),
           category: field("category"),
+          audience: field("audience") as Audience,
           base: "XAF",
           price: +field("price"),
           hidden: !data.has("published"),
@@ -190,6 +192,18 @@ function Editor({ item }: { item?: Product }) {
         ) : (
           item && <Pack p={item} />
         )}
+        <label>
+          Univers
+          <select
+            name="audience"
+            defaultValue={item ? audience(item) : "Mixte"}
+          >
+            <option value="Mixte">Homme et Femme</option>
+            {audiences.map((a) => (
+              <option key={a}>{a}</option>
+            ))}
+          </select>
+        </label>
         <label>
           Nom du produit
           <input required name="name" defaultValue={item?.name} />

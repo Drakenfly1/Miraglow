@@ -51,7 +51,10 @@ export function Quotes() {
         >
           <h2>Accès aux demandes</h2>
           <p>
-            Les coordonnées clients sont protégées. En développement, exécutez <code>npm run quotes:key</code> dans un second terminal à la racine du projet. Si une clé personnalisée est active, utilisez celle du serveur.
+            Les coordonnées clients sont protégées. En développement, exécutez{" "}
+            <code>npm run quotes:key</code> dans un second terminal à la racine
+            du projet. Si une clé personnalisée est active, utilisez celle du
+            serveur.
           </p>
           <label>
             Clé privée des devis
@@ -137,14 +140,18 @@ function Request({
   const [status, change] = useState(q.status),
     [reply, edit] = useState(
       q.reply ||
-        [
-          "Bonjour, voici votre devis Miraglow " + q.reference,
-          ...q.items.map(
-            (i) => i.qty + " × " + i.name + " — " + price(i.price * i.qty),
-          ),
-          "Total hors livraison • " + price(q.total),
-          "Pouvez-vous confirmer votre ville de livraison ?",
-        ].join("\n"),
+        (!q.items.length
+          ? "Bonjour, merci pour votre recherche sur mesure Miraglow " +
+            q.reference +
+            ". Pouvez-vous préciser votre ville de livraison ?"
+          : [
+              "Bonjour, voici votre devis Miraglow " + q.reference,
+              ...q.items.map(
+                (i) => i.qty + " × " + i.name + " — " + price(i.price * i.qty),
+              ),
+              "Total hors livraison • " + price(q.total),
+              "Pouvez-vous confirmer votre ville de livraison ?",
+            ].join("\n")),
     ),
     [info, notify] = useState(""),
     [saving, save] = useState(false);
@@ -154,7 +161,7 @@ function Request({
         <FileText />
         <b>{q.reference}</b>
         <span>{q.phone ? "+" + q.phone : q.email}</span>
-        <span>{price(q.total)}</span>
+        <span>{q.items.length ? price(q.total) : "Sur mesure"}</span>
         <strong>{q.status}</strong>
       </summary>
       <p>
