@@ -2,7 +2,12 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Card, Reveal } from "./Product";
-import { products, byCategory, themes } from "../../models/catalog";
+import {
+  find,
+  inventory as products,
+  byCategory,
+  themes,
+} from "../../models/catalog";
 import { useShop } from "../../controllers/shop";
 export function Visual({ index }: { index: number }) {
   return (
@@ -79,40 +84,44 @@ const stories = [
   ["Karité", "Une texture enveloppante pour les zones sèches.", "karite"],
 ];
 export function Ingredients() {
-  const [active, set] = useState(0);
+  const [active, set] = useState(stories.findIndex((s) => find(s[2])));
+  if (active < 0) return null;
   return (
     <Reveal className="ingredients">
       <h2>Ingrédients clés</h2>
       <p>Découvrez les ingrédients au cœur de nos soins.</p>
       <div className="panels">
-        {stories.map(([name, desc, id], i) => (
-          <div
-            key={id}
-            className={
-              "story " +
-              (active === i ? "expanded " : "") +
-              (i === 2 ? "scene1" : "")
-            }
-            onMouseEnter={() => set(i)}
-            onFocus={() => set(i)}
-          >
-            {i !== 2 && <Visual index={[6, 7, 0, 4][i]} />}
-            <button
-              aria-label={name}
-              aria-expanded={active === i}
-              onClick={() => set(i)}
-            >
-              0{i + 1}
-            </button>
-            <div>
-              <h2>{name}</h2>
-              <p>{desc}</p>
-              <Link className="pill" to={"/produit/" + id}>
-                Découvrir
-              </Link>
-            </div>
-          </div>
-        ))}
+        {stories.map(
+          ([name, desc, id], i) =>
+            find(id) && (
+              <div
+                key={id}
+                className={
+                  "story " +
+                  (active === i ? "expanded " : "") +
+                  (i === 2 ? "scene1" : "")
+                }
+                onMouseEnter={() => set(i)}
+                onFocus={() => set(i)}
+              >
+                {i !== 2 && <Visual index={[6, 7, 0, 4][i]} />}
+                <button
+                  aria-label={name}
+                  aria-expanded={active === i}
+                  onClick={() => set(i)}
+                >
+                  0{i + 1}
+                </button>
+                <div>
+                  <h2>{name}</h2>
+                  <p>{desc}</p>
+                  <Link className="pill" to={"/produit/" + id}>
+                    Découvrir
+                  </Link>
+                </div>
+              </div>
+            ),
+        )}
       </div>
     </Reveal>
   );
@@ -120,7 +129,10 @@ export function Ingredients() {
 export function Morning() {
   const [current, set] = useState(0),
     { open } = useShop();
-  const picks = [products[9], products[2], products[6]];
+  const picks = [products[9], products[2], products[6]].filter(
+    (p) => !p.hidden,
+  );
+  if (!picks.length) return null;
   return (
     <Reveal className="center morning">
       <h2>La routine du matin</h2>
@@ -150,14 +162,16 @@ export function Morning() {
         </div>
         <div className="duo">
           <div className="grid">
-            {[0, 1].map((d) => (
+            {[0, 1].slice(0, picks.length).map((d) => (
               <Card
-                key={picks[(current + d) % 3].id}
-                p={picks[(current + d) % 3]}
+                key={picks[(current + d) % picks.length].id}
+                p={picks[(current + d) % picks.length]}
               />
             ))}
           </div>
-          <Pager move={(d) => set((current + d + 3) % 3)} />
+          <Pager
+            move={(d) => set((current + d + picks.length) % picks.length)}
+          />
         </div>
       </div>
     </Reveal>

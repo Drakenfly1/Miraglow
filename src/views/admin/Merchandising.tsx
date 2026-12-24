@@ -1,0 +1,246 @@
+import { useState } from "react";
+import { ArrowUp, ArrowDown, Plus, Trash2 } from "lucide-react";
+import { season, type Campaign, type Bundle } from "../../models/season";
+import { products, find } from "../../models/catalog";
+import { save } from "../../models/office";
+import { Holiday } from "../components/Holiday";
+
+export function Merchandising() {
+  const [draft, set] = useState(season),
+    [message, status] = useState("");
+  function update(p: Partial<Campaign>) {
+    set({ ...draft, ...p });
+    status("");
+  }
+  function edit(i: number, b: Partial<Bundle>) {
+    update({
+      bundles: draft.bundles.map((old, k) =>
+        i === k ? { ...old, ...b } : old,
+      ),
+    });
+  }
+  function move(i: number, d: number) {
+    const a = [...draft.bundles];
+    a.splice(i + d, 0, ...a.splice(i, 1));
+    update({ bundles: a });
+  }
+  return (
+    <form
+      className="surface merch"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (
+          draft.bundles.some(
+            (b) =>
+              !b.name.trim() ||
+              new Set(b.ids).size !== b.ids.length ||
+              b.ids.some((id) => !id),
+          )
+        ) {
+          status(
+            "Nommez chaque coffret et choisissez des produits différents.",
+          );
+          return;
+        }
+        try {
+          save("showcase", draft);
+          Object.assign(season, draft);
+          status("Vitrine enregistrée dans ce navigateur.");
+        } catch {
+          status("Stockage indisponible.");
+        }
+      }}
+    >
+      <div className="actions">
+        <h2>Campagne de Noël</h2>
+        <label>
+          <input
+            type="checkbox"
+            checked={draft.enabled}
+            onChange={(e) => update({ enabled: e.target.checked })}
+          />
+          Afficher sur l’accueil
+        </label>
+      </div>
+      <Holiday campaign={draft} preview />
+      <div className="pair">
+        <div>
+          {(
+            [
+              ["tag", "Annonce avant la date"],
+              ["title", "Titre"],
+              ["intro", "Description"],
+              ["cta", "Texte du bouton"],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key}>
+              {label}
+              <input
+                required
+                maxLength={key === "intro" ? 140 : 42}
+                value={draft[key]}
+                onChange={(e) => update({ [key]: e.target.value })}
+              />
+            </label>
+          ))}
+        </div>
+        <div>
+          <label>
+            Fin du compte à rebours (heure locale)
+            <input
+              type="datetime-local"
+              required
+              value={draft.date}
+              onChange={(e) => update({ date: e.target.value })}
+            />
+          </label>
+          <label>
+            Ambiance
+            <select
+              value={draft.theme}
+              onChange={(e) => update({ theme: e.target.value })}
+            >
+              {["Sapin", "Grenat", "Prune"].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Destination
+            <select
+              value={draft.destination}
+              onChange={(e) => update({ destination: e.target.value })}
+            >
+              <option value="/coffret">Coffrets</option>
+              <option value="/boutique">Boutique</option>
+              <option value="/routine">Routines</option>
+            </select>
+          </label>
+          <p>
+            Le premier coffret visible illustre la bannière. Après la date, le
+            compteur disparaît et la bannière reste affichée.
+          </p>
+        </div>
+      </div>
+      <div className="actions">
+        <h2>Coffrets prêts à offrir</h2>
+        <button
+          type="button"
+          onClick={() =>
+            update({
+              bundles: [
+                ...draft.bundles,
+                { name: "", enabled: true, ids: ["", ""] },
+              ],
+            })
+          }
+        >
+          <Plus />
+          Créer un coffret
+        </button>
+      </div>
+      {draft.bundles.map((b, i) => (
+        <fieldset key={i}>
+          <legend>Coffret {i + 1}</legend>
+          <div className="actions">
+            <input
+              aria-label="Nom du coffret"
+              placeholder="Nom du coffret"
+              required
+              value={b.name}
+              onChange={(e) => edit(i, { name: e.target.value })}
+            />
+            <label>
+              <input
+                type="checkbox"
+                checked={b.enabled}
+                onChange={(e) => edit(i, { enabled: e.target.checked })}
+              />
+              Publié
+            </label>
+            <button
+              type="button"
+              aria-label="Monter"
+              disabled={!i}
+              onClick={() => move(i, -1)}
+            >
+              <ArrowUp />
+            </button>
+            <button
+              type="button"
+              aria-label="Descendre"
+              disabled={i === draft.bundles.length - 1}
+              onClick={() => move(i, 1)}
+            >
+              <ArrowDown />
+            </button>
+            <button
+              type="button"
+              aria-label="Supprimer le coffret"
+              onClick={() =>
+                update({ bundles: draft.bundles.filter((_, j) => i !== j) })
+              }
+            >
+              <Trash2 />
+            </button>
+          </div>
+          {b.ids.map((id, j) => (
+            <div className="bundlePick" key={j}>
+              <select
+                aria-label={"Soin " + (j + 1)}
+                value={id}
+                required
+                onChange={(e) =>
+                  edit(i, {
+                    ids: b.ids.map((v, n) => (n === j ? e.target.value : v)),
+                  })
+                }
+              >
+                <option value="">Choisir un soin</option>
+                {id && !find(id) && (
+                  <option value={id}>Produit masqué ou supprimé</option>
+                )}
+                {products.map((p) => (
+                  <option
+                    value={p.id}
+                    key={p.id}
+                    disabled={p.id !== id && b.ids.includes(p.id)}
+                  >
+                    {p.brand} · {p.name}
+                    {p.stock === 0 ? " (épuisé)" : ""}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                aria-label="Retirer le soin"
+                disabled={b.ids.length <= 2}
+                onClick={() =>
+                  edit(i, { ids: b.ids.filter((_, k) => k !== j) })
+                }
+              >
+                <Trash2 />
+              </button>
+            </div>
+          ))}
+          {b.ids.length < 4 && (
+            <button
+              type="button"
+              onClick={() => edit(i, { ids: [...b.ids, ""] })}
+            >
+              <Plus />
+              Ajouter un soin
+            </button>
+          )}
+          {b.ids.some((id) => id && !find(id)) && (
+            <p>Ce coffret est masqué tant qu’un produit manque.</p>
+          )}
+        </fieldset>
+      ))}
+      <div className="actions">
+        <button className="primary">Enregistrer la vitrine</button>
+        <span role="status">{message}</span>
+      </div>
+    </form>
+  );
+}

@@ -18,7 +18,7 @@ export function App() {
   }, [office, pathname]);
   useEffect(() => {
     const refresh = (e: StorageEvent) => {
-      if (e.key === "mg:catalog") location.reload();
+      if (e.key === "mg:catalog" || e.key === "mg:showcase") location.reload();
     };
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);

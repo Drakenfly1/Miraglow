@@ -122,7 +122,11 @@ export function Card({
         </div>
         <span className="flags">
           {p.stock === 0 && <span>Épuisé</span>}
-          {p.previousPrice && <span>Promo</span>}
+          {p.badge ? (
+            <span>{p.badge}</span>
+          ) : (
+            p.previousPrice && <span>Promo</span>
+          )}
           {p.fresh && <span className="fresh">Nouveau</span>}
         </span>
         <div className="cardText">
@@ -258,8 +262,10 @@ export function Details({
             {p.brand} <ArrowUpRight />
           </Link>
           <h2>{p.name}</h2>
+          {p.badge && <span className="promoTag">{p.badge}</span>}
           <b>
-            {money(p.price)} · {p.size}
+            {money(p.price)}{" "}
+            {p.previousPrice && <del>{money(p.previousPrice)}</del>} · {p.size}
           </b>
           <p>{p.description}</p>
           {!preview && (

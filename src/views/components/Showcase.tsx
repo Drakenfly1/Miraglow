@@ -8,7 +8,7 @@ import {
   Layers,
   HandHeart,
 } from "lucide-react";
-import { products, byCategory } from "../../models/catalog";
+import { inventory as products, byCategory } from "../../models/catalog";
 import { useShop } from "../../controllers/shop";
 import { Visual } from "./Stories";
 import { Details, Pack, Reveal } from "./Product";
@@ -91,7 +91,9 @@ function Compare() {
   const [index, select] = useState(1),
     [cut, move] = useState(50);
   const { open } = useShop();
-  const [name, title, id, filter] = finishes[index],
+  const visible = finishes.filter((f) => !products[f[2]].hidden);
+  if (!visible.length) return null;
+  const [name, title, id, filter] = visible[index] ?? visible[0],
     p = products[id];
   return (
     <Reveal className="comparison">
@@ -130,10 +132,10 @@ function Compare() {
         </button>
       </div>
       <div className="finishes">
-        {finishes.map(([label, , tile], i) => (
+        {visible.map(([label, , tile], i) => (
           <button
             key={label}
-            aria-pressed={index === i}
+            aria-pressed={id === tile}
             onClick={() => select(i)}
           >
             <Pack p={products[tile]} />
@@ -160,7 +162,7 @@ export function Showcase() {
             </Link>
           ))}
         </div>
-        <Details featured p={products[0]} />
+        {!products[0].hidden && <Details featured p={products[0]} />}
       </Reveal>
       <section className="letter center">
         {[0, 1, 2, 4, 5, 6].map((i) => (
@@ -210,21 +212,23 @@ export function Showcase() {
         <small>LA SÉLECTION MIRAGLOW</small>
         <h2>Votre éclat en images</h2>
         <div className="portraits">
-          {[0, 2, 3, 1, 7, 5, 6, 4, 8].map((i) => (
-            <button
-              key={i}
-              aria-label={products[i].name}
-              onClick={() => open(products[i])}
-            >
-              <span
-                style={{
-                  backgroundPosition:
-                    (i % 3) * 50 + "% " + Math.floor(i / 3) * 50 + "%",
-                }}
-              />
-              <Camera />
-            </button>
-          ))}
+          {[0, 2, 3, 1, 7, 5, 6, 4, 8]
+            .filter((i) => !products[i].hidden)
+            .map((i) => (
+              <button
+                key={i}
+                aria-label={products[i].name}
+                onClick={() => open(products[i])}
+              >
+                <span
+                  style={{
+                    backgroundPosition:
+                      (i % 3) * 50 + "% " + Math.floor(i / 3) * 50 + "%",
+                  }}
+                />
+                <Camera />
+              </button>
+            ))}
         </div>
       </Reveal>
     </>

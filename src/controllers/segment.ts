@@ -10,7 +10,10 @@ ort.env.wasm.wasmPaths = {
 let model: Promise<ort.InferenceSession> | undefined;
 
 // U²-Net small (Apache-2.0), preprocessing compatible with rembg.
-export async function segment(source: HTMLCanvasElement) {
+export async function segment(
+  source: HTMLCanvasElement,
+  stage: (message: string) => void,
+) {
   const size = 320,
     area = size * size;
   const small = document.createElement("canvas");
@@ -26,6 +29,7 @@ export async function segment(source: HTMLCanvasElement) {
       input[channel * area + i] =
         (image.data[i * 4 + channel] / 255 - mean) / std;
   }
+  if (!model) stage("Chargement du modèle…");
   model ??= ort.InferenceSession.create("/u2netp.onnx", {
     executionProviders: ["wasm"],
   }).catch((e) => {
@@ -33,6 +37,10 @@ export async function segment(source: HTMLCanvasElement) {
     throw e;
   });
   const session = await model;
+  stage("Détourage du produit…");
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  );
   const results = await session.run({
     [session.inputNames[0]]: new ort.Tensor("float32", input, [
       1,
@@ -41,6 +49,10 @@ export async function segment(source: HTMLCanvasElement) {
       size,
     ]),
   });
+  stage("Finition des contours…");
+  await new Promise((resolve) =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)),
+  );
   const scores = results[session.outputNames[0]].data as Float32Array;
   let max = 0,
     min = 1;

@@ -8,7 +8,11 @@ import {
   Pencil,
   PackageSearch,
 } from "lucide-react";
-import { products, categories, normalize } from "../../models/catalog";
+import {
+  inventory as products,
+  allCategories as categories,
+  normalize,
+} from "../../models/catalog";
 import { formatPrice } from "../../models/currency";
 import { read, save } from "../../models/office";
 import { Pack } from "../components/Product";
@@ -23,10 +27,16 @@ export function Inventory() {
   }
   const [query, search] = useState(""),
     [category, filter] = useState(""),
+    [state, chooseState] = useState(""),
     [sort, order] = useState(""),
     [config, toggle] = useState(false);
   const list = products.filter(
     (p) =>
+      (!state ||
+        (state === "hidden" && p.hidden) ||
+        (state === "visible" && !p.hidden) ||
+        (state === "empty" && p.stock === 0) ||
+        (state === "promo" && (p.badge || p.previousPrice))) &&
       (!category || category === p.category) &&
       normalize([p.name, p.brand, p.category].join(" ")).includes(
         normalize(query),
@@ -70,6 +80,17 @@ export function Inventory() {
           <option value="nom">Nom A – Z</option>
           <option value="prix">Prix croissant</option>
           <option value="stock">Stock faible</option>
+        </select>
+        <select
+          aria-label="Statut"
+          value={state}
+          onChange={(e) => chooseState(e.target.value)}
+        >
+          <option value="">Tous les statuts</option>
+          <option value="visible">En ligne</option>
+          <option value="hidden">Désactivés</option>
+          <option value="empty">Rupture de stock</option>
+          <option value="promo">Promotions</option>
         </select>
         <div className="invViews">
           <button
@@ -141,6 +162,7 @@ export function Inventory() {
           <button
             onClick={() => {
               filter("");
+              chooseState("");
               search("");
             }}
           >
@@ -167,6 +189,8 @@ export function Inventory() {
                 {prefs.category && " · " + p.category}
               </small>
               <strong>{p.name}</strong>
+              {p.hidden && <small className="hiddenTag">Désactivé</small>}
+              {p.badge && <small className="promoTag">{p.badge}</small>}
             </div>
             <div className="invPrice">
               {formatPrice(p.price, "XAF")}{" "}

@@ -10,6 +10,7 @@ import "./styles/home.css";
 import "./styles/mobile.css";
 import "./styles/collections.css";
 import "./styles/showcase.css";
+import "./styles/season.css";
 
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>

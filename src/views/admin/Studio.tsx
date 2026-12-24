@@ -25,6 +25,7 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
     [options, change] = useState(defaults),
     [color, bg] = useState("#ffffff"),
     [original, compare] = useState(false);
+  const [stage, setStage] = useState("");
   const ref = useRef<HTMLCanvasElement>(null);
   const [mask, setMask] = useState<Uint8ClampedArray>(),
     [busy, loading] = useState(false),
@@ -42,10 +43,11 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
   );
   async function detect(canvas: HTMLCanvasElement) {
     loading(true);
+    setStage("Préparation de la photo…");
     fail("");
     try {
       const { segment } = await import("../../controllers/segment");
-      setMask(await segment(canvas));
+      setMask(await segment(canvas, setStage));
       select("IA");
     } catch {
       select("Uni");
@@ -156,9 +158,26 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
       </p>
       {error && <p role="alert">{error}</p>}
       {busy && (
-        <p role="status">
-          Détourage en cours… Le premier traitement télécharge le modèle.
-        </p>
+        <div role="status" className="generating">
+          <div>
+            <img
+              alt=""
+              ref={(node) => {
+                if (node && !node.src && src)
+                  node.src = src.toDataURL("image/webp", 0.65);
+              }}
+            />
+            <i />
+          </div>
+          <strong>
+            <WandSparkles />
+            {stage}
+          </strong>
+          <small>
+            Traitement sur cet appareil · La première utilisation charge le
+            modèle.
+          </small>
+        </div>
       )}
       {src && !busy && (
         <>

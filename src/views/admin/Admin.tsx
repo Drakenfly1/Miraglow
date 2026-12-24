@@ -1,3 +1,4 @@
+import { Merchandising } from "./Merchandising";
 import { Inventory } from "./Inventory";
 import { useEffect, useState } from "react";
 import {
@@ -8,6 +9,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  Gift,
   LayoutDashboard,
   Boxes,
   ShoppingBag,
@@ -29,9 +31,9 @@ import {
 } from "lucide-react";
 import { motion } from "motion/react";
 import {
-  products,
+  inventory as products,
   normalize,
-  categories,
+  allCategories as categories,
   changes,
   originals,
   type Product,
@@ -56,6 +58,7 @@ const tabs = [
   ["/dashboard", "Vue d’ensemble", LayoutDashboard],
   ["/dashboard/catalogue", "Catalogue", Boxes],
   ["/dashboard/commandes", "Commandes", ShoppingBag],
+  ["/dashboard/vitrine", "Coffrets & fêtes", Gift],
   ["/dashboard/studio", "Studio photo", Camera],
 ] as const;
 const brand = (
@@ -124,6 +127,7 @@ function Login() {
   );
 }
 function Editor({ item }: { item?: Product }) {
+  const [sold, setSold] = useState(item?.stock === 0);
   const [image, useImage] = useState(item?.image),
     [error, fail] = useState("");
   function commit(next: typeof changes) {
@@ -158,7 +162,9 @@ function Editor({ item }: { item?: Product }) {
           category: field("category"),
           base: "XAF",
           price: +field("price"),
-          stock: field("stock") ? +field("stock") : undefined,
+          hidden: !data.has("published"),
+          badge: field("badge"),
+          stock: sold ? 0 : field("stock") ? +field("stock") : undefined,
           actives: field("actives"),
           fresh: data.has("fresh"),
           previousPrice: +field("previous") || undefined,
@@ -227,10 +233,11 @@ function Editor({ item }: { item?: Product }) {
             Stock disponible
             <input
               name="stock"
+              disabled={sold}
               type="number"
               min="0"
               placeholder="Non suivi"
-              defaultValue={item?.stock}
+              defaultValue={item?.stock || ""}
             />
           </label>
           <label>
@@ -254,6 +261,31 @@ function Editor({ item }: { item?: Product }) {
         <label>
           Actifs
           <input name="actives" defaultValue={item?.actives} />
+        </label>
+        <label>
+          Libellé promotionnel
+          <input
+            name="badge"
+            maxLength={24}
+            placeholder="Ex. Édition de Noël"
+            defaultValue={item?.badge}
+          />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="published"
+            defaultChecked={!item?.hidden}
+          />{" "}
+          Visible en boutique
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={sold}
+            onChange={(e) => setSold(e.target.checked)}
+          />{" "}
+          Rupture de stock
         </label>
         <label>
           <input
@@ -663,7 +695,9 @@ export default function Admin() {
               </Link>
             )}
           </div>
-          {page === "studio" || id ? (
+          {page === "vitrine" ? (
+            <Merchandising />
+          ) : page === "studio" || id ? (
             <Editor item={products.find((p) => p.id === id)} />
           ) : page === "catalogue" ? (
             <Inventory />

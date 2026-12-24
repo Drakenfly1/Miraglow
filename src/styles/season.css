@@ -1,0 +1,427 @@
+/* Les listes conservent le clavier et le comportement natif sur mobile. */
+select {
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+select:not(.currency select):is(:focus-visible, :hover) {
+  box-shadow: 0 0 0 2px #85b37366;
+}
+select option {
+  font:
+    500 14px Manrope,
+    sans-serif;
+  color: var(--ink);
+  background: white;
+}
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select::picker-icon {
+    margin-left: auto;
+    transition: rotate 0.25s;
+    color: #54775a;
+  }
+  select:open::picker-icon {
+    rotate: 180deg;
+  }
+  select::picker(select) {
+    color: var(--ink);
+    background: white;
+    border: 1px solid #e1e9de;
+    border-radius: 20px;
+    padding: 7px;
+    box-shadow: 0 14px 44px #16381c25;
+    max-height: min(45vh, 340px);
+    max-width: calc(100vw - 20px);
+    scrollbar-width: thin;
+    animation: unfold 0.18s ease-out;
+  }
+  select option {
+    padding: 11px 15px;
+    line-height: 1.4;
+    white-space: normal;
+    border-radius: 30px;
+    gap: 8px;
+  }
+  select option:hover,
+  select option:focus-visible {
+    background: #eff6e9;
+  }
+  select option:checked {
+    background: #cef2bf;
+    font-weight: 700;
+  }
+  select option:disabled {
+    opacity: 0.45;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+  .currency select::picker(select) {
+    min-width: 165px;
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+}
+.mega a,
+.mega button {
+  transition:
+    color 0.25s,
+    transform 0.25s;
+}
+.mega a:hover,
+.mega button:hover {
+  color: #53804b;
+  transform: translateX(3px);
+}
+.festive {
+  --dark: #123625;
+  --light: #356443;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  align-items: center;
+  gap: 3%;
+  padding: 4% 6%;
+  background: radial-gradient(
+    ellipse at 80% 50%,
+    var(--light),
+    var(--dark) 73%
+  );
+  color: #fff7de;
+  border-radius: 32px;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.festive[data-theme="Grenat"] {
+  --dark: #520f20;
+  --light: #93364c;
+}
+.festive[data-theme="Prune"] {
+  --dark: #392240;
+  --light: #744664;
+}
+section.wrap.festive {
+  margin-top: 3.5rem;
+}
+.festCopy {
+  overflow-wrap: anywhere;
+}
+.festCopy > span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #f4d991;
+}
+.festCopy h2,
+.office .festCopy h2 {
+  font: 500 clamp(34px, 5.1cqw, 78px)/1.15 var(--serif);
+  letter-spacing: -0.05em;
+  margin: 14px 0;
+}
+.festCopy p {
+  color: #fff9ed;
+  margin: 0;
+  max-width: 38ch;
+}
+.festCopy .pill,
+.office .festCopy .pill {
+  background: #f8e8bd;
+  color: #263925;
+  padding: 0.85rem 1.3rem;
+  margin-top: 20px;
+}
+.festCopy .pill:hover {
+  background: white;
+  color: #263925;
+  transform: translateY(-3px);
+}
+.festClock {
+  display: flex;
+  gap: 8px;
+  margin-top: 22px;
+}
+.festClock div {
+  font-size: 11px;
+  text-align: center;
+  background: #ffffff10;
+  border: 1px solid #ffffff29;
+  border-radius: 18px;
+  width: 62px;
+  padding: 8px 2px;
+  font-variant-numeric: tabular-nums;
+}
+.festClock b {
+  display: block;
+  font-size: 21px;
+  color: white;
+}
+.festDisplay {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  width: 92%;
+  margin: auto;
+  background: radial-gradient(circle at 30% 15%, white, #fff6da 60%, #c9a464);
+  box-shadow:
+    0 0 0 8px #ffffff0c,
+    0 0 0 9px #edd48699,
+    0 25px 55px #0003;
+}
+.festDisplay .pack {
+  width: 45%;
+  flex: none;
+  margin-inline: -5%;
+  transform: rotate(-10deg);
+}
+.festDisplay .pack:nth-child(2) {
+  transform: translateY(24%);
+  z-index: 1;
+}
+.festDisplay .pack:nth-child(3) {
+  transform: rotate(10deg);
+}
+.festDisplay > svg,
+.office .festDisplay > svg {
+  width: 18%;
+  height: 18%;
+  position: absolute;
+  top: 4%;
+  color: #956729;
+  stroke-width: 1.2;
+}
+.festDisplay:before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  height: 100%;
+  width: 2px;
+  background: #efcd8f;
+}
+.snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  overflow: hidden;
+}
+.snow i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  animation: fall 10s linear infinite;
+}
+.snow i:before {
+  content: "✦";
+  font-style: normal;
+  font-size: 16px;
+  color: #ffeaba99;
+}
+.snow i:nth-child(odd):before {
+  font-size: 8px;
+}
+@keyframes fall {
+  from {
+    transform: translate(-8px, -10%);
+  }
+  to {
+    transform: translate(12px, 100%);
+  }
+}
+.giftBlock {
+  margin-bottom: 5rem;
+}
+.bundleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: 1rem;
+  margin-top: 1.7rem;
+}
+.bundleGrid article {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  background: var(--cream);
+  border-radius: 26px;
+}
+.bundleGrid article:nth-child(even) {
+  background: #f2eff8;
+}
+.bundleGrid article > div {
+  display: flex;
+  width: 100%;
+  max-width: 480px;
+  margin: 20px auto 0;
+  justify-content: center;
+}
+.bundleGrid article > div button {
+  min-width: 0;
+  flex: 1;
+  max-width: 40%;
+  mix-blend-mode: multiply;
+}
+.bundleGrid .pack {
+  width: 100%;
+}
+.bundleGrid button:hover .pack {
+  transform: translateY(-6px);
+}
+.bundleGrid .pill {
+  margin-top: auto;
+}
+.promoTag,
+.hiddenTag {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: #cdefbd;
+  width: fit-content;
+  font-size: 12px;
+  margin-top: 5px;
+}
+.hiddenTag {
+  background: #ffe0d8;
+}
+.flags span {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.card .flags {
+  max-width: 65%;
+  pointer-events: none;
+}
+.office .merch .actions {
+  margin: 20px 0;
+}
+.office .merch .actions label {
+  margin: 0;
+}
+.merch fieldset {
+  border: 1px solid #dae6d6;
+  border-radius: 22px;
+  margin: 18px 0;
+  min-width: 0;
+  padding: 15px;
+}
+.merch legend {
+  padding: 0 8px;
+}
+.bundlePick {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.bundlePick select {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+.merch .actions button[aria-label],
+.bundlePick button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.generating {
+  text-align: center;
+}
+.generating > div {
+  height: 300px;
+  background: #183524;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+}
+.generating img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.75;
+}
+.generating i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, #d3ffac55, transparent 38%);
+  border-bottom: 3px solid #caff95;
+  box-shadow: 0 0 25px #ceff9b;
+  animation: scan 1.65s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.generating strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px auto 6px;
+}
+.generating strong svg {
+  animation: shine 1s infinite alternate;
+}
+@keyframes scan {
+  from {
+    transform: translateY(-97%);
+  }
+  to {
+    transform: translateY(-2%);
+  }
+}
+@keyframes shine {
+  to {
+    transform: rotate(18deg) scale(1.18);
+    color: #6a994f;
+  }
+}
+@media (max-width: 800px) {
+  .festive {
+    padding: 26px 22px;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .festDisplay {
+    width: min(64%, 240px);
+    grid-row: 1;
+  }
+  .festClock div {
+    min-width: 0;
+  }
+  .festCopy {
+    text-align: center;
+  }
+  .festCopy p {
+    margin: auto;
+  }
+  .festCopy > span,
+  .festClock {
+    justify-content: center;
+  }
+  .merch .actions input {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snow i,
+  .generating i,
+  .generating strong svg {
+    animation: none;
+  }
+}

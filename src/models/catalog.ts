@@ -1,5 +1,7 @@
 import { read } from "./office.ts";
 export type Product = {
+  hidden?: boolean;
+  badge?: string;
   base?: "XAF";
   image?: string;
   stock?: number;
@@ -15,7 +17,7 @@ export type Product = {
   tile: number;
   actives: string;
 };
-export const products: Product[] = [
+export const inventory: Product[] = [
   {
     id: "cerave-hydrating",
     brand: "CeraVe",
@@ -502,7 +504,7 @@ export const products: Product[] = [
     actives: "Composition à confirmer",
   },
 ];
-export const originals = products.slice();
+export const originals = inventory.slice();
 export const changes = read<Record<string, Product>>("catalog", {});
 for (const item of Object.values(changes)) {
   if (item.base !== "XAF") {
@@ -511,14 +513,16 @@ for (const item of Object.values(changes)) {
       item.previousPrice = Math.round(item.previousPrice * 603);
     item.base = "XAF";
   }
-  const index = products.findIndex((p) => p.id === item.id);
-  if (index < 0) products.push(item);
-  else products[index] = item;
+  const index = inventory.findIndex((p) => p.id === item.id);
+  if (index < 0) inventory.push(item);
+  else inventory[index] = item;
 }
+export const products = inventory.filter((p) => !p.hidden);
+export const allCategories = [...new Set(inventory.map((p) => p.category))];
 export const categories = [...new Set(products.map((p) => p.category))];
 export const brands = [...new Set(products.map((p) => p.brand))];
 export const labels = [...new Set(originals.map((p) => p.brand))].filter(
-  (brand) => brand !== "Artisanat",
+  (brand) => brand !== "Artisanat" && brands.includes(brand),
 );
 export const find = (id: string) => products.find((p) => p.id === id);
 export const byCategory = (value: string) =>

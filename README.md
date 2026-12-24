@@ -51,3 +51,11 @@ Dans le catalogue, le bouton de personnalisation règle le nombre maximal de col
 Les prix sont saisis en XAF. Le choix automatique applique le XAF au Cameroun, au Tchad, en Centrafrique, au Gabon, en République du Congo et en Guinée équatoriale, l’euro ailleurs en Afrique et le dollar US dans les autres régions. Sans localisation, le XAF est utilisé. Le serveur lit le code pays transmis par Cloudflare, Vercel ou CloudFront. Sans cet en-tête, la boutique estime la région via le fuseau horaire. Le choix manuel reste prioritaire jusqu’au retour à « Automatique ». Les montants affichés sont indicatifs, sans encaissement en ligne.
 
 Après une mise à jour du dépôt, arrêter Vite et exécuter `npm ci` puis `npm run dev` à la racine du projet. Le Studio charge les fichiers WebAssembly depuis la version verrouillée de ONNX Runtime Web.
+
+### Coffrets et fêtes
+
+Dans le dashboard, « Coffrets & fêtes » permet de prévisualiser la bannière de Noël, choisir son thème, son texte, sa destination et la date de fin du compte à rebours. La date est interprétée dans le fuseau du navigateur. Après l’échéance, la bannière reste en place sans compteur jusqu’à sa désactivation.
+
+Les coffrets publiés contiennent deux à quatre références distinctes, facturées au prix cumulé des articles. Le premier coffret visible fournit les visuels de la bannière. Un article désactivé masque le coffret entier. Un stock à zéro le laisse visible et bloque l’ajout. Un libellé promotionnel ne change pas le prix. Renseigner les prix courant et précédent pour afficher une réduction.
+
+Ces paramètres utilisent le stockage local de la démonstration. Les onglets du même navigateur se mettent à jour à l’enregistrement. Le serveur de devis conserve son propre catalogue initial.

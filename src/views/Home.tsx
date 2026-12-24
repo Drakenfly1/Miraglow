@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
 import { ArrowLeft, ArrowRight, Pause, Play, Check, X } from "lucide-react";
-import { products, byBrand, type Product } from "../models/catalog";
+import { Holiday, GiftPacks } from "./components/Holiday";
+import { inventory, products, byBrand, type Product } from "../models/catalog";
 import { useShop } from "../controllers/shop";
 import { Card, Grid, Pack, Reveal } from "./components/Product";
 const slides = [
@@ -139,17 +140,21 @@ const routines = [
     ids: [0, 7, 5],
   },
 ];
+const availableRoutines = routines.filter((r) =>
+  r.ids.every((i) => !inventory[i].hidden),
+);
 export function Routine() {
   const [r, set] = useState(0);
   const { add, open, money } = useShop();
-  const { text, ids } = routines[r],
-    items = ids.map((i) => products[i]);
+  if (!availableRoutines.length) return null;
+  const { text, ids } = availableRoutines[r],
+    items = ids.map((i) => inventory[i]);
   return (
     <Reveal className="split routine">
       <div className="panel">
         <h2>Votre routine</h2>
         <p>{text}</p>
-        {routines.map((a, i) => (
+        {availableRoutines.map((a, i) => (
           <button
             className="step"
             aria-pressed={i === r}
@@ -174,8 +179,15 @@ export function Routine() {
               <Pack p={p} />
             </button>
           ))}
-          <button className="pill dark" onClick={() => add(items)}>
-            Ajouter les 3 · {money(items.reduce((n, p) => n + p.price, 0))}
+          <button
+            className="pill dark"
+            disabled={items.some((p) => p.stock === 0)}
+            onClick={() => add(items)}
+          >
+            {items.some((p) => p.stock === 0)
+              ? "Indisponible"
+              : "Ajouter les 3"}{" "}
+            · {money(items.reduce((n, p) => n + p.price, 0))}
           </button>
         </motion.div>
       </div>
@@ -195,8 +207,8 @@ function Pills({
     <div className="tabs picks">
       {values.map((v) => (
         <button key={v} aria-pressed={v === active} onClick={() => select(v)}>
-          {v === "Lèvres" ? (
-            <Pack p={products[36]} />
+          {v === "Lèvres" && !inventory[36].hidden ? (
+            <Pack p={inventory[36]} />
           ) : (
             <Visual index={themes[v]?.[0] ?? 1} />
           )}
@@ -207,29 +219,20 @@ function Pills({
   );
 }
 export function Kit() {
-  const [category, select] = useState("Sérums");
+  const choices = Array.from(new Set(products.map((p) => p.category)));
+  const [category, select] = useState(
+    choices.includes("Sérums") ? "Sérums" : choices[0],
+  );
   const [items, set] = useState<Product[]>([]);
   const { add, money } = useShop();
   return (
     <Reveal id="kit">
+      <GiftPacks />
       <h2>Composer mon coffret</h2>
       <p>Sélectionnez trois produits différents avec le bouton +.</p>
       <div className="kit">
         <div>
-          <Pills
-            values={[
-              "Sérums",
-              "Huiles",
-              "Gels",
-              "Savons",
-              "Hydratants",
-              "Nettoyants",
-              "Brumes",
-              "Lèvres",
-            ]}
-            active={category}
-            select={select}
-          />
+          <Pills values={choices} active={category} select={select} />
           <Grid
             items={products.filter(
               (p) => p.category === category && !items.includes(p),
@@ -300,7 +303,8 @@ const edits: Record<string, number[]> = {
 function Essentials() {
   const [tab, set] = useState("Lèvres"),
     [page, go] = useState(0);
-  const ids = edits[tab];
+  const ids = edits[tab].filter((i) => !inventory[i].hidden);
+  const pages = Math.ceil(ids.length / 2);
   return (
     <Reveal className="center essentials">
       <h2>Les essentiels Miraglow</h2>
@@ -321,18 +325,19 @@ function Essentials() {
         key={tab + page}
         onPanEnd={(_, info) => {
           if (Math.abs(info.offset.x) > 45)
-            go((page + 3 - Math.sign(info.offset.x)) % 3);
+            pages && go((page + pages - Math.sign(info.offset.x)) % pages);
         }}
       >
-        {[0, 1, 2, 3].map((offset) => (
+        {!ids.length && <p>Aucun produit disponible.</p>}
+        {[0, 1, 2, 3].slice(0, ids.length).map((offset) => (
           <Card
             key={offset}
-            p={products[ids[(page * 2 + offset) % ids.length]]}
+            p={inventory[ids[(page * 2 + offset) % ids.length]]}
           />
         ))}
       </motion.div>
       <div className="pages">
-        {[0, 1, 2].map((i) => (
+        {[0, 1, 2].slice(0, pages).map((i) => (
           <button
             key={i}
             aria-label={tab + " · page " + (i + 1)}
@@ -348,6 +353,7 @@ export function Home() {
   return (
     <>
       <Hero />
+      <Holiday />
       <Categories />
       <Essentials />
       <div
@@ -370,9 +376,11 @@ export function Home() {
           </Link>
         </div>
         <div className="grid">
-          {[8, 5, 7, 6].map((i) => (
-            <Card key={i} p={products[i]} />
-          ))}
+          {[8, 5, 7, 6]
+            .filter((i) => !inventory[i].hidden)
+            .map((i) => (
+              <Card key={i} p={inventory[i]} />
+            ))}
         </div>
       </Reveal>
       <Kit />
