@@ -1,3 +1,11 @@
+import {
+  historicalOrder,
+  initOrders,
+  insertOrder,
+  listOrders,
+  parseOrder,
+} from "./orders.ts";
+import { states } from "../src/models/office.ts";
 import { initTraffic, record, report } from "./traffic.ts";
 import { periods, type Period } from "../src/models/traffic.ts";
 import { developmentKey } from "./dev-key.ts";
@@ -115,7 +123,7 @@ app.post("/api/traffic/logout", (req, res) => {
   res.clearCookie("mgTraffic", cookieOptions).sendStatus(204);
 });
 app.use(
-  ["/api/admin/quotes", "/api/admin/traffic"],
+  ["/api/admin/quotes", "/api/admin/traffic", "/api/admin/orders"],
   rateLimit({
     windowMs: 60000,
     limit: 15,
@@ -151,6 +159,52 @@ app.use(
     if (!traffic)
       db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
     next();
+  },
+);
+initOrders(db);
+app.post(
+  "/api/orders",
+  rateLimit({ windowMs: 60000, limit: 30 }),
+  express.json({ limit: "64kb" }),
+  (req, res) => {
+    const order = parseOrder(req.body);
+    if (!order) {
+      res.sendStatus(400);
+      return;
+    }
+    const created = insertOrder(db, order);
+    res.status(created ? 201 : 200).json({ id: order.id });
+  },
+);
+app.post(
+  "/api/admin/orders/import",
+  express.json({ limit: "64kb" }),
+  (req, res) => {
+    const order = historicalOrder(req.body);
+    if (!order) {
+      res.sendStatus(400);
+      return;
+    }
+    insertOrder(db, order);
+    res.json({ id: order.id });
+  },
+);
+app.get("/api/admin/orders", (_, res) => {
+  res.json(listOrders(db));
+});
+app.patch(
+  "/api/admin/orders/:id",
+  express.json({ limit: "1kb" }),
+  (req, res) => {
+    const status = req.body?.status;
+    if (!states.includes(status)) {
+      res.sendStatus(400);
+      return;
+    }
+    const result = db
+      .prepare("UPDATE orders SET status=? WHERE id=?")
+      .run(status, req.params.id);
+    res.sendStatus(result.changes ? 204 : 404);
   },
 );
 app.get("/api/admin/traffic", (req, res) => {

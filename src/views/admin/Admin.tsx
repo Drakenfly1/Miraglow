@@ -1,3 +1,4 @@
+import { OrderAccess, useRegistry } from "./OrderAccess";
 import { TrafficPanel, useTraffic } from "./Traffic";
 import { audiences, audience, type Audience } from "../../models/extension";
 import { Quotes } from "./Quotes";
@@ -45,7 +46,6 @@ import {
 import {
   read,
   localId,
-  orders,
   states,
   save,
   whatsapp,
@@ -456,11 +456,11 @@ function Editor({ item }: { item?: Product }) {
 }
 function Sales({
   rows,
-  refresh,
+  update,
   short = false,
 }: {
   rows: Order[];
-  refresh: () => void;
+  update: ReturnType<typeof useRegistry>["update"];
   short?: boolean;
 }) {
   const [status, filter] = useState(""),
@@ -518,7 +518,7 @@ function Sales({
             Aucune commande{" "}
             {query || status ? "correspondante" : "pour le moment"}
           </h3>
-          <p>Les demandes WhatsApp de ce navigateur apparaîtront ici.</p>
+          <p>Les commandes initiées depuis le panier apparaîtront ici.</p>
         </div>
       )}
       {list.map((o) => (
@@ -539,20 +539,15 @@ function Sales({
             </strong>
             <ChevronRight />
           </summary>
+          {o.unverified && (
+            <strong>Montant à vérifier · import ou produit personnalisé</strong>
+          )}
           <p style={{ whiteSpace: "pre-line" }}>{o.message}</p>
           <div className="actions">
             <select
               value={o.status}
               aria-label="État de la commande"
-              onChange={(e) => {
-                save(
-                  "orders",
-                  orders().map((r) =>
-                    r.id === o.id ? { ...r, status: e.target.value } : r,
-                  ),
-                );
-                refresh();
-              }}
+              onChange={(e) => update(o, e.target.value as Order["status"])}
             >
               {states.map((s) => (
                 <option key={s}>{s}</option>
@@ -567,7 +562,15 @@ function Sales({
     </section>
   );
 }
-function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
+function Overview({
+  rows,
+  update,
+  shared,
+}: {
+  rows: Order[];
+  update: ReturnType<typeof useRegistry>["update"];
+  shared: boolean;
+}) {
   const traffic = useTraffic();
   const cards = [
     [
@@ -581,8 +584,8 @@ function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
       Users,
     ],
     [
-      "À confirmer",
-      rows.filter((o) => o.status === states[0]).length,
+      shared ? "À confirmer" : "Commandes privées",
+      shared ? rows.filter((o) => o.status === states[0]).length : "—",
       ShoppingBag,
     ],
     ["Produits", products.length, Boxes],
@@ -631,7 +634,13 @@ function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
             ))}
         </section>
       )}
-      <Sales short rows={rows.slice(0, 4)} refresh={refresh} />
+      {shared ? (
+        <Sales short rows={rows.slice(0, 4)} update={update} />
+      ) : (
+        <Link className="primary" to="/dashboard/commandes">
+          Ouvrir l’historique des commandes →
+        </Link>
+      )}
     </>
   );
 }
@@ -653,13 +662,17 @@ export default function Admin() {
       window.removeEventListener("storage", refresh);
     };
   }, []);
+  const registry = useRegistry(
+    !!sessionStorage.getItem("mg:demo") && path !== "/connexion",
+  );
   if (!sessionStorage.getItem("mg:demo") || path === "/connexion")
     return <Login />;
   if (path === "/admin") return <Navigate to="/dashboard" replace />;
   const page = path.split("/")[2],
     id = path.split("/")[3];
-  const rows = orders();
+  const rows = registry.rows ?? [];
   function logout() {
+    registry.lock();
     sessionStorage.removeItem("mg:demo");
     void fetch("/api/traffic/logout", {
       method: "POST",
@@ -786,10 +799,17 @@ export default function Admin() {
           ) : page === "catalogue" ? (
             <Inventory />
           ) : page === "commandes" ? (
-            <Sales rows={rows} refresh={refresh} />
+            <>
+              <OrderAccess registry={registry} />
+              {registry.rows && <Sales rows={rows} update={registry.update} />}
+            </>
           ) : (
             <>
-              <Overview rows={rows} refresh={refresh} />
+              <Overview
+                rows={rows}
+                shared={!!registry.rows}
+                update={registry.update}
+              />
               <button className="mobileLogout" onClick={logout}>
                 <LogOut />
                 Déconnexion

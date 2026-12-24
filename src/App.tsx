@@ -1,3 +1,4 @@
+import { retryOrders } from "./controllers/orders";
 import { Loader } from "./views/components/Loader";
 import { Bespoke } from "./views/components/Universes";
 import { track } from "./models/office";
@@ -14,6 +15,7 @@ import { find } from "./models/catalog";
 const Cart = lazy(() => import("./views/Cart"));
 const Admin = lazy(() => import("./views/admin/Admin"));
 export function App() {
+  useEffect(retryOrders, []);
   const { pathname } = useLocation();
   const office = /^\/(admin|dashboard|connexion)(\/|$)/.test(pathname);
   useEffect(() => {

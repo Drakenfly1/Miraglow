@@ -1254,3 +1254,32 @@
     padding: 15px;
   }
 }
+.orderAccess {
+  margin-bottom: 18px;
+}
+.orderAccess form,
+.orderAccess .actions {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.orderAccess label {
+  flex: 1;
+  min-width: min(100%, 230px);
+}
+.orderAccess .actions {
+  align-items: center;
+}
+.orderAccess button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.orderAccess [role="alert"] {
+  margin-top: 14px;
+  color: #922f20;
+}
+.sales .mgLine b {
+  overflow-wrap: anywhere;
+}

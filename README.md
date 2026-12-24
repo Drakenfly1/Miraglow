@@ -41,9 +41,9 @@ Ouvrir `/admin` et cliquer sur **Se connecter** sans remplir les champs. La sess
 - `/panier` conserve les variantes, les quantités, les devis et la commande WhatsApp. Vider le panier ne supprime ni les commandes ni les favoris.
 - `/dashboard/catalogue` permet de modifier une fiche, de restaurer une référence initiale ou de supprimer un ajout. Le stock est manuel et limite les quantités du panier. Le devis serveur reste disponible pour les références inchangées.
 - `/dashboard/studio` prépare une photo sur fond uni, estime l’axe du produit, puis permet de corriger le cadrage, la perspective et la lumière. Cliquer sur **Utiliser la photo** avant d’enregistrer. L’export PNG fonctionne sans créer de fiche.
-- `/dashboard/commandes` affiche les demandes initiées depuis le panier. Le client doit envoyer le message dans WhatsApp. Le vendeur rapproche les références et met à jour les états manuellement. L’export JSON peut contenir des prénoms.
+- `/dashboard/commandes` affiche les demandes initiées depuis le panier. Le client doit envoyer le message dans WhatsApp. La clé privée des devis ouvre la liste du serveur. Le vendeur rapproche les références et met à jour les états manuellement. L’export JSON peut contenir des prénoms.
 
-Le catalogue, les commandes et les réglages restent locaux au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images et commandes. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.
+Le catalogue et les réglages restent locaux au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.
 
 ### Détourage local et catalogue
 
@@ -88,3 +88,11 @@ Dans **Catalogue**, ouvrez une fiche pour définir son format principal et son t
 Les variantes sont distinctes dans le panier. Les devis serveur contrôlent les formats, les coloris et les prix du catalogue initial. Les modifications de démonstration restent locales et les produits modifiés sont commandables directement sur WhatsApp. Vérifiez les prix, formats, teintes et illustrations auprès des fournisseurs avant publication.
 
 Le spinner Motion adapte le [loader AHMED-MIT de Uiverse.io](https://github.com/uiverse-io/galaxy/blob/main/loaders/AHMED-MIT_cold-ape-73.html) sous [licence MIT](public/uiverse-LICENSE.txt).
+
+### Historique partagé des commandes
+
+- Lancer le serveur Node.js 24 avec `npm ci`, `npm run build` puis `npm start`. Définir `MIRAGLOW_QUOTES_KEY` côté serveur. En conteneur, définir `HOST=0.0.0.0` et le port attendu par la plateforme. Publier le site en HTTPS et acheminer `/api/*` vers cette même instance sans cache. Un hébergement du seul dossier `dist` ne permet pas la synchronisation.
+- Monter un volume persistant privé sur `.data` et sauvegarder `.data/miraglow.sqlite`. La base est partagée entre devis et commandes. Le registre des commandes n’est pas purgé à la suppression des devis.
+- Le bouton WhatsApp crée une demande « À confirmer » dès le clic. Une référence unique évite les doublons. L’envoi dans WhatsApp et le paiement ne sont pas vérifiés. Si le serveur ne répond pas, le navigateur réessaie au retour en ligne, à la réouverture du site et chaque minute tant que la page est visible et que les données locales sont conservées.
+- Ouvrir **Commandes**, saisir la clé des devis et choisir **Afficher les commandes du site**. Le registre et les dernières commandes se mettent à jour toutes les dix secondes. La clé reste en mémoire jusqu’au rechargement, au verrouillage ou à la déconnexion.
+- Les anciennes commandes sauvegardées dans le navigateur du vendeur peuvent être importées après déverrouillage sur ce même domaine. Les anciennes données présentes seulement sur les appareils clients ne sont pas récupérables par le vendeur. Les imports et les articles personnalisés non vérifiables dans le catalogue serveur sont signalés pour vérification.

@@ -8,6 +8,8 @@ export const states = [
 ] as const;
 export interface Order {
   base?: "XAF";
+  pending?: boolean;
+  unverified?: boolean;
   id: string;
   date: number;
   customer: string;
@@ -15,7 +17,15 @@ export interface Order {
   status: (typeof states)[number];
   total: number;
   currency: Currency;
-  items: { id: string; qty: number; size?: string; color?: string }[];
+  items: {
+    id: string;
+    qty: number;
+    custom?: boolean;
+    price?: number;
+    name?: string;
+    size?: string;
+    color?: string;
+  }[];
 }
 export function read<T>(key: string, fallback: T): T {
   try {
