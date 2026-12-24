@@ -6,11 +6,11 @@ Supabase héberge PostgreSQL et la fonction HTTP miraglow. House Dev sert le sit
 
 Créer un projet dédié dans le tableau de bord Supabase. Conserver le mot de passe de base dans un gestionnaire de mots de passe. Dans **Edge Functions → Secrets**, ajouter `MIRAGLOW_QUOTES_KEY` avec une valeur aléatoire de 32 octets ou plus, en hexadécimal. Cette clé privée ouvre commandes, devis et trafic. La fonction utilise aussi `SUPABASE_DB_URL` fourni par Supabase. Ne jamais placer ces valeurs dans GitHub ou Vite.
 
-Sur le PC, depuis le dépôt à jour avec Node 24, remplacer REF par le premier segment du nom de domaine du projet. Lancer les commandes une par une et examiner la migration proposée avant validation.
+Sur le PC, depuis le dépôt à jour avec Node 24, utiliser la référence du projet Miraglow ci-dessous. Lancer les commandes une par une et examiner la migration proposée avant validation.
 
 ```powershell
 npx supabase login
-npx supabase link --project-ref REF
+npx supabase link --project-ref yjfvtahidllnewpwlkud
 npx supabase db push
 npx supabase functions deploy miraglow --use-api --no-verify-jwt
 ```
@@ -25,7 +25,7 @@ Les commandes, devis de moins de 30 jours, abonnés et compteurs par minute sont
 
 ## Publier
 
-Dans src/supabase-project.ts, renseigner uniquement l’URL publique du projet, par exemple `export const projectUrl = "https://REF.supabase.co";` avec la vraie référence en minuscules. Publier ce changement sur main. Si l’hébergeur accepte les variables de compilation, VITE_SUPABASE_URL est prioritaire. Sans URL, l’application conserve les routes locales /api.
+La compilation de production utilise déjà https://yjfvtahidllnewpwlkud.supabase.co. Le développement reste sur SQLite. VITE_SUPABASE_URL permet de sélectionner un autre projet. Pour servir Express en production, vider projectUrl dans src/supabase-project.ts avant compilation.
 
 Sur House Dev, choisir Drakenfly1/Miraglow, main, dist, activer Application monopage et déployer. Ne publier aucun autre dossier. Le build utilise npm run build.
 
