@@ -1,0 +1,658 @@
+import { useEffect, useState } from "react";
+import {
+  Link,
+  NavLink,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
+import {
+  LayoutDashboard,
+  Boxes,
+  ShoppingBag,
+  LogOut,
+  ArrowUpRight,
+  ArrowRight,
+  Users,
+  Camera,
+  Plus,
+  Search,
+  Download,
+  ChevronRight,
+  Activity,
+  Flower2,
+  PackageCheck,
+  Eye,
+  EyeOff,
+} from "lucide-react";
+import { motion } from "motion/react";
+import {
+  products,
+  normalize,
+  categories,
+  changes,
+  originals,
+  type Product,
+} from "../../models/catalog";
+import {
+  active,
+  visits,
+  sessionStarts,
+  localId,
+  orders,
+  states,
+  save,
+  whatsapp,
+  type Order,
+} from "../../models/office";
+import { formatPrice } from "../../models/currency";
+import { Pack } from "../components/Product";
+import { Studio } from "./Studio";
+import "../../styles/admin.css";
+const tabs = [
+  ["/dashboard", "Vue d’ensemble", LayoutDashboard],
+  ["/dashboard/catalogue", "Catalogue", Boxes],
+  ["/dashboard/commandes", "Commandes", ShoppingBag],
+  ["/dashboard/studio", "Studio photo", Camera],
+] as const;
+const brand = (
+  <div className="mgMark">
+    Miraglow<sup>✦</sup>
+  </div>
+);
+function Login() {
+  const go = useNavigate(),
+    [visible, toggle] = useState(false);
+  return (
+    <div className="office mgLogin">
+      <div>
+        <Link to="/">{brand}</Link>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            sessionStorage.setItem("mg:demo", "1");
+            go("/dashboard", { replace: true });
+          }}
+        >
+          <small>ESPACE DE GESTION</small>
+          <h1>Bon retour</h1>
+          <p>Retrouvez votre boutique Miraglow.</p>
+          <label>
+            Adresse e-mail
+            <input placeholder="vous@miraglow.fr" autoComplete="off" />
+          </label>
+          <label>
+            Mot de passe
+            <div className="password">
+              <input
+                type={visible ? "text" : "password"}
+                placeholder="••••••••"
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                aria-label="Afficher ou masquer le mot de passe"
+                onClick={() => toggle(!visible)}
+              >
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+          </label>
+          <button className="primary">
+            Se connecter <ArrowRight />
+          </button>
+          <p>
+            Mode démo · Cliquez sans saisir d’identifiants. Cet espace n’est pas
+            sécurisé.
+          </p>
+        </form>
+        <Link to="/">
+          Retour à la boutique <ArrowUpRight />
+        </Link>
+      </div>
+      <div className="loginImage">
+        <h2>
+          Toutes les peaux,
+          <br />
+          <em>mille éclats.</em>
+        </h2>
+      </div>
+    </div>
+  );
+}
+function Editor({ item }: { item?: Product }) {
+  const [image, useImage] = useState(item?.image),
+    [error, fail] = useState("");
+  function commit(next: typeof changes) {
+    try {
+      save("catalog", next);
+      location.assign("/dashboard/catalogue");
+    } catch {
+      fail("Stockage local saturé. Réduisez le nombre de photos.");
+    }
+  }
+  const isBase = originals.some((p) => p.id === item?.id);
+  return (
+    <form
+      className="editGrid"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!item && !image) {
+          fail("Importez une photo, puis cliquez sur Utiliser la photo.");
+          return;
+        }
+        const data = new FormData(e.currentTarget),
+          field = (k: string) => String(data.get(k) ?? "").trim();
+        const id = item?.id ?? localId();
+        const p: Product = {
+          id,
+          image,
+          tile: item?.tile ?? 40,
+          brand: field("brand"),
+          name: field("name"),
+          size: field("size"),
+          description: field("description"),
+          category: field("category"),
+          price: +field("price"),
+          stock: field("stock") ? +field("stock") : undefined,
+          actives: field("actives"),
+          fresh: data.has("fresh"),
+          previousPrice: +field("previous") || undefined,
+        };
+        if (
+          !p.name ||
+          !p.brand ||
+          (p.previousPrice && p.previousPrice <= p.price)
+        ) {
+          fail("Vérifiez le nom, la marque et le prix avant réduction.");
+          return;
+        }
+        commit({ ...changes, [id]: p });
+      }}
+    >
+      <div className="surface fields">
+        <h2>{item ? "Modifier le produit" : "Nouveau produit"}</h2>
+        {image ? (
+          <img src={image} alt="Photo retenue" />
+        ) : (
+          item && <Pack p={item} />
+        )}
+        <label>
+          Nom du produit
+          <input required name="name" defaultValue={item?.name} />
+        </label>
+        <div className="pair">
+          <label>
+            Marque
+            <input required name="brand" defaultValue={item?.brand} />
+          </label>
+          <label>
+            Catégorie
+            <select name="category" defaultValue={item?.category}>
+              {categories.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="pair">
+          <label>
+            Prix ($)
+            <input
+              required
+              type="number"
+              step=".01"
+              min=".01"
+              name="price"
+              defaultValue={item?.price}
+            />
+          </label>
+          <label>
+            Ancien prix ($)
+            <input
+              type="number"
+              step=".01"
+              min=".01"
+              name="previous"
+              defaultValue={item?.previousPrice}
+            />
+          </label>
+        </div>
+        <div className="pair">
+          <label>
+            Stock disponible
+            <input
+              name="stock"
+              type="number"
+              min="0"
+              placeholder="Non suivi"
+              defaultValue={item?.stock}
+            />
+          </label>
+          <label>
+            Format
+            <input
+              required
+              name="size"
+              placeholder="100 ml"
+              defaultValue={item?.size}
+            />
+          </label>
+        </div>
+        <label>
+          Description
+          <textarea
+            name="description"
+            rows={3}
+            defaultValue={item?.description}
+          />
+        </label>
+        <label>
+          Actifs
+          <input name="actives" defaultValue={item?.actives} />
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            name="fresh"
+            defaultChecked={item?.fresh ?? true}
+          />{" "}
+          Nouveauté
+        </label>
+        {error && <p role="alert">{error}</p>}
+        <div className="actions">
+          <button className="primary">Enregistrer</button>
+          <Link to="/dashboard/catalogue">Annuler</Link>
+          {item && changes[item.id] && (
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  confirm(
+                    isBase
+                      ? "Rétablir la fiche initiale ?"
+                      : "Supprimer ce produit ?",
+                  )
+                ) {
+                  const next = { ...changes };
+                  delete next[item.id];
+                  commit(next);
+                }
+              }}
+            >
+              {isBase ? "Restaurer" : "Supprimer"}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="surface">
+        <h2>Studio photo</h2>
+        <Studio
+          apply={(url) => {
+            useImage(url);
+            fail("");
+          }}
+        />
+        {image && (
+          <p role="status">Photo sélectionnée · Enregistrez la fiche.</p>
+        )}
+      </div>
+    </form>
+  );
+}
+function Catalog() {
+  const [q, set] = useState(""),
+    [cat, filter] = useState("");
+  const list = products.filter(
+    (p) =>
+      (!cat || cat === p.category) &&
+      normalize(p.name + " " + p.brand).includes(normalize(q)),
+  );
+  return (
+    <section className="surface">
+      <div className="actions">
+        <Search />
+        <input
+          type="search"
+          placeholder="Produit ou marque"
+          value={q}
+          onChange={(e) => set(e.target.value)}
+        />
+        <select aria-label="Catégorie" onChange={(e) => filter(e.target.value)}>
+          <option value="">Toutes les catégories</option>
+          {categories.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
+        <b>{list.length} produits</b>
+      </div>
+      {list.map((p) => (
+        <Link key={p.id} className="mgLine" to={"/dashboard/catalogue/" + p.id}>
+          <Pack p={p} />
+          <div>
+            <strong>{p.name}</strong>
+            <small>
+              {p.brand} · {p.category}
+            </small>
+          </div>
+          <span>
+            {p.stock === undefined ? "Stock non suivi" : p.stock + " en stock"}
+          </span>
+          <b>{formatPrice(p.price, "DOL")}</b>
+          <ChevronRight />
+        </Link>
+      ))}
+    </section>
+  );
+}
+function Sales({
+  rows,
+  refresh,
+  short = false,
+}: {
+  rows: Order[];
+  refresh: () => void;
+  short?: boolean;
+}) {
+  const [status, filter] = useState(""),
+    [query, set] = useState("");
+  const list = rows.filter(
+    (o) =>
+      (!status || o.status === status) &&
+      normalize(o.customer + " " + o.id).includes(normalize(query)),
+  );
+  return (
+    <section className="surface sales">
+      <div className="actions">
+        <h2>{short ? "Dernières commandes" : "Suivi des commandes"}</h2>
+        {short ? (
+          <Link to="/dashboard/commandes">Tout voir →</Link>
+        ) : (
+          <>
+            <input
+              type="search"
+              placeholder="Client ou référence"
+              onChange={(e) => set(e.target.value)}
+            />
+            <select
+              aria-label="Filtrer par état"
+              onChange={(e) => filter(e.target.value)}
+            >
+              <option value="">Tous les états</option>
+              {states.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <button
+              onClick={() => {
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(
+                  new Blob([JSON.stringify(list, null, 2)], {
+                    type: "application/json",
+                  }),
+                );
+                a.download = "commandes.json";
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              }}
+            >
+              <Download />
+              Exporter
+            </button>
+          </>
+        )}
+      </div>
+      {!list.length && (
+        <div className="empty">
+          <PackageCheck />
+          <h3>
+            Aucune commande{" "}
+            {query || status ? "correspondante" : "pour le moment"}
+          </h3>
+          <p>Les demandes WhatsApp de ce navigateur apparaîtront ici.</p>
+        </div>
+      )}
+      {list.map((o) => (
+        <details key={o.id}>
+          <summary className="mgLine">
+            <div>
+              <b>
+                {o.customer} · {o.id}
+              </b>
+              <small>{new Date(o.date).toLocaleString("fr-FR")}</small>
+            </div>
+            <span>{o.status}</span>
+            <strong>{formatPrice(o.total, o.currency)}</strong>
+            <ChevronRight />
+          </summary>
+          <p style={{ whiteSpace: "pre-line" }}>{o.message}</p>
+          <div className="actions">
+            <select
+              value={o.status}
+              aria-label="État de la commande"
+              onChange={(e) => {
+                save(
+                  "orders",
+                  orders().map((r) =>
+                    r.id === o.id ? { ...r, status: e.target.value } : r,
+                  ),
+                );
+                refresh();
+              }}
+            >
+              {states.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <a href={whatsapp(o.message)} target="_blank" rel="noreferrer">
+              Rouvrir WhatsApp ↗
+            </a>
+          </div>
+        </details>
+      ))}
+    </section>
+  );
+}
+function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
+  const [period, set] = useState(7);
+  const days = Array.from({ length: period }, (_, i) => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - period + i + 1);
+    return d;
+  });
+  const logs = visits();
+  const sessions = sessionStarts(logs);
+  const counts = days.map(
+    (d, i) =>
+      sessions.filter((t) => t >= +d && t < +(days[i + 1] ?? Infinity)).length,
+  );
+  const cards = [
+    ["Visites aujourd’hui", counts.at(-1), Activity],
+    ["Onglets actifs", active(), Users],
+    [
+      "À confirmer",
+      rows.filter((o) => o.status === states[0]).length,
+      ShoppingBag,
+    ],
+    ["Produits", products.length, Boxes],
+  ] as const;
+  return (
+    <>
+      <div className="metrics">
+        {cards.map(([label, value, Icon]) => (
+          <div key={label}>
+            <Icon />
+            <span>{label}</span>
+            <b>{value}</b>
+          </div>
+        ))}
+      </div>
+      <div className="overview">
+        <section className="surface">
+          <div className="actions">
+            <h2>Fréquentation</h2>
+            <select
+              aria-label="Période"
+              value={period}
+              onChange={(e) => set(+e.target.value)}
+            >
+              {[7, 14, 30].map((n) => (
+                <option key={n} value={n}>
+                  {n} jours
+                </option>
+              ))}
+            </select>
+          </div>
+          <p>
+            {counts.reduce((a, b) => a + b, 0)} visites ·{" "}
+            {logs.filter((t) => t >= +days[0]).length} pages vues
+          </p>
+          <div className="histogram">
+            {days.map((d, i) => (
+              <div key={+d} title={d.toLocaleDateString() + " · " + counts[i]}>
+                <div
+                  style={{
+                    height: (counts[i] / Math.max(...counts, 1)) * 85 + "%",
+                  }}
+                >
+                  {counts[i] > 0 && <b>{counts[i]}</b>}
+                </div>
+                <small>
+                  {period === 7
+                    ? d.toLocaleDateString("fr-FR", { weekday: "short" })
+                    : i % Math.ceil(period / 7) === 0
+                      ? d.getDate()
+                      : ""}
+                </small>
+              </div>
+            ))}
+          </div>
+        </section>
+        <Link className="promoStudio" to="/dashboard/studio">
+          <Camera />
+          <div>
+            <h2>Studio photo</h2>
+            <span>
+              Sublimez vos produits <ArrowUpRight />
+            </span>
+          </div>
+        </Link>
+      </div>
+      {products.some((p) => p.stock !== undefined && p.stock < 5) && (
+        <section className="surface" style={{ marginBottom: 20 }}>
+          <h2>Stock faible</h2>
+          {products
+            .filter((p) => p.stock !== undefined && p.stock < 5)
+            .map((p) => (
+              <Link
+                key={p.id}
+                className="mgLine"
+                to={"/dashboard/catalogue/" + p.id}
+              >
+                <Pack p={p} />
+                <div>
+                  {p.brand} · {p.name}
+                </div>
+                <b>{p.stock} en stock</b>
+                <ChevronRight />
+              </Link>
+            ))}
+        </section>
+      )}
+      <Sales short rows={rows.slice(0, 4)} refresh={refresh} />
+    </>
+  );
+}
+export default function Admin() {
+  const path = useLocation().pathname,
+    go = useNavigate();
+  const [, tick] = useState(0),
+    refresh = () => tick((n) => n + 1);
+  useEffect(() => {
+    document.title = "Miraglow · Administration";
+    window.scrollTo(0, 0);
+  }, [path]);
+  useEffect(() => {
+    const timer = setInterval(refresh, 5000);
+    window.addEventListener("storage", refresh);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+  if (!sessionStorage.getItem("mg:demo") || path === "/connexion")
+    return <Login />;
+  if (path === "/admin") return <Navigate to="/dashboard" replace />;
+  const page = path.split("/")[2],
+    id = path.split("/")[3];
+  const rows = orders();
+  return (
+    <div className="office mgShell">
+      <aside>
+        {brand}
+        <small>ADMINISTRATION</small>
+        {tabs.map(([url, label, Icon]) => (
+          <NavLink key={url} end={url === "/dashboard"} to={url}>
+            <Icon />
+            {label}
+          </NavLink>
+        ))}
+        <a className="shopLink" href="/" target="_blank" rel="noreferrer">
+          <ArrowUpRight />
+          Voir la boutique
+        </a>
+        <button
+          onClick={() => {
+            sessionStorage.removeItem("mg:demo");
+            go("/connexion");
+          }}
+        >
+          <LogOut />
+          Déconnexion
+        </button>
+      </aside>
+      <div className="mgMain">
+        <div className="mgTop">
+          <span>
+            <i /> Démo locale · ce navigateur
+          </span>
+          <div>
+            <Flower2 /> Miraglow
+          </div>
+        </div>
+        <motion.div
+          key={path}
+          initial={{ opacity: 0, y: 9 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <div className="mgTitle">
+            <h1>
+              {tabs.find(([url]) => url === path)?.[1] ?? "Fiche produit"}
+            </h1>
+            {!id && page !== "studio" && (
+              <Link className="primary" to="/dashboard/catalogue/nouveau">
+                <Plus />
+                Ajouter un produit
+              </Link>
+            )}
+          </div>
+          {page === "studio" || id ? (
+            <Editor item={products.find((p) => p.id === id)} />
+          ) : page === "catalogue" ? (
+            <Catalog />
+          ) : page === "commandes" ? (
+            <Sales rows={rows} refresh={refresh} />
+          ) : (
+            <Overview rows={rows} refresh={refresh} />
+          )}
+          <p className="mgNote">
+            Visite renouvelée après 30 min sans nouvelle page. Données locales ·
+            miraglow.sites.housedev.fr non synchronisé. L’ouverture de WhatsApp
+            ne confirme ni l’envoi ni le paiement.
+          </p>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

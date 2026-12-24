@@ -25,8 +25,10 @@ function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
   return [value, set] as const;
 }
 function useController() {
-  const [currency, setCurrency] = useSaved<Currency>("devise", "DOL", (value) =>
-    isCurrency(value) ? value : "DOL",
+  const [currency, setCurrency] = useSaved<Currency>(
+    "devise",
+    "DOL",
+    (value) => (isCurrency(value) ? value : "DOL"),
   );
   const [bag, save] = useSaved<Bag>("panier", {}, (value) =>
     Object.fromEntries(
@@ -49,18 +51,23 @@ function useController() {
   function change(id: string, delta: number) {
     save((current) => {
       const next = { ...current };
-      next[id] = Math.min(99, (next[id] || 0) + delta);
+      next[id] = Math.min(find(id)?.stock ?? 99, 99, (next[id] || 0) + delta);
       if (next[id] <= 0) delete next[id];
       return next;
     });
   }
   function add(items: Product[], qty = 1) {
+    if (items.some((p) => p.stock === 0)) {
+      window.alert("Un produit est épuisé.");
+      return;
+    }
     items.forEach((p) => change(p.id, qty));
     open("panier");
   }
   const lines = products
     .filter((p) => bag[p.id])
-    .map((p) => ({ product: p, qty: bag[p.id] }));
+    .map((p) => ({ product: p, qty: Math.min(p.stock ?? 99, bag[p.id]) }))
+    .filter((l) => l.qty > 0);
   const count = lines.reduce((n, l) => n + l.qty, 0),
     total = lines.reduce((n, l) => n + l.qty * l.product.price, 0);
   return {

@@ -14,9 +14,9 @@ Utiliser Node.js 24 et npm. Exécuter `npm ci`, puis `npm run dev` (port 5173). 
 ## Organisation MVC
 
 - src/models/catalog.ts regroupe les références, les prix indicatifs en USD et les catégories.
-- src/controllers/shop.tsx gère le panier, les favoris et le profil local. Les données restent dans le navigateur.
+- src/controllers/ShopProvider.tsx gère le panier, les favoris et le profil local. Les données restent dans le navigateur.
 - src/views contient les écrans et leurs composants partagés. Les feuilles de style sont dans src/styles.
-- src/main.tsx déclare les routes. Les paramètres de recherche et de filtre sont partageables par URL.
+- src/App.tsx déclare les routes. Les paramètres de recherche et de filtre sont partageables par URL.
 - server/start.ts reçoit les demandes de devis. server/quotes.ts valide les références et les quantités, recalcule les prix et gère le stockage.
 
 ## Devis et mise en service
@@ -26,3 +26,14 @@ Le bouton de devis enregistre l’adresse e-mail et les articles dans .data/mira
 L’option VITE_ORDER_EMAIL, définie avant compilation, ajoute un lien vers le logiciel de messagerie du visiteur. Utiliser uniquement une adresse commerciale publique. Le téléchargement et la copie de la sélection restent disponibles sans service distant.
 
 Avant une ouverture commerciale, vérifier les références, formats, prix, stocks et droits des visuels. Les illustrations générées sont des approximations. Les 36 références utilisent quatre planches de neuf produits dans public/ (products, dermo, artisan, pharma), indexées par tile de 0 à 35. Les visuels éditoriaux sont dans campaign.webp et editorial.webp. Les logos SVG redessinés dans src/views/components/Brand.tsx sont à valider auprès des marques. Les références artisanales sont des suggestions sans fournisseur confirmé. Prévoir HTTPS, politique de confidentialité, gestion des accès et sauvegardes, traitement des demandes et intégration du paiement et des expéditions. Ne pas exposer le serveur de développement.
+
+## Administration de démonstration
+
+Ouvrir `/admin` et cliquer sur **Se connecter** sans remplir les champs. La session de démonstration reste dans l’onglet. Aucun mot de passe n’est vérifié ou transmis. Ne pas saisir de vrais identifiants. Sur un hébergement statique, rediriger les routes React vers `index.html`.
+
+- `/dashboard` agrège les pages vues sur 7, 14 ou 30 jours. Une visite reprend après 30 minutes sans nouvelle page. Le compteur d’onglets visibles utilise un signal toutes les 5 secondes, expirant après 12 secondes.
+- `/dashboard/catalogue` permet de modifier une fiche, de restaurer une référence initiale ou de supprimer un ajout. Le stock est manuel et limite les quantités du panier. Le devis serveur reste disponible pour les références inchangées.
+- `/dashboard/studio` prépare une photo sur fond uni, estime l’axe du produit, puis permet de corriger le cadrage, la perspective et la lumière. Cliquer sur **Utiliser la photo** avant d’enregistrer. L’export PNG fonctionne sans créer de fiche.
+- `/dashboard/commandes` affiche les demandes initiées depuis le panier. Le client doit envoyer le message dans WhatsApp. Le vendeur rapproche les références et met à jour les états manuellement. L’export JSON peut contenir des prénoms.
+
+Les données de gestion sont locales au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images et commandes et une collecte de fréquentation sur le domaine déployé. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.

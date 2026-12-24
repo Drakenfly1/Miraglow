@@ -1,4 +1,7 @@
+import { read } from "./office.ts";
 export type Product = {
+  image?: string;
+  stock?: number;
   id: string;
   brand: string;
   name: string;
@@ -498,9 +501,18 @@ export const products: Product[] = [
     actives: "Composition à confirmer",
   },
 ];
+export const originals = products.slice();
+export const changes = read<Record<string, Product>>("catalog", {});
+for (const item of Object.values(changes)) {
+  const index = products.findIndex((p) => p.id === item.id);
+  if (index < 0) products.push(item);
+  else products[index] = item;
+}
 export const categories = [...new Set(products.map((p) => p.category))];
 export const brands = [...new Set(products.map((p) => p.brand))];
-export const labels = brands.filter((brand) => brand !== "Artisanat");
+export const labels = [...new Set(originals.map((p) => p.brand))].filter(
+  (brand) => brand !== "Artisanat",
+);
 export const find = (id: string) => products.find((p) => p.id === id);
 export const byCategory = (value: string) =>
   "/boutique?categorie=" + encodeURIComponent(value);

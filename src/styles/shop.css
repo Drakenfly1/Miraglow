@@ -255,3 +255,17 @@ dialog h3 {
 .quote p {
   font-size: 0.85rem;
 }
+.mgCheckout {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1.4rem 0;
+}
+.mgCheckout input {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+.pack.customPack {
+  object-fit: contain;
+  mix-blend-mode: normal;
+  border-radius: inherit;
+}

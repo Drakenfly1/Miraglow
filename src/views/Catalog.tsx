@@ -12,6 +12,7 @@ import {
 import { useShop } from "../controllers/shop";
 import { Grid, Details, Reveal } from "./components/Product";
 export function Catalog() {
+  const ceiling = Math.ceil(Math.max(30, ...products.map((p) => p.price)));
   const { money } = useShop();
   const [params, set] = useSearchParams();
   const read = (k: string) => params.get(k) || "";
@@ -26,7 +27,7 @@ export function Catalog() {
       (!read("gamme") || family(p) === read("gamme")) &&
       (!read("categorie") || p.category === read("categorie")) &&
       (!read("marque") || p.brand === read("marque")) &&
-      p.price <= Number(read("max") || 30),
+      p.price <= Number(read("max") || ceiling),
   );
   if (read("tri"))
     items.sort(
@@ -73,13 +74,13 @@ export function Catalog() {
           <option value="desc">Prix décroissant</option>
         </select>
         <label>
-          Max {money(Number(read("max") || 30))}
+          Max {money(Number(read("max") || ceiling))}
           <input
             type="range"
-            aria-valuetext={money(Number(read("max") || 30))}
-            min="8"
-            max="30"
-            value={read("max") || 30}
+            aria-valuetext={money(Number(read("max") || ceiling))}
+            min="0"
+            max={ceiling}
+            value={read("max") || ceiling}
             onChange={(e) => update("max", e.target.value)}
           />
         </label>

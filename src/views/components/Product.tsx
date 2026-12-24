@@ -38,6 +38,8 @@ export function Reveal({
   );
 }
 export function Pack({ p }: { p: Product }) {
+  if (p.image)
+    return <img className="pack customPack" alt={p.name} src={p.image} />;
   if (p.tile >= 36)
     return (
       <span
@@ -115,10 +117,11 @@ export function Card({
       <Link to={"/produit/" + p.id}>
         <div className={"photo tone" + p.tile}>
           <Pack p={p} />
-          {p.tile < 9 && <Lifestyle p={p} />}
+          {!p.image && p.tile < 9 && <Lifestyle p={p} />}
           <span className="discover">Voir le produit</span>
         </div>
         <span className="flags">
+          {p.stock === 0 && <span>Épuisé</span>}
           {p.previousPrice && <span>Promo</span>}
           {p.fresh && <span className="fresh">Nouveau</span>}
         </span>
@@ -144,6 +147,7 @@ export function Card({
       <motion.button
         whileTap={{ scale: 0.85 }}
         className="icon plus"
+        disabled={p.stock === 0}
         aria-label={"Ajouter " + p.name}
         onClick={() => (choose ? choose(p) : add([p]))}
       >
@@ -219,9 +223,13 @@ export function Details({
   const buy = (
     <>
       <Quantity qty={qty} change={(d) => set(qty + d)} />
-      <button className="pill" onClick={() => add([p], qty)}>
+      <button
+        className="pill"
+        disabled={p.stock === 0}
+        onClick={() => add([p], qty)}
+      >
         <ShoppingBag />
-        Ajouter au panier
+        {p.stock === 0 ? "Épuisé" : "Ajouter au panier"}
       </button>
     </>
   );

@@ -1,3 +1,4 @@
+import { Checkout } from "./components/Checkout";
 import { Subscribe } from "./components/Showcase";
 import { currencies, isCurrency, rates } from "../models/currency";
 import { Visual } from "./components/Stories";
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import {
   categories,
+  changes,
   labels,
   match,
   brands,
@@ -93,7 +95,8 @@ export function Header() {
         </nav>
         <div className="tools" onMouseEnter={() => set("")}>
           <label className="currency">
-            {currency}<ChevronDown aria-hidden="true" />
+            {currency}
+            <ChevronDown aria-hidden="true" />
             <select
               aria-label="Devise"
               value={currency}
@@ -105,7 +108,11 @@ export function Header() {
             >
               {currencies.map((code) => (
                 <option key={code} value={code}>
-                  {code === "EUR" ? "EUR (£)" : code === "DOL" ? "DOL ($)" : code}
+                  {code === "EUR"
+                    ? "EUR (£)"
+                    : code === "DOL"
+                      ? "DOL ($)"
+                      : code}
                 </option>
               ))}
             </select>
@@ -268,13 +275,15 @@ export function Footer() {
           <div>
             <strong>Mon espace</strong>
             <Link to="/favoris">Mes favoris</Link>
+            <Link to="/admin">Administration</Link>
             <Link to="/coffret">Mon coffret</Link>
             <Link to="/routine">Ma routine</Link>
           </div>
         </div>
         <p>
-          Taux indicatifs fixes · 1 $ = {String(rates.EUR).replace(".", ",")} EUR ≈ {rates.XAF} XAF. Illustrations générées par IA. Les
-          produits et leur disponibilité sont à confirmer auprès du vendeur.
+          Taux indicatifs fixes · 1 $ = {String(rates.EUR).replace(".", ",")}{" "}
+          EUR ≈ {rates.XAF} XAF. Illustrations générées par IA. Les produits et
+          leur disponibilité sont à confirmer auprès du vendeur.
         </p>
         <Logo />
       </div>
@@ -342,7 +351,10 @@ function Cart() {
             Partagez cette sélection avec le vendeur pour confirmer le prix et
             la livraison. Aucun paiement en ligne.
           </p>
-          <Quote key={summary} />
+          <Checkout key={summary} summary={summary} />
+          {!lines.some((l) => changes[l.product.id]) && (
+            <Quote key={"quote" + summary} />
+          )}
           <div className="row">
             {email && (
               <a

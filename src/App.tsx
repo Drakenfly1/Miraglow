@@ -1,4 +1,5 @@
-import { useLayoutEffect } from "react";
+import { track } from "./models/office";
+import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { motion } from "motion/react";
 import { ShopProvider } from "./controllers/ShopProvider";
@@ -8,7 +9,29 @@ import { Catalog, Favorites, ProductPage, Missing } from "./views/Catalog";
 import { BrandList } from "./views/components/Brand";
 import { find } from "./models/catalog";
 
+const Admin = lazy(() => import("./views/admin/Admin"));
 export function App() {
+  const { pathname } = useLocation();
+  const office = /^\/(admin|dashboard|connexion)(\/|$)/.test(pathname);
+  useEffect(() => {
+    if (!office) return track();
+  }, [office, pathname]);
+  useEffect(() => {
+    const refresh = (e: StorageEvent) => {
+      if (e.key === "mg:catalog") location.reload();
+    };
+    window.addEventListener("storage", refresh);
+    return () => window.removeEventListener("storage", refresh);
+  }, []);
+  if (office)
+    return (
+      <Suspense fallback={<p>Miraglow…</p>}>
+        <Admin />
+      </Suspense>
+    );
+  return <Store />;
+}
+function Store() {
   const { pathname } = useLocation();
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
