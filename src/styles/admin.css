@@ -1160,3 +1160,43 @@
   padding: 11px 14px;
   width: fit-content;
 }
+.traffic {
+  min-width: 0;
+}
+.traffic .actions {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.office .traffic select {
+  width: auto;
+  max-width: 100%;
+}
+.traffic form {
+  margin-top: 26px;
+  display: grid;
+  gap: 14px;
+}
+.trafficTabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+.office .trafficTabs button {
+  background: #f1f4eb;
+  border-radius: 40px;
+  padding: 8px 14px;
+}
+.office .trafficTabs button[aria-pressed="true"] {
+  background: var(--lime);
+}
+.traffic .histogram {
+  gap: 1%;
+  margin: 36px 14px;
+}
+.traffic .histogram small {
+  white-space: nowrap;
+}
+.traffic .histogram > div:hover > div {
+  background: #385537;
+}

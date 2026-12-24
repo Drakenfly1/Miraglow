@@ -1,3 +1,4 @@
+import { Loader } from "./views/components/Loader";
 import { Bespoke } from "./views/components/Universes";
 import { track } from "./models/office";
 import { lazy, Suspense, useEffect, useLayoutEffect } from "react";
@@ -10,6 +11,7 @@ import { Catalog, Favorites, ProductPage, Missing } from "./views/Catalog";
 import { BrandList } from "./views/components/Brand";
 import { find } from "./models/catalog";
 
+const Cart = lazy(() => import("./views/Cart"));
 const Admin = lazy(() => import("./views/admin/Admin"));
 export function App() {
   const { pathname } = useLocation();
@@ -26,7 +28,7 @@ export function App() {
   }, []);
   if (office)
     return (
-      <Suspense fallback={<p>Miraglow…</p>}>
+      <Suspense fallback={<Loader />}>
         <Admin />
       </Suspense>
     );
@@ -51,6 +53,14 @@ function Store() {
         animate={{ opacity: 1 }}
       >
         <Routes>
+          <Route
+            path="/panier"
+            element={
+              <Suspense fallback={<Loader />}>
+                <Cart />
+              </Suspense>
+            }
+          />
           <Route path="/" element={<Home />} />
           <Route path="/sur-mesure" element={<Bespoke />} />
           <Route path="/boutique" element={<Catalog />} />

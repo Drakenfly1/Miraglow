@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { decodeLine, lineKey } from "../models/variants";
 import { useEffect, useState, type ReactNode } from "react";
 import { Shop } from "./shop";
@@ -10,7 +11,7 @@ import {
 } from "../models/currency";
 
 type Bag = Record<string, number>;
-type Panel = "panier" | "recherche" | "profil" | Product | null;
+type Panel = "recherche" | "profil" | Product | null;
 function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
   const [value, set] = useState<T>(() => {
     try {
@@ -31,6 +32,7 @@ function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
   return [value, set] as const;
 }
 function useController() {
+  const navigate = useNavigate();
   const [choice, setCurrency] = useSaved<Currency | "auto">(
     "currencyPreference",
     "auto",
@@ -116,7 +118,8 @@ function useController() {
       return;
     }
     items.forEach((p) => change(lineKey(p), qty));
-    open("panier");
+    open(null);
+    navigate("/panier");
   }
   const lines = Object.entries(bag).flatMap(([key, qty]) => {
     const product = decodeLine(key, find);
@@ -134,6 +137,7 @@ function useController() {
     total,
     add,
     change,
+    clearBag: () => save({}),
     favorites,
     toggle,
     profile,

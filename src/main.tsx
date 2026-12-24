@@ -1,7 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
-import { App } from "./App";
+import { lazy, Suspense } from "react";
+import { Loader } from "./views/components/Loader";
+const App = lazy(() => import("./App").then((m) => ({ default: m.App })));
 import "@fontsource-variable/bodoni-moda";
 import "@fontsource-variable/bodoni-moda/wght-italic.css";
 import "./styles/base.css";
@@ -15,7 +17,9 @@ import "./styles/season.css";
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <MotionConfig reducedMotion="user">
-      <App />
+      <Suspense fallback={<Loader />}>
+        <App />
+      </Suspense>
     </MotionConfig>
   </BrowserRouter>,
 );

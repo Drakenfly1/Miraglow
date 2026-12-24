@@ -1,3 +1,4 @@
+import { TrafficPanel, useTraffic } from "./Traffic";
 import { audiences, audience, type Audience } from "../../models/extension";
 import { Quotes } from "./Quotes";
 import { Merchandising } from "./Merchandising";
@@ -42,10 +43,7 @@ import {
   type Product,
 } from "../../models/catalog";
 import {
-  active,
   read,
-  visits,
-  sessionStarts,
   localId,
   orders,
   states,
@@ -570,22 +568,10 @@ function Sales({
   );
 }
 function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
-  const [period, set] = useState(7);
-  const days = Array.from({ length: period }, (_, i) => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - period + i + 1);
-    return d;
-  });
-  const logs = visits();
-  const sessions = sessionStarts(logs);
-  const counts = days.map(
-    (d, i) =>
-      sessions.filter((t) => t >= +d && t < +(days[i + 1] ?? Infinity)).length,
-  );
+  const traffic = useTraffic();
   const cards = [
-    ["Visites aujourd’hui", counts.at(-1), Activity],
-    ["Onglets actifs", active(), Users],
+    ["Visites · période", traffic.data?.visits ?? "—", Activity],
+    ["En ligne", traffic.data?.active ?? "—", Users],
     [
       "À confirmer",
       rows.filter((o) => o.status === states[0]).length,
@@ -605,46 +591,7 @@ function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
         ))}
       </div>
       <div className="overview">
-        <section className="surface">
-          <div className="actions">
-            <h2>Fréquentation</h2>
-            <select
-              aria-label="Période"
-              value={period}
-              onChange={(e) => set(+e.target.value)}
-            >
-              {[7, 14, 30].map((n) => (
-                <option key={n} value={n}>
-                  {n} jours
-                </option>
-              ))}
-            </select>
-          </div>
-          <p>
-            {counts.reduce((a, b) => a + b, 0)} visites ·{" "}
-            {logs.filter((t) => t >= +days[0]).length} pages vues
-          </p>
-          <div className="histogram">
-            {days.map((d, i) => (
-              <div key={+d} title={d.toLocaleDateString() + " · " + counts[i]}>
-                <div
-                  style={{
-                    height: (counts[i] / Math.max(...counts, 1)) * 85 + "%",
-                  }}
-                >
-                  {counts[i] > 0 && <b>{counts[i]}</b>}
-                </div>
-                <small>
-                  {period === 7
-                    ? d.toLocaleDateString("fr-FR", { weekday: "short" })
-                    : i % Math.ceil(period / 7) === 0
-                      ? d.getDate()
-                      : ""}
-                </small>
-              </div>
-            ))}
-          </div>
-        </section>
+        <TrafficPanel state={traffic} />{" "}
         <Link className="promoStudio" to="/dashboard/studio">
           <Camera />
           <div>
@@ -794,9 +741,7 @@ export default function Admin() {
         <div className="mgTop">
           <span>
             <i />{" "}
-            {page === "devis"
-              ? "Registre privé · serveur"
-              : "Démo locale · ce navigateur"}
+            {page === "devis" ? "Registre privé · serveur" : "Administration"}
           </span>
           <div>
             <Flower2 /> Miraglow
@@ -831,11 +776,6 @@ export default function Admin() {
           ) : (
             <Overview rows={rows} refresh={refresh} />
           )}
-          <p className="mgNote">
-            Visite renouvelée après 30 min sans nouvelle page. Données locales ·
-            miraglow.sites.housedev.fr non synchronisé. L’ouverture de WhatsApp
-            ne confirme ni l’envoi ni le paiement.
-          </p>
         </motion.div>
       </div>
     </div>

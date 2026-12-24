@@ -32,7 +32,7 @@ export const defaultPhone = "237657979006";
 export const phone = () => read("phone", defaultPhone);
 export const whatsapp = (text: string) =>
   "https://wa.me/" + phone() + "?text=" + encodeURIComponent(text);
-export const visits = () => read<number[]>("views", []);
+
 export function sessionStarts(views: number[]) {
   return views.filter(
     (time, i) => i === 0 || time - views[i - 1] >= 30 * 60 * 1000,
@@ -43,40 +43,36 @@ export function localId() {
     n.toString(16).padStart(2, "0"),
   ).join("");
 }
+let fallback: { token: string; at: number } | null = null;
 export function track() {
-  const key = "mg:active:" + localId();
-  function beat() {
-    if (document.hidden) localStorage.removeItem(key);
-    else localStorage.setItem(key, String(Date.now()));
-  }
-  try {
-    for (const k of Object.keys(localStorage)) {
-      if (
-        k.startsWith("mg:active:") &&
-        Date.now() - Number(localStorage.getItem(k)) >= 12000
-      )
-        localStorage.removeItem(k);
+  let pending = true;
+  function send() {
+    if (document.hidden) return;
+    const now = Date.now();
+    const previous = read<{ token: string; at: number } | null>(
+      "presence",
+      fallback,
+    );
+    const token =
+      previous && now - previous.at < 1800000 ? previous.token : localId();
+    try {
+      save("presence", { token, at: now });
+    } catch {
+      fallback = { token, at: now };
     }
-    save("views", [
-      ...visits().filter((t) => Date.now() - t < 31 * 86400000),
-      Date.now(),
-    ]);
-    beat();
-  } catch {
-    return;
+    void fetch("/api/traffic", {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, view: pending }),
+    }).catch(() => {});
+    pending = false;
   }
-  const timer = setInterval(beat, 5000);
-  document.addEventListener("visibilitychange", beat);
+  send();
+  const timer = setInterval(send, 25000);
+  document.addEventListener("visibilitychange", send);
   return () => {
     clearInterval(timer);
-    document.removeEventListener("visibilitychange", beat);
-    localStorage.removeItem(key);
+    document.removeEventListener("visibilitychange", send);
   };
-}
-export function active() {
-  return Object.keys(localStorage).filter(
-    (k) =>
-      k.startsWith("mg:active:") &&
-      Date.now() - Number(localStorage.getItem(k)) < 12000,
-  ).length;
 }

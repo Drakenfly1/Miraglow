@@ -5,7 +5,6 @@ import {
   localId,
   orders,
   save,
-  phone,
   whatsapp,
   type Order,
 } from "../../models/office";
@@ -79,10 +78,6 @@ export function Checkout({ summary }: { summary: string }) {
         <MessageCircle />
         Commander sur WhatsApp
       </button>
-      <small>
-        Enregistrée dans ce navigateur. Confirmez l’envoi au +{phone()} dans
-        WhatsApp.
-      </small>
       {error && (
         <p role="alert">
           Stockage plein ou indisponible. Libérez de l’espace puis réessayez.

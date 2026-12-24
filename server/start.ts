@@ -1,3 +1,5 @@
+import { initTraffic, record, report } from "./traffic.ts";
+import { periods, type Period } from "../src/models/traffic.ts";
 import { developmentKey } from "./dev-key.ts";
 import { stages } from "../src/models/quotes.ts";
 import { createServer as createHttpServer } from "node:http";
@@ -72,9 +74,28 @@ app.post(
     res.status(201).json({ reference, total: q.total });
   },
 );
+initTraffic(db);
+app.post(
+  "/api/traffic",
+  rateLimit({ windowMs: 60000, limit: 600 }),
+  express.json({ limit: "1kb" }),
+  (req, res) => {
+    const { token, view } = req.body ?? {};
+    if (
+      typeof token !== "string" ||
+      !/^[0-9a-f]{24}$/.test(token) ||
+      typeof view !== "boolean"
+    ) {
+      res.sendStatus(400);
+      return;
+    }
+    record(db, token, view);
+    res.sendStatus(204);
+  },
+);
 const key = process.env.MIRAGLOW_QUOTES_KEY || (dev ? developmentKey() : "");
 app.use(
-  "/api/admin/quotes",
+  ["/api/admin/quotes", "/api/admin/traffic"],
   rateLimit({ windowMs: 60000, limit: 15, skipSuccessfulRequests: true }),
   (req, res, next) => {
     res.set("Cache-Control", "private, no-store");
@@ -90,6 +111,14 @@ app.use(
     next();
   },
 );
+app.get("/api/admin/traffic", (req, res) => {
+  const period = req.query.period;
+  if (typeof period !== "string" || !Object.hasOwn(periods, period)) {
+    res.sendStatus(400);
+    return;
+  }
+  res.json(report(db, period as Period));
+});
 app.get("/api/admin/quotes", (_, res) => {
   res.json(
     db

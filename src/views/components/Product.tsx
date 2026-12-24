@@ -334,12 +334,6 @@ export function Details({
           <div className="row" ref={purchase}>
             {buy}
           </div>
-          <p className="note">
-            {p.brand === "Artisanat"
-              ? "Proposition artisanale à valider avec le fournisseur. "
-              : ""}
-            Illustration générée. Prix indicatif, disponibilité à confirmer.
-          </p>
           {(preview || featured) && (
             <Link className="pill" to={"/produit/" + p.id}>
               Voir la fiche complète →

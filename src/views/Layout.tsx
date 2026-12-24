@@ -1,9 +1,6 @@
-import { label as variantLabel } from "../models/variants";
 import { audiences } from "../models/extension";
-import { Checkout } from "./components/Checkout";
 import { Subscribe } from "./components/Showcase";
 import { currencies, isCurrency, rates } from "../models/currency";
-import { Quote } from "./components/Quote";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence, useScroll } from "motion/react";
@@ -15,9 +12,6 @@ import {
   X,
   Menu,
   ChevronDown,
-  Trash2,
-  Copy,
-  Download,
   ArrowUp,
   ArrowUpRight,
   Sparkle,
@@ -25,7 +19,6 @@ import {
 import {
   products,
   categories,
-  changes,
   labels,
   match,
   brands,
@@ -33,7 +26,7 @@ import {
   byCategory,
 } from "../models/catalog";
 import { useShop } from "../controllers/shop";
-import { Details, Quantity, Pack } from "./components/Product";
+import { Details, Pack } from "./components/Product";
 export function Logo() {
   return (
     <Link to="/" className="logo" aria-label="Miraglow">
@@ -136,14 +129,10 @@ export function Header() {
           >
             <UserRound />
           </button>
-          <button
-            className="icon"
-            aria-label="Panier"
-            onClick={() => open("panier")}
-          >
+          <Link className="icon" aria-label="Panier" to="/panier">
             <ShoppingBag />
             {count > 0 && <sup>{count}</sup>}
-          </button>
+          </Link>
         </div>
       </div>
       <AnimatePresence>
@@ -314,129 +303,10 @@ export function Footer() {
             <Link to="/routine">Ma routine</Link>
           </div>
         </div>
-        <p>
-          Taux indicatifs · 1 $ ≈ {rates.DOL} XAF · 1 € = 655,957 XAF.
-          Illustrations générées par IA. Les produits et leur disponibilité sont
-          à confirmer auprès du vendeur.
-        </p>
+        <p>Taux indicatifs · 1 $ ≈ {rates.DOL} XAF · 1 € = 655,957 XAF.</p>
         <Logo />
       </div>
     </footer>
-  );
-}
-function Cart() {
-  const { lines, total, change, open, money } = useShop();
-  const [copied, set] = useState(false);
-  const summary = [
-    "Miraglow · Demande de disponibilité",
-    ...lines.map(
-      ({ product: p, qty }) =>
-        qty +
-        " × " +
-        p.brand +
-        " " +
-        p.name +
-        " (" +
-        variantLabel(p) +
-        ") — " +
-        money(p.price * qty),
-    ),
-    "Total indicatif hors livraison : " + money(total),
-  ].join("\n");
-  const email = import.meta.env.VITE_ORDER_EMAIL;
-  return (
-    <>
-      <h2>Mon panier</h2>
-      {!lines.length ? (
-        <p>Votre panier est vide.</p>
-      ) : (
-        <>
-          {lines.map(({ product: p, qty, key }) => (
-            <motion.div layout key={key} className="line">
-              <Pack p={p} />
-              <div>
-                <Link to={"/produit/" + p.id}>
-                  {p.brand} · {p.name}
-                </Link>
-                <small>{variantLabel(p)}</small>
-                <Quantity
-                  qty={qty}
-                  change={(d) => {
-                    set(false);
-                    change(key, d);
-                  }}
-                />
-              </div>
-              <b>{money(p.price * qty)}</b>
-              <button
-                aria-label={"Retirer " + p.name}
-                onClick={() => {
-                  set(false);
-                  change(key, -qty);
-                }}
-              >
-                <Trash2 />
-              </button>
-            </motion.div>
-          ))}
-          <h3 className="heading">
-            Total indicatif <span>{money(total)}</span>
-          </h3>
-          <p>
-            Partagez cette sélection avec le vendeur pour confirmer le prix et
-            la livraison. Aucun paiement en ligne.
-          </p>
-          <Checkout key={summary} summary={summary} />
-          {!lines.some((l) => changes[l.product.id]) && (
-            <Quote summary={summary} key={"quote" + summary} />
-          )}
-          <div className="row">
-            {email && (
-              <a
-                className="pill dark"
-                href={
-                  "mailto:" +
-                  email +
-                  "?subject=Miraglow&body=" +
-                  encodeURIComponent(summary)
-                }
-              >
-                Demander un devis
-              </a>
-            )}
-            {navigator.clipboard && (
-              <button
-                className="pill"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(summary);
-                    set(true);
-                  } catch {
-                    window.prompt("Copiez votre sélection", summary);
-                  }
-                }}
-              >
-                <Copy />
-                {copied ? "Copié" : "Copier"}
-              </button>
-            )}
-            <a
-              className="pill"
-              download="miraglow.txt"
-              href={
-                "data:text/plain;charset=utf-8," + encodeURIComponent(summary)
-              }
-            >
-              <Download />
-              Télécharger
-            </a>
-          </div>
-        </>
-      )}
-      <button className="pill dark" onClick={() => open(null)}>
-        Continuer mes achats
-      </button>
-    </>
   );
 }
 function SearchPanel() {
@@ -497,8 +367,6 @@ export function Modal() {
         </button>
         {typeof panel === "object" ? (
           <Details p={panel} preview />
-        ) : panel === "panier" ? (
-          <Cart />
         ) : panel === "recherche" ? (
           <SearchPanel />
         ) : (

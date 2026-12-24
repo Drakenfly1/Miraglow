@@ -465,9 +465,9 @@ export const inventory: Product[] = [
     price: 7236,
     fresh: true,
     description:
-      "Rouge à lèvres rouge vif. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+      "Rouge à lèvres rouge vif. Appliquez au centre des lèvres puis étirez la couleur vers les commissures.",
     tile: 36,
-    actives: "Composition à confirmer",
+    actives: "Voir la liste des ingrédients sur l’emballage",
   },
   {
     id: "miraglow-velours",
@@ -479,9 +479,9 @@ export const inventory: Product[] = [
     fresh: false,
     previousPrice: 8442,
     description:
-      "Rouge à lèvres bois de rose. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+      "Rouge à lèvres bois de rose. Appliquez au centre des lèvres puis étirez la couleur vers les commissures.",
     tile: 37,
-    actives: "Composition à confirmer",
+    actives: "Voir la liste des ingrédients sur l’emballage",
   },
   {
     id: "miraglow-fleur",
@@ -493,9 +493,9 @@ export const inventory: Product[] = [
     fresh: true,
     previousPrice: 9045,
     description:
-      "Rouge à lèvres rose fuchsia. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+      "Rouge à lèvres rose fuchsia. Appliquez au centre des lèvres puis étirez la couleur vers les commissures.",
     tile: 38,
-    actives: "Composition à confirmer",
+    actives: "Voir la liste des ingrédients sur l’emballage",
   },
   {
     id: "miraglow-grenat",
@@ -506,9 +506,9 @@ export const inventory: Product[] = [
     price: 7236,
     fresh: true,
     description:
-      "Rouge à lèvres rouge grenat. Appliquez au centre des lèvres puis étirez la couleur vers les commissures. Modèle de démonstration de la collection Miraglow.",
+      "Rouge à lèvres rouge grenat. Appliquez au centre des lèvres puis étirez la couleur vers les commissures.",
     tile: 39,
-    actives: "Composition à confirmer",
+    actives: "Voir la liste des ingrédients sur l’emballage",
   },
   ...additions,
   ...fragrances,

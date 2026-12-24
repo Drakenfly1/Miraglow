@@ -35,12 +35,15 @@ Avant une ouverture commerciale, vérifier les références, formats, prix, stoc
 
 Ouvrir `/admin` et cliquer sur **Se connecter** sans remplir les champs. La session de démonstration reste dans l’onglet. Aucun mot de passe n’est vérifié ou transmis. Ne pas saisir de vrais identifiants. Sur un hébergement statique, rediriger les routes React vers `index.html`.
 
-- `/dashboard` agrège les pages vues sur 7, 14 ou 30 jours. Une visite reprend après 30 minutes sans nouvelle page. Le compteur d’onglets visibles utilise un signal toutes les 5 secondes, expirant après 12 secondes.
+- Dans `/dashboard`, ouvrez **Trafic du site** avec la clé des devis. Les compteurs se rafraîchissent toutes les 15 secondes. Le graphique bascule entre visites et pages vues. Les périodes 1 h, 6 h et 24 h sont glissantes à la minute. Les autres suivent le calendrier de Douala, journée en cours comprise.
+- Pour le domaine hébergé, déployer le serveur Node et le client ensemble, avec `npm run build`, `npm start`, `MIRAGLOW_QUOTES_KEY`, un répertoire `.data` persistant et le routage de `/api` vers ce serveur. Ouvrir le dashboard sur ce même domaine. Un hébergement statique seul ne collecte aucune visite. La collecte commence après déploiement, sans historique rétroactif.
+- Le navigateur envoie un identifiant aléatoire temporaire sur les pages boutique, au changement de chemin puis toutes les 25 secondes quand l’onglet est visible. Une minute sans signal retire le navigateur du compteur en ligne. Après 30 minutes sans activité une nouvelle visite commence. Les agrégats par minute sont conservés 367 jours avec nettoyage à la prochaine collecte. Ni URL, ni coordonnées, ni adresse IP ne sont inscrites dans ces tables. Les compteurs dépendent du JavaScript client et ne garantissent pas un décompte des personnes physiques.
+- `/panier` conserve les variantes, les quantités, les devis et la commande WhatsApp. Vider le panier ne supprime ni les commandes ni les favoris.
 - `/dashboard/catalogue` permet de modifier une fiche, de restaurer une référence initiale ou de supprimer un ajout. Le stock est manuel et limite les quantités du panier. Le devis serveur reste disponible pour les références inchangées.
 - `/dashboard/studio` prépare une photo sur fond uni, estime l’axe du produit, puis permet de corriger le cadrage, la perspective et la lumière. Cliquer sur **Utiliser la photo** avant d’enregistrer. L’export PNG fonctionne sans créer de fiche.
 - `/dashboard/commandes` affiche les demandes initiées depuis le panier. Le client doit envoyer le message dans WhatsApp. Le vendeur rapproche les références et met à jour les états manuellement. L’export JSON peut contenir des prénoms.
 
-Les données de gestion sont locales au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images et commandes et une collecte de fréquentation sur le domaine déployé. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.
+Le catalogue, les commandes et les réglages restent locaux au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images et commandes. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.
 
 ### Détourage local et catalogue
 
@@ -83,3 +86,5 @@ La page `/sur-mesure` accepte une demande sans panier. Les demandes sont identif
 Dans **Catalogue**, ouvrez une fiche pour définir son format principal et son tarif. Le bouton **Ajouter un format** associe un prix XAF à chaque contenance supplémentaire. Activez **Proposer des coloris** et séparez les noms par un point-virgule. Les coloris partagent les prix des formats et le stock est commun à la fiche.
 
 Les variantes sont distinctes dans le panier. Les devis serveur contrôlent les formats, les coloris et les prix du catalogue initial. Les modifications de démonstration restent locales et les produits modifiés sont commandables directement sur WhatsApp. Vérifiez les prix, formats, teintes et illustrations auprès des fournisseurs avant publication.
+
+Le spinner Motion adapte le [loader AHMED-MIT de Uiverse.io](https://github.com/uiverse-io/galaxy/blob/main/loaders/AHMED-MIT_cold-ape-73.html) sous [licence MIT](public/uiverse-LICENSE.txt).
