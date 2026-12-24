@@ -570,8 +570,16 @@ function Sales({
 function Overview({ rows, refresh }: { rows: Order[]; refresh: () => void }) {
   const traffic = useTraffic();
   const cards = [
-    ["Visites · période", traffic.data?.visits ?? "—", Activity],
-    ["En ligne", traffic.data?.active ?? "—", Users],
+    [
+      traffic.remote ? "Visites · site" : "Visites · navigateur",
+      traffic.data?.visits ?? "—",
+      Activity,
+    ],
+    [
+      traffic.remote ? "En ligne" : "Actif ici",
+      traffic.data?.active ?? "—",
+      Users,
+    ],
     [
       "À confirmer",
       rows.filter((o) => o.status === states[0]).length,
@@ -651,6 +659,14 @@ export default function Admin() {
   const page = path.split("/")[2],
     id = path.split("/")[3];
   const rows = orders();
+  function logout() {
+    sessionStorage.removeItem("mg:demo");
+    void fetch("/api/traffic/logout", {
+      method: "POST",
+      keepalive: true,
+    }).catch(() => {});
+    go("/connexion", { replace: true });
+  }
   return (
     <div className={"office mgShell" + (compact ? " compact" : "")}>
       <aside>
@@ -724,12 +740,10 @@ export default function Admin() {
           <span className="navText">Voir la boutique</span>
         </a>
         <button
+          className="desktopLogout"
           title="Déconnexion"
           aria-label="Déconnexion"
-          onClick={() => {
-            sessionStorage.removeItem("mg:demo");
-            go("/connexion");
-          }}
+          onClick={logout}
         >
           <span className="sideIcon">
             <LogOut />
@@ -774,7 +788,13 @@ export default function Admin() {
           ) : page === "commandes" ? (
             <Sales rows={rows} refresh={refresh} />
           ) : (
-            <Overview rows={rows} refresh={refresh} />
+            <>
+              <Overview rows={rows} refresh={refresh} />
+              <button className="mobileLogout" onClick={logout}>
+                <LogOut />
+                Déconnexion
+              </button>
+            </>
           )}
         </motion.div>
       </div>

@@ -94,20 +94,62 @@ app.post(
   },
 );
 const key = process.env.MIRAGLOW_QUOTES_KEY || (dev ? developmentKey() : "");
+// Traffic-only sessions never grant access to customer details.
+const sessions = new Map<string, number>();
+function sessionId(cookie = "") {
+  return (
+    cookie
+      .split("; ")
+      .find((v) => v.startsWith("mgTraffic="))
+      ?.slice(10) ?? ""
+  );
+}
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "strict" as const,
+  secure: !dev,
+  path: "/api",
+};
+app.post("/api/traffic/logout", (req, res) => {
+  sessions.delete(sessionId(req.get("cookie")));
+  res.clearCookie("mgTraffic", cookieOptions).sendStatus(204);
+});
 app.use(
   ["/api/admin/quotes", "/api/admin/traffic"],
-  rateLimit({ windowMs: 60000, limit: 15, skipSuccessfulRequests: true }),
+  rateLimit({
+    windowMs: 60000,
+    limit: 15,
+    skipSuccessfulRequests: true,
+    skip: (req) =>
+      req.originalUrl.startsWith("/api/admin/traffic") &&
+      !req.get("Authorization"),
+  }),
   (req, res, next) => {
     res.set("Cache-Control", "private, no-store");
     if (!key) {
       res.sendStatus(503);
       return;
     }
+    const traffic = req.originalUrl.split("?")[0] === "/api/admin/traffic";
+    const now = Date.now();
+    const authorized = (sessions.get(sessionId(req.get("cookie"))) ?? 0) > now;
+    if (traffic && authorized) {
+      next();
+      return;
+    }
     if (req.get("Authorization") !== "Bearer " + key) {
       res.sendStatus(401);
       return;
     }
-    db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
+    if (!authorized) {
+      for (const [id, expires] of sessions)
+        if (expires <= now) sessions.delete(id);
+      const id = randomUUID();
+      sessions.set(id, now + 8 * 3600000);
+      res.cookie("mgTraffic", id, cookieOptions);
+    }
+    if (!traffic)
+      db.exec("DELETE FROM quotes WHERE created < datetime('now','-30 days')");
     next();
   },
 );

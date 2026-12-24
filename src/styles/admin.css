@@ -1200,3 +1200,57 @@
 .traffic .histogram > div:hover > div {
   background: #385537;
 }
+.office .mobileLogout {
+  display: none;
+}
+@media (max-width: 800px) {
+  .mgShell.office aside {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: 3px;
+    padding: 9px;
+    border-radius: 60px;
+    overflow: visible;
+  }
+  .mgShell.office aside .sideHead {
+    display: contents;
+  }
+  .mgShell.office
+    aside
+    :is(.desktopLogout, .collapse, .navText, .mgMark, small) {
+    display: none;
+  }
+  .mgShell.office aside a,
+  .mgShell.office aside .sideLogo {
+    width: min(100%, 44px);
+    height: auto;
+    aspect-ratio: 1;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+  .mgShell.office aside .sideIcon,
+  .mgShell.office aside .sideLogo svg {
+    width: 100%;
+    height: 100%;
+  }
+  .mgShell.office aside .sideIcon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .mgShell.office .mobileLogout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    margin: 24px 0;
+    background: #173928;
+    color: white;
+    border-radius: 50px;
+    padding: 15px;
+  }
+}

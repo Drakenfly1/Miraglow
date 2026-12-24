@@ -36,3 +36,20 @@ test("Les périodes du calendrier utilisent minuit à Douala", () => {
     assert.equal(report(db, period, now).views, total, period);
   db.close();
 });
+
+import { browserReport, periods, type Period } from "../src/models/traffic.ts";
+test("Les graphiques du navigateur et du serveur utilisent les mêmes périodes", () => {
+  const db = new DatabaseSync(":memory:");
+  initTraffic(db);
+  const now = Date.UTC(2026, 10, 1, 0, 5);
+  const times = [now - 86400000, now - 3600000, now - 45000, now];
+  for (const t of times) record(db, "a", true, t);
+  for (const period of Object.keys(periods) as Period[]) {
+    assert.deepEqual(
+      browserReport(times, now, period, now),
+      report(db, period, now),
+    );
+    assert.equal(browserReport([], 0, period, now).views, 0);
+  }
+  db.close();
+});

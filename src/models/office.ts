@@ -57,6 +57,13 @@ export function track() {
       previous && now - previous.at < 1800000 ? previous.token : localId();
     try {
       save("presence", { token, at: now });
+      if (pending)
+        save("views", [
+          ...read<number[]>("views", [])
+            .filter((t) => now - t < 367 * 86400000)
+            .slice(-19999),
+          now,
+        ]);
     } catch {
       fallback = { token, at: now };
     }

@@ -60,9 +60,17 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
       const { segment } = await import("../../controllers/segment");
       setMask(await segment(canvas, setStage));
       select("IA");
-    } catch {
-      select("Uni");
-      fail("Détourage IA indisponible. Utilisez le tracé ou le mode fond uni.");
+    } catch (cause) {
+      select("Source");
+      const reason = cause instanceof Error ? cause.message : "";
+      fail(
+        reason.startsWith("Chargement du") ||
+          reason.startsWith("Moteur WebAssembly")
+          ? reason
+          : reason === "Sujet indistinct"
+            ? "Produit difficile à distinguer. Essayez le tracé manuel."
+            : "Le moteur IA n’a pas démarré. Réessayez ou rechargez la page.",
+      );
     } finally {
       loading(false);
     }
@@ -180,7 +188,16 @@ export function Studio({ apply }: { apply: (url: string) => void }) {
         Le détourage IA se fait sur cet appareil. Si une main reste visible,
         choisissez « Tracé » pour délimiter le produit.
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p role="alert">
+          {error}{" "}
+          {src && !busy && (
+            <button type="button" onClick={() => detect(src)}>
+              Relancer le détourage
+            </button>
+          )}
+        </p>
+      )}
       {busy && (
         <div role="status" className="generating">
           <div>
