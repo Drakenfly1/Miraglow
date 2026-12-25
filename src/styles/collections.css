@@ -783,17 +783,6 @@ img.wordmark:is(
 .ribbon a:hover img.wordmark {
   transform: scale(1.07);
 }
-.brandIndex a {
-  display: grid;
-  place-items: center;
-  background: white;
-  border-radius: 12px;
-  padding: 3px;
-  min-width: 0;
-}
-.brandIndex .wordmark {
-  width: min(100%, 6rem);
-}
 .brandEditor {
   margin-bottom: 20px;
 }
@@ -807,4 +796,57 @@ img.wordmark:is(
 .brandEditor button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.purchaseInfo {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  font-size: 0.92rem;
+}
+.purchaseInfo > :is(a, div) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.purchaseInfo span {
+  overflow-wrap: anywhere;
+}
+.purchaseInfo b {
+  display: block;
+  margin-bottom: 0.16rem;
+}
+.purchaseTotal {
+  justify-content: space-between;
+  border-block: 1px solid #183d2a20;
+  padding-block: 1rem;
+}
+.purchaseTotal strong {
+  font-size: 1.18rem;
+  white-space: nowrap;
+}
+.purchaseInfo svg {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.purchaseInfo a {
+  padding: 1rem;
+  background: #e7f3df;
+  border-radius: 1.2rem;
+  transition: background 0.25s;
+}
+.purchaseInfo a:hover {
+  background: var(--lime);
+}
+.purchaseInfo a svg:last-child {
+  margin-left: auto;
+}
+.details .panel:has(.purchaseInfo) > .row {
+  margin: 0.5rem 0 0;
+}
+@media (min-width: 931px) {
+  .details .panel:has(.purchaseInfo) {
+    padding: clamp(1.5rem, 2.15vw, 2.5rem);
+  }
 }

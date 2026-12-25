@@ -631,3 +631,113 @@ select option {
     align-self: center;
   }
 }
+
+@media (max-width: 930px) {
+  .bar .tools > .currency,
+  .bar .tools > a[href="/favoris"] {
+    display: none;
+  }
+  .bar.wrap {
+    width: calc(100% - 2rem);
+    gap: 10px;
+  }
+  .bar .logo {
+    margin-right: auto;
+  }
+  .bar.wrap .icon {
+    width: 40px;
+    height: 40px;
+  }
+  .bar.wrap .tools {
+    gap: 8px;
+  }
+  .mega:has(.mobileLinks) {
+    padding: 0;
+    max-height: calc(100dvh - 5rem);
+    overscroll-behavior: contain;
+  }
+  .mobileLinks {
+    padding: 0.6rem 1.4rem 1.4rem;
+    font-size: 1.06rem;
+  }
+  .mobileLinks > a,
+  .mobileLinks summary,
+  .mobileLinks details > a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3.5rem;
+    font-weight: 600;
+    border-bottom: 1px solid #183d2a16;
+  }
+  .mobileLinks summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  .mobileLinks summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobileLinks details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .mobileLinks details > a {
+    font-size: 0.96rem;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .mobileIndex {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1rem;
+    background: white;
+    padding: 0.6rem 1rem;
+    border-radius: 1.2rem;
+  }
+  .mobileIndex a {
+    display: flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+    min-height: 44px;
+    font-size: 0.95rem;
+  }
+  .mobileAudiences,
+  .mobileShortcuts {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mobileShortcuts {
+    padding-top: 1.1rem;
+    flex-wrap: wrap;
+  }
+  .mobileAudiences a,
+  .mobileShortcuts :is(a, button, .currency) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: white;
+    border-radius: 99px;
+    padding: 0.6rem 0.85rem;
+    min-height: 42px;
+    font-size: 0.92rem;
+  }
+  .mobileAudiences a {
+    background: var(--lime);
+    flex: 1;
+  }
+}
+@media (max-width: 360px) {
+  .bar.wrap {
+    gap: 6px;
+    width: 94%;
+  }
+  .mobileLinks {
+    padding-inline: 1rem;
+  }
+  .mobileShortcuts :is(a, button, .currency) {
+    padding-inline: 0.58rem;
+  }
+}

@@ -1,4 +1,3 @@
-import { Brand } from "./components/Brand";
 import { audiences } from "../models/extension";
 import { Subscribe } from "./components/Showcase";
 import { currencies, isCurrency, rates } from "../models/currency";
@@ -48,7 +47,43 @@ export function Header() {
     { scrollYProgress } = useScroll();
   const [menu, set] = useState(""),
     [up, show] = useState(false);
+  const currencyPicker = (
+    <label className="currency">
+      {currency}
+      <ChevronDown aria-hidden="true" />
+      <select
+        aria-label="Devise"
+        value={choice}
+
+        onChange={(event) => {
+          const value = event.target.value;
+          if (value === "auto" || isCurrency(value)) setCurrency(value);
+        }}
+      >
+        <option value="auto">Automatique</option>
+        {currencies.map((code) => (
+          <option key={code} value={code}>
+            {code === "EUR" ? "EUR (€)" : code === "DOL" ? "DOL ($)" : code}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
   const loc = useLocation();
+  useEffect(() => {
+    if (menu !== "mobile") return;
+    const outside = (e: PointerEvent) => {
+      if (e.target instanceof Element && !e.target.closest("header")) set("");
+    };
+    const desktop = matchMedia("(min-width: 931px)");
+    const close = () => set("");
+    document.addEventListener("pointerdown", outside);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      desktop.removeEventListener("change", close);
+    };
+  }, [menu]);
   useEffect(() => {
     set("");
     open(null);
@@ -60,7 +95,9 @@ export function Header() {
   }, []);
   return (
     <header
-      onMouseLeave={() => set("")}
+      onMouseLeave={() => {
+        if (menu !== "mobile") set("");
+      }}
       onKeyDown={(e) => {
         if (e.key === "Escape") set("");
       }}
@@ -69,6 +106,7 @@ export function Header() {
       <div className="bar wrap">
         <button
           aria-label="Menu"
+          aria-expanded={menu === "mobile"}
           className="mobile icon"
           onClick={() => set(menu ? "" : "mobile")}
         >
@@ -89,34 +127,14 @@ export function Header() {
           ))}
         </nav>
         <div className="tools" onMouseEnter={() => set("")}>
-          <label className="currency">
-            {currency}
-            <ChevronDown aria-hidden="true" />
-            <select
-              aria-label="Devise"
-              value={choice}
-              onFocus={() => set("")}
-              onChange={(event) => {
-                const value = event.target.value;
-                if (value === "auto" || isCurrency(value)) setCurrency(value);
-              }}
-            >
-              <option value="auto">Automatique</option>
-              {currencies.map((code) => (
-                <option key={code} value={code}>
-                  {code === "EUR"
-                    ? "EUR (€)"
-                    : code === "DOL"
-                      ? "DOL ($)"
-                      : code}
-                </option>
-              ))}
-            </select>
-          </label>
+          {currencyPicker}
           <button
             className="icon"
             aria-label="Recherche"
-            onClick={() => open("recherche")}
+            onClick={() => {
+              set("");
+              open("recherche");
+            }}
           >
             <Search />
           </button>
@@ -144,9 +162,72 @@ export function Header() {
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            onClick={() => set("")}
+            onClick={(event) => {
+              if ((event.target as HTMLElement).closest("a,button")) set("");
+            }}
           >
-            {menu === "Marques" ? (
+            {menu === "mobile" ? (
+              <div className="mobileLinks">
+                <Link to="/">Accueil</Link>
+                <details name="sections">
+                  <summary>
+                    Boutique <ChevronDown />
+                  </summary>
+                  <Link to="/boutique">Toute la boutique</Link>
+                  <div className="mobileAudiences">
+                    {audiences.map((a) => (
+                      <Link key={a} to={"/boutique?univers=" + a}>
+                        {a}
+                      </Link>
+                    ))}
+                  </div>
+                  <Link to="/boutique?gamme=Parapharmacie">
+                    Toute la parapharmacie
+                  </Link>
+                  <div className="mobileIndex">
+                    {categories.map((c) => (
+                      <Link key={c} to={byCategory(c)}>
+                        {c}
+                      </Link>
+                    ))}
+                  </div>
+                </details>
+                <details name="sections">
+                  <summary>
+                    Marques <ChevronDown />
+                  </summary>
+                  <Link to="/marques">Toutes les marques</Link>
+                  <div className="mobileIndex">
+                    {[...brands]
+                      .sort((a, b) => a.localeCompare(b, "fr"))
+                      .map((b) => (
+                        <Link key={b} to={byBrand(b)}>
+                          {b}
+                        </Link>
+                      ))}
+                  </div>
+                </details>
+                {links.slice(3).map(([to, t]) => (
+                  <Link key={to} to={to}>
+                    {t}
+                  </Link>
+                ))}
+                <Link to="/sur-mesure">
+                  Recherche sur mesure <ArrowUpRight />
+                </Link>
+                <div className="mobileShortcuts">
+                  <Link to="/favoris">
+                    <Heart />
+                    Favoris
+                  </Link>
+                  <button onClick={() => open("profil")}>
+                    <UserRound />
+                    Mon profil
+                  </button>
+                  {currencyPicker}
+                </div>
+              </div>
+            ) : menu === "Marques" ? (
               <div className="wrap brandMenu">
                 <div className="brandIndex">
                   <b>Nos marques</b>
@@ -154,7 +235,7 @@ export function Header() {
                     .sort((a, b) => a.localeCompare(b, "fr"))
                     .map((b) => (
                       <Link key={b} to={byBrand(b)} title={b}>
-                        <Brand name={b} />
+                        {b}
                       </Link>
                     ))}
                 </div>
@@ -190,16 +271,6 @@ export function Header() {
               </div>
             ) : (
               <div className="wrap">
-                {menu === "mobile" && (
-                  <div>
-                    {links.map(([to, t]) => (
-                      <Link key={to} to={to}>
-                        {t}
-                      </Link>
-                    ))}
-                    <button onClick={() => open("profil")}>Mon profil</button>
-                  </div>
-                )}
                 <div>
                   <b>Univers</b>
                   {audiences.map((a) => (

@@ -29,7 +29,6 @@ import {
   PanelLeftOpen,
   ChevronRight,
   Activity,
-  Flower2,
   Eye,
   EyeOff,
 } from "lucide-react";
@@ -648,15 +647,6 @@ export default function Admin() {
         </button>
       </aside>
       <div className="mgMain">
-        <div className="mgTop">
-          <span>
-            <i />{" "}
-            {page === "devis" ? "Registre privé · serveur" : "Administration"}
-          </span>
-          <div>
-            <Flower2 /> Miraglow
-          </div>
-        </div>
         <motion.div
           key={path}
           initial={{ opacity: 0, y: 9 }}

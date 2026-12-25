@@ -1,3 +1,4 @@
+import { whatsapp } from "../../models/office";
 import { formats, variant, label } from "../../models/variants";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -9,6 +10,7 @@ import {
   Star,
   ShieldCheck,
   MessageCircle,
+  Truck,
   Heart,
   Minus,
   Plus,
@@ -334,6 +336,44 @@ export function Details({
           <div className="row" ref={purchase}>
             {buy}
           </div>
+          {!preview && !featured && (
+            <div className="purchaseInfo">
+              {p.stock !== 0 && (
+                <div className="purchaseTotal" aria-live="polite">
+                  <span>
+                    Sous-total · {qty} × {label(p)}
+                  </span>
+                  <strong>{money(qty * p.price)}</strong>
+                </div>
+              )}
+              <div>
+                <Truck />
+                <span>
+                  <b>Livraison</b>Les frais et le délai sont à confirmer avec
+                  Miraglow selon votre adresse.
+                </span>
+              </div>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={whatsapp(
+                  "Bonjour Miraglow, j’ai une question sur " +
+                    p.brand +
+                    " " +
+                    p.name +
+                    " (" +
+                    label(p) +
+                    ").",
+                )}
+              >
+                <MessageCircle />
+                <span>
+                  <b>Une question sur ce produit ?</b>Écrire sur WhatsApp
+                </span>
+                <ArrowUpRight />
+              </a>
+            </div>
+          )}
           {(preview || featured) && (
             <Link className="pill" to={"/produit/" + p.id}>
               Voir la fiche complète →

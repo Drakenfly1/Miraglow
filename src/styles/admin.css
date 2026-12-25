@@ -21,8 +21,7 @@
   stroke-width: 1.65;
   flex: none;
 }
-.office
-  :is(button, .primary, .mgLogin a, .actions a, .mgTop div, .promoStudio span) {
+.office :is(button, .primary, .mgLogin a, .actions a, .promoStudio span) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -139,7 +138,6 @@
   margin: auto auto 0;
   margin-top: 0;
 }
-.mgTop,
 .mgTitle,
 .actions,
 .mgLine {
@@ -148,20 +146,6 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-}
-.mgTop {
-  height: 76px;
-  border-bottom: var(--border);
-  font-size: 13px;
-}
-.mgTop i {
-  display: inline-block;
-  background: #4d9649;
-  height: 8px;
-  width: 8px;
-  box-shadow: 0 0 0 4px #dceed8;
-  border-radius: 50%;
-  margin: 0 8px 1px 4px;
 }
 .mgTitle {
   margin: 34px 0 28px;
@@ -468,8 +452,7 @@
     flex-flow: row wrap;
     padding: 14px;
   }
-  .mgShell aside small,
-  .mgTop div:last-child {
+  .mgShell aside small {
     display: none;
   }
   .mgShell aside .mgMark {
@@ -485,9 +468,7 @@
   .mgShell .shopLink {
     margin: 0;
   }
-  .mgTop {
-    height: 48px;
-  }
+
   .mgTitle {
     margin: 18px 0;
   }
@@ -1282,4 +1263,43 @@
 }
 .sales .mgLine b {
   overflow-wrap: anywhere;
+}
+
+.office .fields {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.office .fields :is(label, .actions),
+.office .fields > .pack {
+  margin-top: 0;
+}
+.office .fields label {
+  min-width: 0;
+}
+.office .fields label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.office .fields input[type="checkbox"] {
+  margin: 0;
+}
+.office .fields .pair {
+  gap: 16px;
+}
+@media (max-width: 500px) {
+  .office .fields {
+    gap: 16px;
+  }
+  .office .fields .pair {
+    gap: 12px;
+  }
+  .office .fields .variantEditor {
+    padding: 13px;
+  }
+  .variantEditor > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 7px;
+  }
 }
