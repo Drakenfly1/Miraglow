@@ -1,3 +1,4 @@
+import { logout as signOut } from "../../controllers/auth";
 import { Newsletter } from "./Newsletter";
 import { apiFetch } from "../../api.ts";
 import { OrderAccess, useRegistry } from "./OrderAccess";
@@ -7,13 +8,7 @@ import { Quotes } from "./Quotes";
 import { Merchandising } from "./Merchandising";
 import { Inventory } from "./Inventory";
 import { useEffect, useState } from "react";
-import {
-  Link,
-  NavLink,
-  Navigate,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Link, NavLink, Navigate, useLocation } from "react-router-dom";
 import {
   Mail,
   FileText,
@@ -23,7 +18,6 @@ import {
   ShoppingBag,
   LogOut,
   ArrowUpRight,
-  ArrowRight,
   Users,
   Camera,
   Plus,
@@ -31,8 +25,6 @@ import {
   PanelLeftOpen,
   ChevronRight,
   Activity,
-  Eye,
-  EyeOff,
 } from "lucide-react";
 import { motion } from "motion/react";
 import {
@@ -61,66 +53,6 @@ const brand = (
     Miraglow<sup>✦</sup>
   </div>
 );
-function Login() {
-  const go = useNavigate(),
-    [visible, toggle] = useState(false);
-  return (
-    <div className="office mgLogin">
-      <div>
-        <Link to="/">{brand}</Link>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            sessionStorage.setItem("mg:demo", "1");
-            go("/dashboard", { replace: true });
-          }}
-        >
-          <small>ESPACE DE GESTION</small>
-          <h1>Bon retour</h1>
-          <p>Retrouvez votre boutique Miraglow.</p>
-          <label>
-            Adresse e-mail
-            <input placeholder="vous@miraglow.fr" autoComplete="off" />
-          </label>
-          <label>
-            Mot de passe
-            <div className="password">
-              <input
-                type={visible ? "text" : "password"}
-                placeholder="••••••••"
-                autoComplete="new-password"
-              />
-              <button
-                type="button"
-                aria-label="Afficher ou masquer le mot de passe"
-                onClick={() => toggle(!visible)}
-              >
-                {visible ? <EyeOff /> : <Eye />}
-              </button>
-            </div>
-          </label>
-          <button className="primary">
-            Se connecter <ArrowRight />
-          </button>
-          <p>
-            Mode démo · Cliquez sans saisir d’identifiants. Cet espace n’est pas
-            sécurisé.
-          </p>
-        </form>
-        <Link to="/">
-          Retour à la boutique <ArrowUpRight />
-        </Link>
-      </div>
-      <div className="loginImage">
-        <h2>
-          Toutes les peaux,
-          <br />
-          <em>mille éclats.</em>
-        </h2>
-      </div>
-    </div>
-  );
-}
 function Editor({ item }: { item?: Product }) {
   const [colorsEnabled, enableColors] = useState(!!item?.colors?.length);
   const [options, updateOptions] = useState(item?.formats ?? []);
@@ -530,8 +462,7 @@ function Overview({
   );
 }
 export default function Admin() {
-  const path = useLocation().pathname,
-    go = useNavigate();
+  const path = useLocation().pathname;
   const [compact, collapse] = useState(() => read("compact", false));
   const [, tick] = useState(0),
     refresh = () => tick((n) => n + 1);
@@ -547,23 +478,19 @@ export default function Admin() {
       window.removeEventListener("storage", refresh);
     };
   }, []);
-  const registry = useRegistry(
-    !!sessionStorage.getItem("mg:demo") && path !== "/connexion",
-  );
-  if (!sessionStorage.getItem("mg:demo") || path === "/connexion")
-    return <Login />;
+  const registry = useRegistry(true);
   if (path === "/admin") return <Navigate to="/dashboard" replace />;
   const page = path.split("/")[2],
     id = path.split("/")[3];
   const rows = registry.rows ?? [];
   function logout() {
     registry.lock();
-    sessionStorage.removeItem("mg:demo");
+
     void apiFetch("/api/traffic/logout", {
       method: "POST",
       keepalive: true,
     }).catch(() => {});
-    go("/connexion", { replace: true });
+    void signOut();
   }
   return (
     <div className={"office mgShell" + (compact ? " compact" : "")}>

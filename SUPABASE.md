@@ -25,7 +25,7 @@ Les commandes, devis de moins de 30 jours, abonnés et compteurs par minute sont
 
 ## Publier
 
-La compilation de production utilise déjà https://yjfvtahidllnewpwlkud.supabase.co. Le développement reste sur SQLite. VITE_SUPABASE_URL permet de sélectionner un autre projet. Pour servir Express en production, vider projectUrl dans src/supabase-project.ts avant compilation.
+La compilation de production utilise déjà https://yjfvtahidllnewpwlkud.supabase.co. En développement, les comptes et commandes connectées utilisent Supabase. Les autres routes utilisent SQLite par défaut. Pour tout tester sur Supabase, définir VITE_SUPABASE_URL dans .env.local. VITE_SUPABASE_URL permet de sélectionner un autre projet. Pour servir Express en production, vider projectUrl dans src/supabase-project.ts avant compilation.
 
 Sur House Dev, choisir Drakenfly1/Miraglow, main, dist, activer Application monopage et déployer. Ne publier aucun autre dossier. Le build utilise npm run build.
 
@@ -33,7 +33,7 @@ Sur House Dev, choisir Drakenfly1/Miraglow, main, dist, activer Application mono
 
 Ouvrir la boutique sur un téléphone, préparer une commande test via le bouton WhatsApp et fermer WhatsApp sans envoyer. Depuis un autre appareil, ouvrir /dashboard/commandes et saisir la clé privée dans Commandes. Vérifier que la commande apparaît une fois, puis modifier son statut et recharger. Le clic enregistre une demande à confirmer, sans preuve de paiement ni d’envoi. Vérifier les visites depuis la vue d’ensemble et tester un devis. Dans Supabase, consulter les logs de la fonction en cas d’erreur.
 
-La connexion générale du tableau de bord reste une démonstration. Le catalogue modifié, les photos et les promotions restent locaux au navigateur. Les devis expirés sont purgés lors du prochain dépôt ou de la prochaine consultation. Surveiller les quotas de fonctions, notamment les signaux de présence envoyés toutes les 25 secondes par onglet visible, et prévoir les sauvegardes.
+Le dashboard nécessite un compte administrateur confirmé. Le catalogue modifié, les photos et les promotions restent locaux au navigateur. Les devis expirés sont purgés lors du prochain dépôt ou de la prochaine consultation. Surveiller les quotas de fonctions, notamment les signaux de présence envoyés toutes les 25 secondes par onglet visible, et prévoir les sauvegardes.
 
 ## Numéro WhatsApp partagé
 
@@ -66,7 +66,7 @@ L’éditeur se trouve dans **Dashboard → Newsletter**. Resend assure le trans
 | NEWSLETTER_FROM | Miraglow <lettre@news.example.org> en remplaçant le domaine par celui vérifié |
 | MIRAGLOW_SITE_URL | https://miraglow.sites.housedev.fr ou l’origine HTTPS publique actuelle, sans chemin |
 
-Conserver MIRAGLOW_QUOTES_KEY pour l’administration. L’accès général au dashboard reste une démonstration. Les routes d’envoi vérifient la clé côté serveur.
+Conserver MIRAGLOW_QUOTES_KEY pour l’administration. Le serveur vérifie aussi la session et le rôle administrateur. Les routes d’envoi vérifient la clé côté serveur.
 
 ### Activer
 
@@ -87,3 +87,24 @@ Republier main sur House Dev avec dist et le mode application monopage. Ce mode 
 - Préparer le titre, l’objet, le texte, la palette et le bouton. Le brouillon est local au navigateur. Déverrouiller avec la clé privée puis envoyer un test à sa propre adresse. Le lien de désabonnement du test est une simulation.
 - Après vérification de la liste, des quotas Resend et du rendu, confirmer l’envoi. Garder la page ouverte. Chaque campagne fige sa liste initiale et revérifie les désabonnements avant chaque envoi. Les lots de cinq messages partent individuellement. Pour un envoi interrompu, utiliser Reprendre dans l’historique, sans créer une autre campagne. Attendre une minute si une tentative est encore réservée. Au-delà de 23 heures après une tentative incertaine, la reprise de cette adresse est bloquée pour éviter un doublon. Vérifier les journaux Resend avant intervention.
 - Accepté signifie que Resend a pris le message en charge. Consulter https://resend.com/emails pour les livraisons, rejets et plaintes. La liste ne synchronise pas automatiquement les rejets et plaintes du prestataire.
+
+## Comptes
+
+Depuis le dossier du projet, exécuter `npm ci`, puis `npx supabase db push --remote`. Dans Authentication → Users, créer ou identifier un compte confirmé dont vous contrôlez l’adresse. Copier son UUID et exécuter cette requête dans SQL Editor après avoir remplacé le texte entre apostrophes.
+
+```sql
+insert into miraglow.admins(user_id)
+select id from auth.users
+where id = 'UUID_DU_COMPTE'::uuid and email_confirmed_at is not null
+on conflict do nothing returning user_id;
+```
+
+Vérifier le rôle dans miraglow.admins. Pour le retirer, supprimer uniquement la ligne de cet UUID dans miraglow.admins. Les tables privées sont inaccessibles aux clients directs. La fonction vérifie le jeton auprès de Supabase Auth et contrôle le rôle à chaque appel administratif. Conserver MIRAGLOW_QUOTES_KEY. Déployer la fonction puis reconstruire le site en mode application monopage.
+
+```powershell
+npx supabase functions deploy miraglow --remote=yjfvtahidllnewpwlkud --use-api --no-verify-jwt
+```
+
+Garder la confirmation par e-mail et les redirections exactes /auth/callback et /reinitialisation sur les origines de production et de développement. Ouvrir le lien dans le navigateur qui a lancé la demande (PKCE). Configurer un SMTP personnalisé pour les clients externes et une politique de mot de passe dans Authentication. Pour Google, activer le fournisseur dans Supabase avec un client OAuth Google Web dont la redirection est https://yjfvtahidllnewpwlkud.supabase.co/auth/v1/callback puis compiler avec VITE_GOOGLE_AUTH=true. Aucun secret OAuth dans Vite.
+
+Pour un autre projet, remplacer ensemble VITE_SUPABASE_URL et VITE_SUPABASE_PUBLISHABLE_KEY et vérifier la clé publique de secours de la fonction. Le panier et les favoris sont chargés à l’ouverture de session ou au rechargement. La dernière modification enregistrée pour chaque liste prévaut. Les commandes invitées restent indépendantes. L’inscription à la newsletter est facultative.

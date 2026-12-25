@@ -1,3 +1,13 @@
+import {
+  account,
+  auth,
+  AccountContext,
+  useMember,
+  type Member,
+} from "./controllers/auth";
+import { useState } from "react";
+import { Navigate } from "react-router-dom";
+import Account from "./views/Account";
 import { loadLogos } from "./controllers/logos";
 import { retryOrders } from "./controllers/orders";
 import { Loader } from "./views/components/Loader";
@@ -16,7 +26,54 @@ import { find } from "./models/catalog";
 const Cart = lazy(() => import("./views/Cart"));
 const Admin = lazy(() => import("./views/admin/Admin"));
 export function App() {
-  useEffect(retryOrders, []);
+  const [member, set] = useState<Member | null>();
+  useEffect(() => {
+    let active = true,
+      current: string | undefined;
+    const { data } = auth.onAuthStateChange((_, session) => {
+      const id = session?.user.id || "";
+      if (current === id) return;
+      current = id;
+      if (!session) {
+        set(null);
+        return;
+      }
+      set(undefined);
+      const email = session.user.email || "";
+      setTimeout(() => {
+        if (active && current === id)
+          account(id)
+            .then((info) => {
+              if (active && current === id) set({ ...info, id, email });
+            })
+            .catch(() => {
+              if (active && current === id)
+                set({
+                  id,
+                  email,
+                  orders: [],
+                  subscribed: false,
+                  isAdmin: false,
+                  failed: true,
+                });
+            });
+      }, 0);
+    });
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+  if (member === undefined) return <Loader />;
+  return (
+    <AccountContext.Provider value={member}>
+      <Content key={member?.id || "guest"} />
+    </AccountContext.Provider>
+  );
+}
+function Content() {
+  const member = useMember();
+  useEffect(() => retryOrders(member?.id), [member?.id]);
   useEffect(() => {
     void loadLogos();
     window.addEventListener("focus", loadLogos);
@@ -34,6 +91,12 @@ export function App() {
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
   }, []);
+  if (pathname === "/connexion" || (office && !member?.isAdmin))
+    return member?.isAdmin ? (
+      <Navigate to="/dashboard" replace />
+    ) : (
+      <Account admin />
+    );
   if (office)
     return (
       <Suspense fallback={<Loader />}>
@@ -69,6 +132,12 @@ function Store() {
               </Suspense>
             }
           />
+          <Route path="/compte" element={<Account />} />
+          <Route
+            path="/auth/callback"
+            element={<Navigate to="/compte" replace />}
+          />
+          <Route path="/reinitialisation" element={<Account reset />} />
           <Route path="/" element={<Home />} />
           <Route path="/sur-mesure" element={<Bespoke />} />
           <Route path="/boutique" element={<Catalog />} />

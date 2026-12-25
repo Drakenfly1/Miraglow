@@ -32,9 +32,9 @@ L’option VITE_ORDER_EMAIL, définie avant compilation, ajoute un lien vers le 
 
 Avant une ouverture commerciale, vérifier les références, formats, prix, stocks et droits des visuels. Les illustrations générées sont des approximations. Les 36 références utilisent quatre planches de neuf produits dans public/ (products, dermo, artisan, pharma), indexées par tile de 0 à 35. Les visuels éditoriaux sont dans campaign.webp et editorial.webp. Les logos SVG redessinés dans src/views/components/Brand.tsx sont à valider auprès des marques. Les références artisanales sont des suggestions sans fournisseur confirmé. Prévoir HTTPS, politique de confidentialité, gestion des accès et sauvegardes, traitement des demandes et intégration du paiement et des expéditions. Ne pas exposer le serveur de développement.
 
-## Administration de démonstration
+## Administration et comptes
 
-Ouvrir `/admin` et cliquer sur **Se connecter** sans remplir les champs. La session de démonstration reste dans l’onglet. Aucun mot de passe n’est vérifié ou transmis. Ne pas saisir de vrais identifiants. Sur un hébergement statique, rediriger les routes React vers `index.html`.
+Créer un compte dans `/compte`, confirmer son adresse puis attribuer le rôle dans Supabase selon [le guide](SUPABASE.md#comptes). Ouvrir ensuite `/admin`. Sur un hébergement statique, rediriger les routes React vers `index.html`.
 
 - Dans `/dashboard`, le graphique apparaît dès l’ouverture. « Ce navigateur uniquement » utilise les 20 000 dernières pages vues de la boutique conservées localement sur 367 jours. Les ouvertures du dashboard ne comptent pas. « Tous les visiteurs du site » utilise les agrégats du serveur après saisie de la clé des devis. Une session HTTP-only limitée au trafic dure au maximum huit heures et prend fin à la déconnexion ou au redémarrage du serveur. La production nécessite HTTPS. Les compteurs se rafraîchissent toutes les 15 secondes. Le graphique bascule entre visites et pages vues. Les périodes 1 h, 6 h et 24 h sont glissantes à la minute. Les autres suivent le calendrier de Douala, journée en cours comprise.
 - Pour le domaine hébergé, déployer le serveur Node et le client ensemble, avec `npm run build`, `npm start`, `MIRAGLOW_QUOTES_KEY`, un répertoire `.data` persistant et le routage de `/api` vers ce serveur. Ouvrir le dashboard sur ce même domaine. Un hébergement statique seul ne collecte aucune visite. La collecte commence après déploiement, sans historique rétroactif.
@@ -44,7 +44,7 @@ Ouvrir `/admin` et cliquer sur **Se connecter** sans remplir les champs. La sess
 - `/dashboard/studio` prépare une photo sur fond uni, estime l’axe du produit, puis permet de corriger le cadrage, la perspective et la lumière. Cliquer sur **Utiliser la photo** avant d’enregistrer. L’export PNG fonctionne sans créer de fiche.
 - `/dashboard/commandes` affiche les demandes initiées depuis le panier. Le client doit envoyer le message dans WhatsApp. La clé privée des devis ouvre la liste du serveur. Le vendeur rapproche les références et met à jour les états manuellement. L’export JSON peut contenir des prénoms.
 
-Le catalogue et les réglages restent locaux au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Pour une exploitation multi-utilisateur, prévoir une authentification serveur, un stockage partagé des images. Ne jamais publier une API d’administration ouverte derrière cette connexion de démonstration.
+Le catalogue et les réglages restent locaux au navigateur et à l’origine du site. Ouvrir la boutique dans un second onglet du même navigateur pour tester. Le quota de stockage limite le nombre de photos. Effacer les données du site efface les modifications. Le partage du catalogue entre navigateurs nécessite encore un stockage commun.
 
 ### Détourage local et catalogue
 

@@ -141,13 +141,9 @@ export function Header() {
           <Link className="icon" aria-label="Favoris" to="/favoris">
             <Heart />
           </Link>
-          <button
-            className="icon account"
-            aria-label="Profil"
-            onClick={() => open("profil")}
-          >
+          <Link className="icon account" aria-label="Profil" to="/compte">
             <UserRound />
-          </button>
+          </Link>
           <Link className="icon" aria-label="Panier" to="/panier">
             <ShoppingBag />
             {count > 0 && <sup>{count}</sup>}
@@ -220,10 +216,10 @@ export function Header() {
                     <Heart />
                     Favoris
                   </Link>
-                  <button onClick={() => open("profil")}>
+                  <Link to="/compte">
                     <UserRound />
                     Mon profil
-                  </button>
+                  </Link>
                   {currencyPicker}
                 </div>
               </div>
@@ -368,6 +364,7 @@ export function Footer() {
           </div>
           <div>
             <strong>Mon espace</strong>
+            <Link to="/compte">Mon compte</Link>
             <Link to="/favoris">Mes favoris</Link>
             <Link to="/admin">Administration</Link>
             <Link to="/coffret">Mon coffret</Link>
@@ -409,7 +406,7 @@ function SearchPanel() {
   );
 }
 export function Modal() {
-  const { panel, open, profile, setProfile } = useShop();
+  const { panel, open } = useShop();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (panel) ref.current?.showModal();
@@ -439,28 +436,8 @@ export function Modal() {
         </button>
         {typeof panel === "object" ? (
           <Details p={panel} preview />
-        ) : panel === "recherche" ? (
-          <SearchPanel />
         ) : (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setProfile(
-                String(new FormData(e.currentTarget).get("name")).trim(),
-              );
-              open(null);
-            }}
-          >
-            <h2>Bonjour {profile}</h2>
-            <p>Profil enregistré uniquement sur cet appareil.</p>
-            <input
-              name="name"
-              defaultValue={profile}
-              placeholder="Votre prénom"
-              maxLength={45}
-            />
-            <button className="pill">Enregistrer</button>
-          </form>
+          <SearchPanel />
         )}
       </motion.div>
     </dialog>

@@ -1,3 +1,5 @@
+import { account, useMember } from "./auth";
+import { useRef } from "react";
 import { apiFetch } from "../api.ts";
 import { useNavigate } from "react-router-dom";
 import { decodeLine, lineKey } from "../models/variants";
@@ -11,11 +13,30 @@ import {
   type Currency,
 } from "../models/currency";
 
+let writes: Promise<unknown> = Promise.resolve();
 type Bag = Record<string, number>;
-type Panel = "recherche" | "profil" | Product | null;
+type Panel = "recherche" | Product | null;
 function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
+  const member = useMember();
+  const cloud =
+    member && (key === "panier" || key === "favoris") ? member : null;
+  const last = useRef("");
   const [value, set] = useState<T>(() => {
     try {
+      if (cloud) {
+        const remote = key === "panier" ? cloud.panier : cloud.favoris;
+        const data = parse(remote);
+        last.current = JSON.stringify(data);
+        if (cloud.failed) return data;
+        const guest = parse(
+          JSON.parse(localStorage.getItem("miraglow:" + key) ?? "null"),
+        );
+        return parse(
+          Array.isArray(data) && Array.isArray(guest)
+            ? Array.from(new Set([...data, ...guest]))
+            : { ...data, ...guest },
+        );
+      }
       return parse(
         JSON.parse(localStorage.getItem("miraglow:" + key) ?? "null"),
       );
@@ -25,6 +46,30 @@ function useSaved<T>(key: string, initial: T, parse: (value: unknown) => T) {
   });
   useEffect(() => {
     try {
+      if (cloud) {
+        if (cloud.failed) return;
+        const json = JSON.stringify(value);
+        const guestKey = "miraglow:" + key;
+        const guest = localStorage.getItem(guestKey);
+        const clearGuest = () => {
+          if (guest && localStorage.getItem(guestKey) === guest)
+            localStorage.removeItem(guestKey);
+        };
+        if (last.current === json) {
+          clearGuest();
+          return;
+        }
+        last.current = json;
+        Object.assign(cloud, { [key]: value });
+        writes = writes
+          .then(() => account(cloud.id, { [key]: value }))
+          .then(clearGuest)
+          .catch(() =>
+            alert("Synchronisation impossible. Vérifiez votre connexion."),
+          );
+
+        return;
+      }
       localStorage.setItem("miraglow:" + key, JSON.stringify(value));
     } catch {
       /* Session en mémoire si le stockage est indisponible. */
@@ -86,9 +131,7 @@ function useController() {
   const [favorites, setFavorites] = useSaved<string[]>("favoris", [], (v) =>
     Array.isArray(v) ? v.filter((id) => find(id)) : [],
   );
-  const [profile, setProfile] = useSaved("profil", "", (v) =>
-    typeof v === "string" ? v : "",
-  );
+  const profile = useMember()?.profile?.first || "";
   const [panel, open] = useState<Panel>(null);
   const toggle = (id: string) =>
     setFavorites((current) =>
@@ -142,7 +185,7 @@ function useController() {
     favorites,
     toggle,
     profile,
-    setProfile,
+
     panel,
     open,
   };

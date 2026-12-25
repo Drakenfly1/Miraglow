@@ -1,3 +1,4 @@
+import { useMember } from "../../controllers/auth";
 import { changes } from "../../models/catalog";
 import { submitOrder } from "../../controllers/orders";
 import { useState, useEffect } from "react";
@@ -11,13 +12,14 @@ import {
   type Order,
 } from "../../models/office";
 export function Checkout({ summary }: { summary: string }) {
+  const member = useMember();
   const { profile, lines, total, currency } = useShop();
   const [order, set] = useState<Order>();
   const [sync, state] = useState("sending");
   useEffect(() => {
     if (!order) return;
-    function check() {
-      if (orders().some((o) => o.id === order?.id && !o.pending)) state("sent");
+    function check(e: Event) {
+      if ((e as CustomEvent).detail === order?.id) state("sent");
     }
     window.addEventListener("order-synced", check);
     return () => window.removeEventListener("order-synced", check);
@@ -72,6 +74,7 @@ export function Checkout({ summary }: { summary: string }) {
           id,
           customer,
           pending: true,
+          owner: member?.id,
           message,
           date: Date.now(),
           status: "À confirmer",

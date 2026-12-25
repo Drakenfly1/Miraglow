@@ -1,0 +1,56 @@
+.personal {
+  display: grid;
+  gap: 1.5rem;
+  margin: clamp(2rem, 6vw, 6rem) auto;
+  width: min(92%, 32rem);
+  align-items: start;
+}
+.personal.signed {
+  width: min(92%, 66rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+.personal article,
+.personal form,
+.personal label {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.personal article {
+  padding: clamp(1.4rem, 4vw, 3rem);
+  background: var(--cream);
+  border-radius: var(--round);
+  overflow-wrap: anywhere;
+}
+.personal label {
+  gap: 0.45rem;
+}
+.personal input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  background: white;
+  border: 1px solid #dde4d8;
+  border-radius: 1rem;
+}
+.personal .consent {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.personal img {
+  border-radius: 50%;
+  margin-bottom: 0.5rem;
+}
+.personal summary {
+  cursor: pointer;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+.personal details {
+  border-bottom: 1px solid #d8e2d3;
+  padding: 0.6rem 0;
+}
+.personal [role="status"]:empty {
+  display: none;
+}

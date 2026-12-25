@@ -19,7 +19,7 @@ const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, {
 const key = Deno.env.get("MIRAGLOW_QUOTES_KEY");
 const headers = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "content-type,x-miraglow-key",
+  "Access-Control-Allow-Headers": "content-type,authorization,x-miraglow-key",
   "Access-Control-Allow-Methods": "GET,POST,PATCH,OPTIONS",
   "Cache-Control": "no-store",
 };
@@ -62,13 +62,16 @@ async function handle(req: Request) {
     (await digest(req.headers.get("x-miraglow-key") || "")) ===
       (await digest(key!));
   if (!authorized) {
-    const group = admin
-      ? "admin"
-      : path === "traffic"
+    const group =
+      path === "account"
         ? "traffic"
-        : path === "orders"
-          ? "orders"
-          : "contact";
+        : admin
+          ? "admin"
+          : path === "traffic"
+            ? "traffic"
+            : path === "orders"
+              ? "orders"
+              : "contact";
     const span = group === "contact" ? 600000 : 60000;
     const ip =
       req.headers.get("cf-connecting-ip") ||
@@ -94,12 +97,91 @@ async function handle(req: Request) {
     }
     if (!body || typeof body !== "object") return reply(400);
   }
+  const bearer = req.headers.get("authorization");
+  let uid: string | null = null;
+  if (admin || path === "account" || (path === "orders" && bearer)) {
+    if (!bearer?.startsWith("Bearer ")) return reply(401);
+    const result = await fetch(Deno.env.get("SUPABASE_URL") + "/auth/v1/user", {
+      headers: {
+        authorization: bearer,
+        apikey:
+          Deno.env.get("SUPABASE_ANON_KEY") ||
+          "sb_publishable_-HhizOXaCPNCQy-Rx1E6Ww_t03dWw3Y",
+      },
+    });
+    if (!result.ok) return reply(401);
+    const user = await result.json();
+    if (!user.id || !user.email_confirmed_at || !user.email) return reply(403);
+    uid = user.id;
+    if (admin || path === "account") {
+      const isAdmin = !!(
+        await sql`select 1 from miraglow.admins where user_id=${uid}`
+      ).length;
+      if (admin && !isAdmin) return reply(403);
+      if (path === "account") {
+        const email = user.email.toLowerCase();
+        if (method === "GET") {
+          const [data] =
+            await sql`select profile,panier,favoris from miraglow.profiles where user_id=${uid}`;
+          const subscribed = !!(
+            await sql`select 1 from miraglow.subscribers where email=${email} and unsubscribed_at is null`
+          ).length;
+          const orders =
+            await sql`select payload,status from miraglow.orders where user_id=${uid} order by created desc`;
+          return reply(200, {
+            ...data,
+            isAdmin,
+            subscribed,
+            orders: orders.map((o) => ({ ...o.payload, status: o.status })),
+          });
+        }
+        if (method !== "PATCH") return reply(405);
+        const { profile, panier, favoris, subscribed } = body;
+        if (typeof subscribed === "boolean") {
+          if (subscribed)
+            await sql`insert into miraglow.subscribers(email) values(${email}) on conflict(email) do update set unsubscribed_at=null where miraglow.subscribers.unsubscribed_at is not null`;
+          else
+            await sql`update miraglow.subscribers set unsubscribed_at=now() where email=${email}`;
+        } else if (profile) {
+          const { first, phone, address, avatar } = profile;
+          if (
+            ![first, phone, address, avatar].every(
+              (v) => typeof v === "string",
+            ) ||
+            first.length > 45 ||
+            phone.length > 30 ||
+            address.length > 300 ||
+            (avatar &&
+              !/^data:image\/(jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(avatar))
+          )
+            return reply(400);
+          await sql`insert into miraglow.profiles(user_id,profile) values(${uid},${sql.json({ first, phone, address, avatar })}) on conflict(user_id) do update set profile=excluded.profile`;
+        } else if (
+          Array.isArray(favoris) &&
+          favoris.every((v) => typeof v === "string")
+        ) {
+          await sql`insert into miraglow.profiles(user_id,favoris) values(${uid},${sql.json(favoris)}) on conflict(user_id) do update set favoris=excluded.favoris`;
+        } else if (
+          panier &&
+          typeof panier === "object" &&
+          !Array.isArray(panier) &&
+          Object.values(panier).every(
+            (n) =>
+              typeof n === "number" && Number.isInteger(n) && n > 0 && n <= 99,
+          )
+        ) {
+          await sql`insert into miraglow.profiles(user_id,panier) values(${uid},${sql.json(panier)}) on conflict(user_id) do update set panier=excluded.panier`;
+        } else return reply(400);
+        return reply(204);
+      }
+    }
+  }
   if (method === "POST") {
     if (path === "orders" || path === "admin/orders/import") {
       const order = admin ? historicalOrder(body) : parseOrder(body);
       if (!order) return reply(400);
       const r =
-        await sql`insert into miraglow.orders values(${order.id},${order.date},${order.status},${sql.json(JSON.parse(JSON.stringify(order)))}) on conflict(id) do nothing`;
+        await sql`insert into miraglow.orders(id,created,status,payload,user_id) values(${order.id},${order.date},${order.status},${sql.json(JSON.parse(JSON.stringify(order)))},${admin ? null : uid}) on conflict(id) do nothing`;
       return reply(r.count ? 201 : 200, { id: order.id });
     }
     if (path === "newsletter") {

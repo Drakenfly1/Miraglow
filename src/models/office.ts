@@ -9,6 +9,7 @@ export const states = [
 export interface Order {
   base?: "XAF";
   pending?: boolean;
+  owner?: string;
   unverified?: boolean;
   id: string;
   date: number;

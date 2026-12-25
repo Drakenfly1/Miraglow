@@ -11,26 +11,32 @@ export function submitOrder(order: Order) {
     items: order.items,
     currency: order.currency,
   });
-  const request = apiFetch("/api/orders", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
-    keepalive: true,
-    signal: AbortSignal.timeout?.(15000),
-  })
+  const request = apiFetch(
+    "/api/orders",
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+      signal: AbortSignal.timeout?.(15000),
+    },
+    order.owner,
+  )
     .then(async (response) => {
       if (!response.ok || (await response.json()).id !== order.id) return false;
       try {
         save(
           "orders",
-          orders().map((o) =>
-            o.id === order.id ? { ...o, pending: false } : o,
-          ),
+          orders()
+            .filter((o) => !order.owner || o.id !== order.id)
+            .map((o) => (o.id === order.id ? { ...o, pending: false } : o)),
         );
       } catch {
         /* Le serveur a reçu la commande. */
       }
-      window.dispatchEvent(new Event("order-synced"));
+      window.dispatchEvent(
+        new CustomEvent("order-synced", { detail: order.id }),
+      );
       return true;
     })
     .catch(() => false)
@@ -38,11 +44,11 @@ export function submitOrder(order: Order) {
   active.set(order.id, request);
   return request;
 }
-export function retryOrders() {
+export function retryOrders(owner?: string) {
   function retry() {
     if (navigator.onLine && !document.hidden)
       for (const order of orders()
-        .filter((o) => o.pending)
+        .filter((o) => o.pending && (!o.owner || o.owner === owner))
         .slice(0, 10))
         void submitOrder(order);
   }
