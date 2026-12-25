@@ -1,5 +1,21 @@
+import { useLogos } from "../../controllers/logos";
 import { Link } from "react-router-dom";
 import { labels, byBrand } from "../../models/catalog";
+const files = new Map(
+  Object.entries({
+    CeraVe: "cerave.png",
+    Dior: "dior.svg",
+    Chanel: "chanel-1.svg",
+    NIVEA: "nivea-logo.svg",
+    Dove: "dove.svg",
+    "Johnson’s": "johnson-s.svg",
+    "Giorgio Armani": "giorgio-armani-2.svg",
+    "KIKO Milano": "kiko.svg",
+    "La Roche-Posay": "la-roche-posay-1.svg",
+    Avène: "avene.svg",
+    Eucerin: "eucerin-logo.svg",
+  }),
+);
 const marks: Record<string, React.ReactNode> = {
   Miraglow: (
     <text
@@ -23,16 +39,6 @@ const marks: Record<string, React.ReactNode> = {
       </text>
     </g>
   ),
-  Avène: (
-    <g textAnchor="middle" fill="#d06d50">
-      <text x="100" y="28" fontSize="13" letterSpacing="1">
-        EAU THERMALE
-      </text>
-      <text x="100" y="76" fontFamily="Georgia,serif" fontSize="57">
-        Avène
-      </text>
-    </g>
-  ),
   Vichy: (
     <g textAnchor="middle">
       <text x="100" y="60" letterSpacing="7" fontSize="42">
@@ -42,34 +48,6 @@ const marks: Record<string, React.ReactNode> = {
         LABORATOIRES
       </text>
     </g>
-  ),
-  Eucerin: (
-    <>
-      <text
-        x="100"
-        y="55"
-        textAnchor="middle"
-        fill="#17243c"
-        fontSize="44"
-        fontWeight="bold"
-        letterSpacing="-2"
-      >
-        Eucerin
-      </text>
-      <path d="M31 61h138l-69 16Z" fill="#b30621" />
-    </>
-  ),
-
-  CeraVe: (
-    <>
-      <path fill="#0385c7" d="M106 6L195 53 106 94Z" />
-      <text x="8" y="66" fontSize="48" fill="#163954" letterSpacing="-3">
-        Cera
-      </text>
-      <text x="105" y="66" fontSize="47" letterSpacing="-4" fill="white">
-        Ve
-      </text>
-    </>
   ),
   medicube: (
     <>
@@ -93,23 +71,6 @@ const marks: Record<string, React.ReactNode> = {
       </text>
       <text x="101" y="72" textAnchor="middle" fontSize="12" letterSpacing="4">
         COLLECTION
-      </text>
-    </>
-  ),
-  "La Roche-Posay": (
-    <>
-      <path fill="#00a4e4" d="M78 1h44v42H78z" />
-      <text
-        x="100"
-        y="69"
-        textAnchor="middle"
-        fontSize="23"
-        letterSpacing="-.8"
-      >
-        LA ROCHE-POSAY
-      </text>
-      <text x="100" y="81" textAnchor="middle" fontSize="8.6">
-        LABORATOIRE DERMATOLOGIQUE
       </text>
     </>
   ),
@@ -150,6 +111,17 @@ const marks: Record<string, React.ReactNode> = {
   ),
 };
 export function Brand({ name }: { name: string }) {
+  const custom = useLogos().get(name);
+  const file = files.get(name);
+  if (custom || file)
+    return (
+      <img
+        className="wordmark"
+        alt={name}
+        src={custom ?? "/brands/" + file}
+        data-brand={custom ? undefined : name}
+      />
+    );
   return (
     <svg
       className="wordmark"
@@ -178,7 +150,7 @@ export function BrandList() {
       <h2>Nos marques</h2>
       <div className="logos">
         {labels.map((b) => (
-          <Link key={b} to={byBrand(b)}>
+          <Link key={b} to={byBrand(b)} title={b}>
             <Brand name={b} />
           </Link>
         ))}

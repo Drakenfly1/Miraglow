@@ -1,3 +1,4 @@
+import { BrandEditor } from "./BrandEditor";
 import { apiFetch } from "../../api";
 import { international } from "../../models/quotes";
 import { contactPhone } from "../../controllers/contact";
@@ -30,6 +31,7 @@ export function Merchandising() {
   return (
     <>
       <Contact />
+      <BrandEditor />
       <form
         className="surface merch"
         onSubmit={(e) => {

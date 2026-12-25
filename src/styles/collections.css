@@ -757,3 +757,54 @@ main {
   margin-top: 6px;
   background: white;
 }
+img.wordmark {
+  aspect-ratio: 2;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+img.wordmark:is(
+    [data-brand="KIKO Milano"],
+    [data-brand="Johnson’s"],
+    [data-brand="Chanel"],
+    [data-brand="Avène"],
+    [data-brand="Dove"],
+    [data-brand="Dior"]
+  ) {
+  object-fit: cover;
+}
+.logos a {
+  min-width: 0;
+  overflow: hidden;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+.logos a:hover img.wordmark,
+.ribbon a:hover img.wordmark {
+  transform: scale(1.07);
+}
+.brandIndex a {
+  display: grid;
+  place-items: center;
+  background: white;
+  border-radius: 12px;
+  padding: 3px;
+  min-width: 0;
+}
+.brandIndex .wordmark {
+  width: min(100%, 6rem);
+}
+.brandEditor {
+  margin-bottom: 20px;
+}
+.brandSample {
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+  border-radius: 18px;
+  min-width: 0;
+}
+.brandEditor button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

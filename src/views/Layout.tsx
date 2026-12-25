@@ -1,3 +1,4 @@
+import { Brand } from "./components/Brand";
 import { audiences } from "../models/extension";
 import { Subscribe } from "./components/Showcase";
 import { currencies, isCurrency, rates } from "../models/currency";
@@ -152,8 +153,8 @@ export function Header() {
                   {[...brands]
                     .sort((a, b) => a.localeCompare(b, "fr"))
                     .map((b) => (
-                      <Link key={b} to={byBrand(b)}>
-                        {b}
+                      <Link key={b} to={byBrand(b)} title={b}>
+                        <Brand name={b} />
                       </Link>
                     ))}
                 </div>

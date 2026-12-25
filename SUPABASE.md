@@ -40,3 +40,11 @@ La connexion générale du tableau de bord reste une démonstration. Le catalogu
 Déployer la migration de contact avec `npx supabase db push --remote`, puis la fonction avec `npx supabase functions deploy miraglow --remote=yjfvtahidllnewpwlkud --use-api --no-verify-jwt`, puis le site avec le mode application monopage activé pour /whatsapp.
 
 Le numéro initial est +237657979006. Pour reprendre un ancien réglage local, le saisir dans Vitrine & contact avec la clé privée des devis. Le numéro public est relu à chaque ouverture de WhatsApp. Les réponses aux devis restent adressées au client. SQLite en développement est indépendant de Supabase en production.
+
+## Logos des marques
+
+Appliquer la migration brand_logos avec `npx supabase db push --remote` puis déployer la fonction avec `npx supabase functions deploy miraglow --remote=yjfvtahidllnewpwlkud --use-api --no-verify-jwt` avant de republier le site.
+
+Dans Vitrine & contact, sélectionner la marque, importer un logo autorisé en PNG, WebP ou JPEG et valider avec la clé administrateur. Le logo est redimensionné dans le navigateur et stocké en base. Les logos publiés remplacent les fichiers intégrés au chargement du site et au retour dans l’onglet. Pour supprimer une personnalisation, sélectionner la marque sans importer de fichier et utiliser le bouton de rétablissement.
+
+Les dix fichiers SVG de public/brands proviennent de [detain/svg-logos](https://github.com/detain/svg-logos/tree/b02ee1ac30c7ff4757278337c95588b01ed0954b/svg), dans le dossier de leur initiale. Le PNG CeraVe provient de [Mun-eerah](https://github.com/Mun-eerah/skincare-e-commerce-landing-page/blob/HEAD/images/ceraveLogo.png). Ces visuels de tiers peuvent représenter des versions antérieures. Les marques restent la propriété de leurs titulaires.

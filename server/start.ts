@@ -1,3 +1,4 @@
+import { validLogo } from "./brand-validation.ts";
 import {
   historicalOrder,
   initOrders,
@@ -125,6 +126,7 @@ app.post("/api/traffic/logout", (req, res) => {
 app.use(
   [
     "/api/admin/contact",
+    "/api/admin/logos",
     "/api/admin/quotes",
     "/api/admin/traffic",
     "/api/admin/orders",
@@ -184,6 +186,29 @@ app.patch("/api/admin/contact", express.json({ limit: "1kb" }), (req, res) => {
   }
   db.prepare("UPDATE contact SET phone=? WHERE id=1").run(phone);
   res.json({ phone });
+});
+db.exec(
+  "CREATE TABLE IF NOT EXISTS brand_logos(brand TEXT PRIMARY KEY, image TEXT NOT NULL)",
+);
+app.get("/api/logos", (_, res) => {
+  res
+    .set("Cache-Control", "no-store")
+    .json(db.prepare("SELECT brand,image FROM brand_logos").all());
+});
+app.patch("/api/admin/logos", express.json({ limit: "64kb" }), (req, res) => {
+  const { brand, image } = req.body ?? {};
+  if (!validLogo(brand, image)) {
+    res.sendStatus(400);
+    return;
+  }
+  if (image === null)
+    db.prepare("DELETE FROM brand_logos WHERE brand=?").run(brand);
+  else
+    db.prepare("INSERT OR REPLACE INTO brand_logos VALUES (?,?)").run(
+      brand,
+      image,
+    );
+  res.sendStatus(204);
 });
 initOrders(db);
 app.post(

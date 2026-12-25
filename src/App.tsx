@@ -1,3 +1,4 @@
+import { loadLogos } from "./controllers/logos";
 import { retryOrders } from "./controllers/orders";
 import { Loader } from "./views/components/Loader";
 import { Bespoke } from "./views/components/Universes";
@@ -16,6 +17,11 @@ const Cart = lazy(() => import("./views/Cart"));
 const Admin = lazy(() => import("./views/admin/Admin"));
 export function App() {
   useEffect(retryOrders, []);
+  useEffect(() => {
+    void loadLogos();
+    window.addEventListener("focus", loadLogos);
+    return () => window.removeEventListener("focus", loadLogos);
+  }, []);
   const { pathname } = useLocation();
   const office = /^\/(admin|dashboard|connexion)(\/|$)/.test(pathname);
   useEffect(() => {

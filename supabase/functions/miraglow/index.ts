@@ -1,3 +1,4 @@
+import { validLogo } from "../../../server/brand-validation.ts";
 import postgres from "npm:postgres@3.4.7";
 import {
   parseOrder,
@@ -41,6 +42,8 @@ async function handle(req: Request) {
     "",
   );
   const now = Date.now();
+  if (method === "GET" && path === "logos")
+    return reply(200, await sql`select brand,image from miraglow.brand_logos`);
   if (method === "GET" && path === "contact") {
     const [contact] =
       await sql`select phone from miraglow.contact where singleton`;
@@ -139,6 +142,15 @@ async function handle(req: Request) {
     }
   }
   if (!authorized) return reply(404);
+  if (method === "PATCH" && path === "admin/logos") {
+    const { brand, image } = body;
+    if (!validLogo(brand, image)) return reply(400);
+    if (image === null)
+      await sql`delete from miraglow.brand_logos where brand=${brand}`;
+    else
+      await sql`insert into miraglow.brand_logos values (${brand},${image}) on conflict(brand) do update set image=excluded.image`;
+    return reply(204);
+  }
   if (method === "PATCH" && path === "admin/contact") {
     const phone = typeof body.phone === "string" && international(body.phone);
     if (!phone) return reply(400);
