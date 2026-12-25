@@ -26,6 +26,11 @@ import { find } from "./models/catalog";
 const Cart = lazy(() => import("./views/Cart"));
 const Admin = lazy(() => import("./views/admin/Admin"));
 export function App() {
+  const { pathname } = useLocation();
+  const [verified, setVerified] = useState("");
+  useEffect(() => {
+    if (!/^\/(admin|dashboard|connexion)(\/|$)/.test(pathname)) setVerified("");
+  }, [pathname]);
   const [member, set] = useState<Member | null>();
   useEffect(() => {
     let active = true,
@@ -34,6 +39,7 @@ export function App() {
       const id = session?.user.id || "";
       if (current === id) return;
       current = id;
+      setVerified("");
       if (!session) {
         set(null);
         return;
@@ -67,11 +73,21 @@ export function App() {
   if (member === undefined) return <Loader />;
   return (
     <AccountContext.Provider value={member}>
-      <Content key={member?.id || "guest"} />
+      <Content
+        verified={verified}
+        onLogin={setVerified}
+        key={member?.id || "guest"}
+      />
     </AccountContext.Provider>
   );
 }
-function Content() {
+function Content({
+  verified,
+  onLogin,
+}: {
+  verified: string;
+  onLogin: (id: string) => void;
+}) {
   const member = useMember();
   useEffect(() => retryOrders(member?.id), [member?.id]);
   useEffect(() => {
@@ -91,18 +107,20 @@ function Content() {
     window.addEventListener("storage", refresh);
     return () => window.removeEventListener("storage", refresh);
   }, []);
-  if (pathname === "/connexion" || (office && !member?.isAdmin))
-    return member?.isAdmin ? (
-      <Navigate to="/dashboard" replace />
-    ) : (
-      <Account admin />
-    );
-  if (office)
+  if (office) {
+    if (!member || verified !== member.id)
+      return <Account key="admin" admin onLogin={onLogin} />;
+    if (!member.isAdmin) return <Account admin />;
+    if (pathname.startsWith("/connexion"))
+      return <Navigate to="/dashboard" replace />;
     return (
       <Suspense fallback={<Loader />}>
         <Admin />
       </Suspense>
     );
+  }
+  if (pathname === "/compte" && !member) return <Account />;
+  if (pathname === "/reinitialisation") return <Account reset />;
   return <Store />;
 }
 function Store() {
@@ -137,7 +155,7 @@ function Store() {
             path="/auth/callback"
             element={<Navigate to="/compte" replace />}
           />
-          <Route path="/reinitialisation" element={<Account reset />} />
+
           <Route path="/" element={<Home />} />
           <Route path="/sur-mesure" element={<Bespoke />} />
           <Route path="/boutique" element={<Catalog />} />

@@ -28,7 +28,15 @@ async function thumbnail(file: File) {
 }
 
 const LoginFrame = lazy(() => import("./admin/LoginFrame"));
-export default function Account({ admin = false, reset = false }) {
+export default function Account({
+  admin = false,
+  reset = false,
+  onLogin,
+}: {
+  admin?: boolean;
+  reset?: boolean;
+  onLogin?: (id: string) => void;
+}) {
   const member = useMember();
   const [visible, toggle] = useState(false);
   const [mode, choose] = useState(
@@ -73,37 +81,44 @@ export default function Account({ admin = false, reset = false }) {
   );
   if (reset && !member)
     return (
-      <section className="personal">
-        <article>
-          <h1>Lien invalide ou expiré</h1>
-          <Link to="/compte">Demander un nouveau lien</Link>
-        </article>
-      </section>
+      <LoginFrame>
+        <h1>Lien invalide ou expiré</h1>
+        <Link to="/compte">Demander un nouveau lien</Link>
+      </LoginFrame>
     );
-  if (!member || reset) {
-    const content = (
-      <>
-        {" "}
+  if (!member || reset || onLogin) {
+    return (
+      <LoginFrame>
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            if (busy || !e.currentTarget.reportValidity()) return;
             const data = new FormData(e.currentTarget);
             const email = String(data.get("email")).trim(),
-              password = String(data.get("password"));
+              password = String(data.get("password") ?? "");
+            if ((!reset && !email) || (!forgot && !password.trim())) {
+              say("Remplissez les champs obligatoires.");
+              return;
+            }
             void run(async () => {
-              const { error } = reset
-                ? await auth.updateUser({ password })
-                : forgot
-                  ? await auth.resetPasswordForEmail(email, {
-                      redirectTo: location.origin + "/reinitialisation",
-                    })
-                  : signup
-                    ? await auth.signUp({
+              const login =
+                !reset && !forgot && !signup
+                  ? await auth.signInWithPassword({ email, password })
+                  : null;
+              const result =
+                login ??
+                (reset
+                  ? await auth.updateUser({ password })
+                  : forgot
+                    ? await auth.resetPasswordForEmail(email, {
+                        redirectTo: location.origin + "/reinitialisation",
+                      })
+                    : await auth.signUp({
                         email,
                         password,
                         options: { emailRedirectTo: redirectTo },
-                      })
-                    : await auth.signInWithPassword({ email, password });
+                      }));
+              const { error } = result;
               if (error) {
                 say(
                   error.status === 429
@@ -114,6 +129,7 @@ export default function Account({ admin = false, reset = false }) {
                 );
                 return;
               }
+              if (login?.data.session) onLogin?.(login.data.session.user.id);
               if (reset) location.replace("/compte");
               else if (forgot || signup)
                 say(
@@ -122,12 +138,14 @@ export default function Account({ admin = false, reset = false }) {
             });
           }}
         >
-          {admin && (
-            <>
-              <small>ESPACE DE GESTION</small>
-              <h1>{forgot ? mode : "Bon retour"}</h1>
-              {!forgot && <p>Retrouvez votre boutique Miraglow.</p>}
-            </>
+          <small>{admin ? "ESPACE DE GESTION" : "MON ESPACE MIRAGLOW"}</small>
+          <h1>{forgot || signup || reset ? mode : "Bon retour"}</h1>
+          {!forgot && !signup && !reset && (
+            <p>
+              {admin
+                ? "Retrouvez votre boutique Miraglow."
+                : "Retrouvez vos favoris et vos commandes."}
+            </p>
           )}
           {!reset && (
             <label>
@@ -141,16 +159,21 @@ export default function Account({ admin = false, reset = false }) {
               />
             </label>
           )}
-          {admin && !forgot ? (
+          {!forgot && (
             <>
-              <label htmlFor="adminPassword">Mot de passe</label>
+              <label htmlFor="authPassword">
+                {reset ? "Nouveau mot de passe" : "Mot de passe"}
+              </label>
               <div className="password">
                 <input
-                  id="adminPassword"
+                  id="authPassword"
                   type={visible ? "text" : "password"}
                   name="password"
                   required
-                  autoComplete="current-password"
+                  minLength={signup || reset ? 10 : 1}
+                  autoComplete={
+                    signup || reset ? "new-password" : "current-password"
+                  }
                   placeholder="••••••••"
                 />
                 <button
@@ -165,33 +188,18 @@ export default function Account({ admin = false, reset = false }) {
                   {visible ? <EyeOff /> : <Eye />}
                 </button>
               </div>
+              {(signup || reset) && <p>10 caractères minimum</p>}
             </>
-          ) : (
-            !forgot && (
-              <label>
-                {reset ? "Nouveau mot de passe" : "Mot de passe"}
-                <input
-                  name="password"
-                  type="password"
-                  autoComplete={
-                    signup || reset ? "new-password" : "current-password"
-                  }
-                  required
-                  minLength={signup || reset ? 10 : 1}
-                />
-                {(signup || reset) && <small>10 caractères minimum</small>}
-              </label>
-            )
           )}
-          <button className={admin ? "primary" : "pill dark"} disabled={busy}>
+          <button type="submit" className="primary" disabled={busy}>
             {forgot ? "Recevoir le lien" : mode}
-            {admin && <ArrowRight />}
+            <ArrowRight />
           </button>
           {status}
         </form>
         {!reset && (
           <>
-            {import.meta.env.VITE_GOOGLE_AUTH === "true" && (
+            {!admin && import.meta.env.VITE_GOOGLE_AUTH === "true" && (
               <button
                 className="pill"
                 onClick={() =>
@@ -226,17 +234,7 @@ export default function Account({ admin = false, reset = false }) {
               ))}
           </>
         )}
-      </>
-    );
-    if (admin) return <LoginFrame>{content}</LoginFrame>;
-    return (
-      <section className="personal">
-        <article>
-          <Link to="/">Miraglow ✦</Link>
-          <h1>{mode}</h1>
-          {content}
-        </article>
-      </section>
+      </LoginFrame>
     );
   }
   if (member.failed || admin)
