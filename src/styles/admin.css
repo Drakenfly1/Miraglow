@@ -376,7 +376,7 @@
   align-items: start;
   padding: 3vw 7vw;
 }
-.mgLogin form {
+.mgLogin .loginContent {
   margin: 54px auto;
   max-width: 410px;
   width: 100%;
@@ -1302,4 +1302,14 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 7px;
   }
+}
+.mgLogin .loginContent > button {
+  margin-top: 14px;
+}
+.mgLogin [role="status"]:not(:empty) {
+  display: block;
+  margin-top: 1rem;
+}
+.mgLogin .loginContent h1 {
+  font-size: clamp(2rem, 4vw, 48px);
 }

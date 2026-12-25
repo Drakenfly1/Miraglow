@@ -1,3 +1,5 @@
+import { lazy } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { account, auth, logout, useMember } from "../controllers/auth";
@@ -25,8 +27,10 @@ async function thumbnail(file: File) {
   return c.toDataURL("image/jpeg", 0.8);
 }
 
+const LoginFrame = lazy(() => import("./admin/LoginFrame"));
 export default function Account({ admin = false, reset = false }) {
   const member = useMember();
+  const [visible, toggle] = useState(false);
   const [mode, choose] = useState(
     reset ? "Modifier le mot de passe" : "Se connecter",
   );
@@ -76,62 +80,94 @@ export default function Account({ admin = false, reset = false }) {
         </article>
       </section>
     );
-  if (!member || reset)
-    return (
-      <section className="personal">
-        <article>
-          <Link to="/">Miraglow ✦</Link>
-          <h1>{admin ? "Administration" : mode}</h1>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const data = new FormData(e.currentTarget);
-              const email = String(data.get("email")).trim(),
-                password = String(data.get("password"));
-              void run(async () => {
-                const { error } = reset
-                  ? await auth.updateUser({ password })
-                  : forgot
-                    ? await auth.resetPasswordForEmail(email, {
-                        redirectTo: location.origin + "/reinitialisation",
+  if (!member || reset) {
+    const content = (
+      <>
+        {" "}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const data = new FormData(e.currentTarget);
+            const email = String(data.get("email")).trim(),
+              password = String(data.get("password"));
+            void run(async () => {
+              const { error } = reset
+                ? await auth.updateUser({ password })
+                : forgot
+                  ? await auth.resetPasswordForEmail(email, {
+                      redirectTo: location.origin + "/reinitialisation",
+                    })
+                  : signup
+                    ? await auth.signUp({
+                        email,
+                        password,
+                        options: { emailRedirectTo: redirectTo },
                       })
-                    : signup
-                      ? await auth.signUp({
-                          email,
-                          password,
-                          options: { emailRedirectTo: redirectTo },
-                        })
-                      : await auth.signInWithPassword({ email, password });
-                if (error) {
-                  say(
-                    error.status === 429
-                      ? "Trop de tentatives. Réessayez plus tard."
-                      : error.code === "weak_password"
-                        ? "Choisissez un mot de passe plus robuste."
-                        : "Vérifiez vos identifiants et la confirmation de votre adresse e-mail.",
-                  );
-                  return;
-                }
-                if (reset) location.replace("/compte");
-                else if (forgot || signup)
-                  say(
-                    "Consultez votre messagerie et ouvrez le lien dans ce même navigateur.",
-                  );
-              });
-            }}
-          >
-            {!reset && (
-              <label>
-                Adresse e-mail
+                    : await auth.signInWithPassword({ email, password });
+              if (error) {
+                say(
+                  error.status === 429
+                    ? "Trop de tentatives. Réessayez plus tard."
+                    : error.code === "weak_password"
+                      ? "Choisissez un mot de passe plus robuste."
+                      : "Vérifiez vos identifiants et la confirmation de votre adresse e-mail.",
+                );
+                return;
+              }
+              if (reset) location.replace("/compte");
+              else if (forgot || signup)
+                say(
+                  "Consultez votre messagerie et ouvrez le lien dans ce même navigateur.",
+                );
+            });
+          }}
+        >
+          {admin && (
+            <>
+              <small>ESPACE DE GESTION</small>
+              <h1>{forgot ? mode : "Bon retour"}</h1>
+              {!forgot && <p>Retrouvez votre boutique Miraglow.</p>}
+            </>
+          )}
+          {!reset && (
+            <label>
+              Adresse e-mail
+              <input
+                type="email"
+                placeholder={admin ? "vous@miraglow.fr" : undefined}
+                name="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+          )}
+          {admin && !forgot ? (
+            <>
+              <label htmlFor="adminPassword">Mot de passe</label>
+              <div className="password">
                 <input
-                  type="email"
-                  name="email"
-                  autoComplete="email"
+                  id="adminPassword"
+                  type={visible ? "text" : "password"}
+                  name="password"
                   required
+                  autoComplete="current-password"
+                  placeholder="••••••••"
                 />
-              </label>
-            )}
-            {!forgot && (
+                <button
+                  type="button"
+                  aria-label={
+                    visible
+                      ? "Masquer le mot de passe"
+                      : "Afficher le mot de passe"
+                  }
+                  onClick={() => toggle(!visible)}
+                >
+                  {visible ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+            </>
+          ) : (
+            !forgot && (
               <label>
                 {reset ? "Nouveau mot de passe" : "Mot de passe"}
                 <input
@@ -145,51 +181,64 @@ export default function Account({ admin = false, reset = false }) {
                 />
                 {(signup || reset) && <small>10 caractères minimum</small>}
               </label>
-            )}
-            <button className="pill dark" disabled={busy}>
-              {forgot ? "Recevoir le lien" : mode}
-            </button>
-            {status}
-          </form>
-          {!reset && (
-            <>
-              {import.meta.env.VITE_GOOGLE_AUTH === "true" && (
-                <button
-                  className="pill"
-                  onClick={() =>
-                    run(async () => {
-                      const { error } = await auth.signInWithOAuth({
-                        provider: "google",
-                        options: { redirectTo },
-                      });
-                      if (error) throw error;
-                    })
-                  }
-                >
-                  Continuer avec Google
-                </button>
-              )}
-              {["Se connecter", "Créer un compte", "Mot de passe oublié"]
-                .filter(
-                  (item) =>
-                    item !== mode && (!admin || item !== "Créer un compte"),
-                )
-                .map((item) => (
-                  <button
-                    key={item}
-                    onClick={() => {
-                      choose(item);
-                      say("");
-                    }}
-                  >
-                    {item}
-                  </button>
-                ))}
-            </>
+            )
           )}
+          <button className={admin ? "primary" : "pill dark"} disabled={busy}>
+            {forgot ? "Recevoir le lien" : mode}
+            {admin && <ArrowRight />}
+          </button>
+          {status}
+        </form>
+        {!reset && (
+          <>
+            {import.meta.env.VITE_GOOGLE_AUTH === "true" && (
+              <button
+                className="pill"
+                onClick={() =>
+                  run(async () => {
+                    const { error } = await auth.signInWithOAuth({
+                      provider: "google",
+                      options: { redirectTo },
+                    });
+                    if (error) throw error;
+                  })
+                }
+              >
+                Continuer avec Google
+              </button>
+            )}
+            {["Se connecter", "Créer un compte", "Mot de passe oublié"]
+              .filter(
+                (item) =>
+                  item !== mode && (!admin || item !== "Créer un compte"),
+              )
+              .map((item) => (
+                <button
+                  key={item}
+                  onClick={() => {
+                    toggle(false);
+                    choose(item);
+                    say("");
+                  }}
+                >
+                  {item}
+                </button>
+              ))}
+          </>
+        )}
+      </>
+    );
+    if (admin) return <LoginFrame>{content}</LoginFrame>;
+    return (
+      <section className="personal">
+        <article>
+          <Link to="/">Miraglow ✦</Link>
+          <h1>{mode}</h1>
+          {content}
         </article>
       </section>
     );
+  }
   if (member.failed || admin)
     return (
       <section className="personal">
