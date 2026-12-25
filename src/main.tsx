@@ -1,3 +1,4 @@
+import { Unsubscribe } from "./views/components/Unsubscribe";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
@@ -19,7 +20,13 @@ createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <MotionConfig reducedMotion="user">
       <Suspense fallback={<Loader />}>
-        {location.pathname === "/whatsapp" ? <WhatsApp /> : <App />}
+        {location.pathname === "/desabonnement" ? (
+          <Unsubscribe />
+        ) : location.pathname === "/whatsapp" ? (
+          <WhatsApp />
+        ) : (
+          <App />
+        )}
       </Suspense>
     </MotionConfig>
   </BrowserRouter>,

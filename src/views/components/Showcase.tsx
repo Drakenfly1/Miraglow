@@ -32,7 +32,7 @@ export function Subscribe() {
           });
           if (!r.ok || r.status !== 201) throw Error();
           form.reset();
-          set("Inscription enregistrée.");
+          set("Demande enregistrée. Un désabonnement antérieur reste valable.");
         } catch {
           set("Inscription impossible. Réessayez plus tard.");
         }
@@ -52,7 +52,8 @@ export function Subscribe() {
         </button>
       </div>
       <small role="status">
-        {status || "Je souhaite recevoir les nouveautés Miraglow par e-mail."}
+        {status ||
+          "Je souhaite recevoir les nouveautés Miraglow par e-mail. Désabonnement à tout moment."}
       </small>
     </form>
   );

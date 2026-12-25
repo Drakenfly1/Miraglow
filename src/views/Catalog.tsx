@@ -50,6 +50,7 @@ export function Catalog() {
   const limit = Number(read("maxXaf") || ceiling);
   const pool = match(read("q")).filter(
     (p) =>
+      (!read("nouveautes") || p.fresh) &&
       suits(p, read("univers")) &&
       (!read("gamme") || family(p) === read("gamme")) &&
       formats(p).some((f) => f.price <= limit),
@@ -82,9 +83,28 @@ export function Catalog() {
       <h1>
         {read("marque") ||
           read("categorie") ||
-          (read("univers") ? "Univers " + read("univers") : "La boutique")}
+          (read("nouveautes")
+            ? "Nouveautés"
+            : read("univers")
+              ? "Univers " + read("univers")
+              : "La boutique")}
       </h1>
       <div className="worldTabs">
+        <button
+          aria-pressed={!!read("nouveautes")}
+          onClick={() => {
+            const next = new URLSearchParams(params);
+            if (read("nouveautes")) next.delete("nouveautes");
+            else {
+              next.set("nouveautes", "1");
+              next.delete("marque");
+              next.delete("categorie");
+            }
+            set(next);
+          }}
+        >
+          Nouveautés
+        </button>
         {["", ...audiences].map((a) => (
           <button
             key={a}

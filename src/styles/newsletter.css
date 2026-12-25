@@ -1,0 +1,49 @@
+.letterDesk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.letterDesk .letterUnlock {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.letterDesk .letterUnlock label {
+  margin: 0;
+  flex: 1 1 210px;
+  min-width: 0;
+}
+.letterDesk textarea {
+  border-radius: 22px !important;
+  resize: vertical;
+}
+.letterDesk .editGrid :is(form, button.primary),
+.letterDesk p:not(:empty),
+.letterDesk section:last-child .actions {
+  margin-top: 18px;
+}
+.letterDesk button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.letterDesk .surface label {
+  min-width: 0;
+}
+.letterPreview h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.letterPreview iframe {
+  width: 100%;
+  height: 570px;
+  border: 0;
+  border-radius: 18px;
+  margin-top: 15px;
+}
+.letterDesk section:last-child .actions {
+  padding-top: 14px;
+  border-top: var(--border);
+}

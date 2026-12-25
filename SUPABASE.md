@@ -48,3 +48,42 @@ Appliquer la migration brand_logos avec `npx supabase db push --remote` puis dé
 Dans Vitrine & contact, sélectionner la marque, importer un logo autorisé en PNG, WebP ou JPEG et valider avec la clé administrateur. Le logo est redimensionné dans le navigateur et stocké en base. Les logos publiés remplacent les fichiers intégrés au chargement du site et au retour dans l’onglet. Pour supprimer une personnalisation, sélectionner la marque sans importer de fichier et utiliser le bouton de rétablissement.
 
 Les dix fichiers SVG de public/brands proviennent de [detain/svg-logos](https://github.com/detain/svg-logos/tree/b02ee1ac30c7ff4757278337c95588b01ed0954b/svg), dans le dossier de leur initiale. Le PNG CeraVe provient de [Mun-eerah](https://github.com/Mun-eerah/skincare-e-commerce-landing-page/blob/HEAD/images/ceraveLogo.png). Ces visuels de tiers peuvent représenter des versions antérieures. Les marques restent la propriété de leurs titulaires.
+
+## La lettre Miraglow
+
+L’éditeur se trouve dans **Dashboard → Newsletter**. Resend assure le transport des messages. Il n’est pas nécessaire de lui importer la liste des abonnés.
+
+### Configurer l’expéditeur
+
+1. Créer un compte sur https://resend.com et ouvrir https://resend.com/domains. Ajouter un domaine ou sous-domaine dont vous contrôlez les DNS. L’adresse de la boutique peut rester sur House Dev. Son sous-domaine gratuit ne suffit que si l’hébergeur vous permet d’y ajouter les enregistrements requis.
+2. Copier chez le gestionnaire DNS les enregistrements indiqués par Resend pour l’envoi, notamment SPF et DKIM. Attendre le statut Verified. Éviter de remplacer les enregistrements de réception du courrier existant.
+3. Dans https://resend.com/api-keys, créer une clé limitée à l’envoi pour ce domaine. Pour un premier test sans domaine vérifié, utiliser onboarding@resend.dev avec l’adresse du propriétaire du compte Resend comme unique destinataire.
+4. Dans Supabase → Edge Functions → Secrets, ajouter les paramètres suivants. Ne jamais mettre les secrets dans Git, les variables VITE ou le navigateur.
+
+| Nom | Valeur |
+|---|---|
+| RESEND_API_KEY | Clé d’envoi Resend |
+| NEWSLETTER_FROM | Miraglow <lettre@news.example.org> en remplaçant le domaine par celui vérifié |
+| MIRAGLOW_SITE_URL | https://miraglow.sites.housedev.fr ou l’origine HTTPS publique actuelle, sans chemin |
+
+Conserver MIRAGLOW_QUOTES_KEY pour l’administration. L’accès général au dashboard reste une démonstration. Les routes d’envoi vérifient la clé côté serveur.
+
+### Activer
+
+Depuis le projet lié, exécuter dans cet ordre.
+
+```powershell
+git pull origin main
+npx supabase db push --remote
+npx supabase functions deploy miraglow --remote=yjfvtahidllnewpwlkud --use-api --no-verify-jwt
+```
+
+Republier main sur House Dev avec dist et le mode application monopage. Ce mode est nécessaire pour /desabonnement et /boutique. Les envois utilisent Supabase en production. Le serveur de développement SQLite ne simule pas la livraison. Pour vérifier l’éditeur localement, utiliser la prévisualisation sans lancer d’envoi réel.
+
+### Envoyer
+
+- Vérifier les inscriptions déjà présentes dans miraglow.subscribers avant le premier envoi. La migration considère les abonnés existants comme consentants. Retirer les adresses de test ou sans accord. Ne pas importer les comptes ni les acheteurs sans consentement. Une adresse désabonnée reste exclue même après une nouvelle saisie dans le formulaire. Une réactivation nécessite un accord vérifié.
+- Vérifier la page /boutique?nouveautes=1 dans un autre navigateur. Les modifications locales du catalogue ne sont pas visibles chez les clients. Choisir une autre destination si nécessaire.
+- Préparer le titre, l’objet, le texte, la palette et le bouton. Le brouillon est local au navigateur. Déverrouiller avec la clé privée puis envoyer un test à sa propre adresse. Le lien de désabonnement du test est une simulation.
+- Après vérification de la liste, des quotas Resend et du rendu, confirmer l’envoi. Garder la page ouverte. Chaque campagne fige sa liste initiale et revérifie les désabonnements avant chaque envoi. Les lots de cinq messages partent individuellement. Pour un envoi interrompu, utiliser Reprendre dans l’historique, sans créer une autre campagne. Attendre une minute si une tentative est encore réservée. Au-delà de 23 heures après une tentative incertaine, la reprise de cette adresse est bloquée pour éviter un doublon. Vérifier les journaux Resend avant intervention.
+- Accepté signifie que Resend a pris le message en charge. Consulter https://resend.com/emails pour les livraisons, rejets et plaintes. La liste ne synchronise pas automatiquement les rejets et plaintes du prestataire.

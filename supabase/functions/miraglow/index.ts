@@ -1,3 +1,4 @@
+import { newsletter, unsubscribe } from "./newsletter.ts";
 import { validLogo } from "../../../server/brand-validation.ts";
 import postgres from "npm:postgres@3.4.7";
 import {
@@ -41,6 +42,8 @@ async function handle(req: Request) {
     /^\/(?:functions\/v1\/)?miraglow\/api\//,
     "",
   );
+  if (method === "POST" && path.startsWith("newsletter/remove/"))
+    return unsubscribe(sql, path.slice("newsletter/remove/".length), reply);
   const now = Date.now();
   if (method === "GET" && path === "logos")
     return reply(200, await sql`select brand,image from miraglow.brand_logos`);
@@ -104,7 +107,7 @@ async function handle(req: Request) {
       if (
         typeof email !== "string" ||
         email.length > 254 ||
-        !/^\S+@[^@\s]+\.\S+$/.test(email)
+        !/^([^@,<>\s]+)@[^@,<>\s]+\.[^@,<>\s]+$/.test(email)
       )
         return reply(400);
       await sql`insert into miraglow.subscribers(email) values(${email.toLowerCase()}) on conflict do nothing`;
@@ -142,6 +145,7 @@ async function handle(req: Request) {
     }
   }
   if (!authorized) return reply(404);
+  if (path === "admin/newsletter") return newsletter(sql, method, body, reply);
   if (method === "PATCH" && path === "admin/logos") {
     const { brand, image } = body;
     if (!validLogo(brand, image)) return reply(400);

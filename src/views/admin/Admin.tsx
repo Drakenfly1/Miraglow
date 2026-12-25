@@ -1,3 +1,4 @@
+import { Newsletter } from "./Newsletter";
 import { apiFetch } from "../../api.ts";
 import { OrderAccess, useRegistry } from "./OrderAccess";
 import { TrafficPanel, useTraffic } from "./Traffic";
@@ -14,6 +15,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
+  Mail,
   FileText,
   Gift,
   LayoutDashboard,
@@ -51,6 +53,7 @@ const tabs = [
   ["/dashboard/commandes", "Commandes", ShoppingBag],
   ["/dashboard/devis", "Devis", FileText],
   ["/dashboard/vitrine", "Vitrine & contact", Gift],
+  ["/dashboard/newsletter", "Newsletter", Mail],
   ["/dashboard/studio", "Studio photo", Camera],
 ] as const;
 const brand = (
@@ -657,6 +660,7 @@ export default function Admin() {
               {tabs.find(([url]) => url === path)?.[1] ?? "Fiche produit"}
             </h1>
             {!id &&
+              page !== "newsletter" &&
               page !== "commandes" &&
               page !== "devis" &&
               page !== "studio" && (
@@ -666,7 +670,9 @@ export default function Admin() {
                 </Link>
               )}
           </div>
-          {page === "devis" ? (
+          {page === "newsletter" ? (
+            <Newsletter />
+          ) : page === "devis" ? (
             <Quotes />
           ) : page === "vitrine" ? (
             <Merchandising />
